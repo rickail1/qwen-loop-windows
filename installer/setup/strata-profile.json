@@ -1,0 +1,15 @@
+{
+  "hand_set": [
+    "host",
+    "parallel",
+    "port"
+  ],
+  "id": "jan-qwen-loop",
+  "overrides": {
+    "host": "127.0.0.1",
+    "parallel": 1,
+    "port": 8091
+  },
+  "schema_version": 1,
+  "source_config": "@QWEN_ROOT@\\Plugins\\QwenWeb\\sc117.json"
+}

@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "tools": [
+    {
+      "id": "dave",
+      "name": "DAVE",
+      "kind": "图片计数",
+      "description": "检测密集重复物体，给出候选数量和编号框。",
+      "directory": "Plugins/DAVE",
+      "url": "https://github.com/jerpelhan/DAVE",
+      "versionSource": "dave",
+      "runtime": "job",
+      "toggle": true,
+      "caller": "Strata /jan/v1/responses → 单类图片计数 → /attachments/count；禁用后优先交给 YOLOE。",
+      "worker": {
+        "python": "Plugins/YOLOE/runtime/Scripts/python.exe",
+        "script": "Plugins/DAVE/count.py"
+      },
+      "requiresFiles": [
+        "Plugins/DAVE/REVISION",
+        "Plugins/DAVE/count.py",
+        "Plugins/DAVE/weights/DAVE_0_shot.pth",
+        "Plugins/DAVE/weights/DAVE_3_shot.pth",
+        "Plugins/DAVE/weights/verification.pth",
+        "Plugins/YOLOE/runtime/Scripts/python.exe"
+      ],
+      "updateSources": [
+        "https://github.com/jerpelhan/DAVE",
+        "https://drive.google.com/drive/folders/10O4SB3Y380hcKPIK8Dt8biniVbdQ4dH4"
+      ],
+      "update": "在临时目录配对上游代码、零／三样例权重和 verification 权重；保留共享的 YOLOE PyTorch 环境。通过脚本接口与标注验收后替换 DAVE 目录或改 worker。REVISION 写实际提交。",
+      "verify": "worker 从 stdin 收一行 JSON，image 为 JPEG/PNG/WebP 的 base64，examples 可选。stdout 给 counts、objects、jpeg。新样本检查标注框与候选数一致。",
+      "troubleshooting": "先查 worker 的 stderr 和三个权重是否匹配。框数与密度差异大时保留未核实状态；棉签样例没有通过准确计数验收。",
+      "installedVersion": "CVPR 2024 · 8aeeb9ca"
+    },
+    {
+      "id": "paddleocr",
+      "name": "PaddleOCR",
+      "kind": "文字识别",
+      "description": "提取照片、截图和扫描 PDF 的文字。",
+      "directory": "Plugins/PaddleOCR",
+      "url": "https://github.com/PaddlePaddle/PaddleOCR",
+      "versionSource": "paddleocr",
+      "runtime": "job",
+      "toggle": true,
+      "caller": "Strata 图片取字 /attachments/photo-text；Jan PDF 与 Strata PDF 在不使用版面时调用纯识字。",
+      "worker": {
+        "python": "Plugins/PaddleOCR/runtime/Scripts/python.exe",
+        "script": "Plugins/PaddleOCR/photo_text.py"
+      },
+      "requiresFiles": [
+        "Plugins/PaddleOCR/runtime/Scripts/python.exe",
+        "Plugins/PaddleOCR/photo_text.py",
+        "Plugins/PaddleOCR/paddle_v6_pages.py",
+        "Plugins/PaddleOCR/models/PP-OCRv6_medium_det/inference.yml",
+        "Plugins/PaddleOCR/models/PP-OCRv6_medium_rec/inference.yml"
+      ],
+      "updateSources": [
+        "https://github.com/PaddlePaddle/PaddleOCR/releases",
+        "https://www.paddleocr.ai/"
+      ],
+      "update": "在独立 CPU Python 环境配对 PaddlePaddle、PaddleOCR、PaddleX 和两套 PP-OCRv6 Medium 权重。分别验证照片 OCR、扫描 PDF 与表格；小范围替换目录，保留离线模型。",
+      "verify": "photo_text.py 接受原始图片字节，返回 JSON text；扫描 PDF 关闭版面功能时回退到纯 OCR。",
+      "troubleshooting": "核对运行时能导入 paddleocr，两个模型目录含 inference.yml，模型缓存路径指向当前 PaddleOCR 目录。",
+      "installedVersion": "PaddleOCR 3.7.0 · PaddlePaddle 3.2.0 · PP-OCRv6 Medium"
+    },
+    {
+      "id": "pp-structure",
+      "name": "PP-StructureV3",
+      "kind": "文档结构",
+      "description": "识别 PDF 表格、版面和阅读顺序。",
+      "directory": "Plugins/PaddleOCR",
+      "url": "https://github.com/PaddlePaddle/PaddleOCR",
+      "versionSource": "structure",
+      "runtime": "job",
+      "toggle": true,
+      "requires": [
+        "paddleocr"
+      ],
+      "caller": "Strata /attachments/photo-layout 与 Jan/Strata 的扫描、混合、表格 PDF；共享 PaddleOCR 安装。",
+      "worker": {
+        "python": "Plugins/PaddleOCR/runtime/Scripts/python.exe",
+        "script": "Plugins/PaddleOCR/photo_text.py"
+      },
+      "requiresFiles": [
+        "Plugins/PaddleOCR/cache/official_models/PP-DocLayout_plus-L/inference.yml",
+        "Plugins/PaddleOCR/cache/official_models/SLANet_plus/inference.yml",
+        "strata/control-0.2.29/serve/server_parts/local_pdf.py"
+      ],
+      "updateSources": [
+        "https://www.paddleocr.ai/",
+        "https://github.com/PaddlePaddle/PaddleOCR/releases"
+      ],
+      "update": "与 PaddleOCR/PaddleX 一起测试版面缓存和 OCR 权重配对。替换共享 PaddleOCR 安装前，验证普通、混合和表格 PDF 的原页码和表格结构。",
+      "verify": "图片版面 worker 接受原始图像及宿主版面适配参数。PDF 保证原页码和表格结构；停用本项只转普通文字。",
+      "troubleshooting": "先查 PaddleOCR 是否启用、cache/official_models 模型是否齐全；缺版面模型时暂时关闭此项保留纯识字。",
+      "installedVersion": "PP-StructureV3 · PaddleOCR 3.7.0"
+    },
+    {
+      "id": "yoloe",
+      "name": "YOLOE",
+      "kind": "物体定位",
+      "description": "按类别或参考图检测物体，返回检测框。",
+      "directory": "Plugins/YOLOE",
+      "url": "https://docs.ultralytics.com/models/yoloe/",
+      "versionSource": "yoloe",
+      "runtime": "job",
+      "toggle": true,
+      "caller": "Strata /attachments/detect；分类定位、参考图检测与 DAVE 禁用或失败时的备用计数。",
+      "worker": {
+        "python": "Plugins/YOLOE/runtime/Scripts/python.exe",
+        "script": "Plugins/YOLOE/detect.py"
+      },
+      "requiresFiles": [
+        "Plugins/YOLOE/runtime/Scripts/python.exe",
+        "Plugins/YOLOE/detect.py",
+        "Plugins/YOLOE/models/yoloe-26s-seg.pt",
+        "Plugins/YOLOE/models/yoloe-26s-seg-pf.pt",
+        "Plugins/YOLOE/models/mobileclip2_b.ts"
+      ],
+      "updateSources": [
+        "https://docs.ultralytics.com/models/yoloe/",
+        "https://github.com/ultralytics/ultralytics/releases"
+      ],
+      "update": "在隔离 CPU 环境配对 torch/torchvision/Ultralytics、两种 YOLOE 权重及 MobileCLIP。DAVE 共用这个运行时，两个工具都通过验收才替换 runtime。",
+      "verify": "detect.py 的 stdin JSON 包含 image、mode、labels；stdout 为 counts、objects、jpeg。用公交车和行人样例分别检查定位。",
+      "troubleshooting": "无检测先查标签、权重和本机结果，不能把零框当作物体不存在。空输出先看 Python stderr 和 MobileCLIP 安装。",
+      "installedVersion": "YOLOE-26s · Ultralytics 8.4.174"
+    },
+    {
+      "id": "strata",
+      "name": "Strata",
+      "kind": "核心运行时",
+      "description": "承载本机 Qwen Loop 推理、视觉、附件协调和 Jan 本地接口。由 Jan 的 Qwen 服务控件启停。",
+      "directory": "strata",
+      "url": "https://github.com/Niko1221/Strata",
+      "versionSource": "strata",
+      "runtime": "strata",
+      "actions": [
+        {
+          "id": "stop",
+          "label": "停止 Qwen",
+          "when": "running",
+          "adapter": "strata.stop"
+        }
+      ],
+      "caller": "Jan qwen-local 的基础地址为 http://127.0.0.1:8091/jan/v1。原生提供商使用 /jan/v1/models 和 /jan/v1/chat/completions，当前 Jan 扩展使用 /jan/v1/responses。",
+      "requiresFiles": [
+        "Start-Jan.cmd",
+        "Jan/Start-Jan.cmd",
+        "models/Start-Strata-Loop.cmd",
+        "strata/control-0.2.29/python/python.exe",
+        "strata/engine-0.1.77/strata-q4-lite.exe",
+        "Plugins/QwenWeb/sc117.json",
+        "Plugins/strata-jan-native.patch"
+      ],
+      "updateSources": [
+        "https://github.com/Niko1221/Strata/releases"
+      ],
+      "update": "按 Plugins/README.md 的核心运行时流程在独立目录和端口验收。控制层缺少 Jan 原生路径时参考 Plugins/strata-jan-native.patch。通过后再切换启动器与运行配置，并同步本条版本及路径。换其他推理后端按整套本机服务迁移。",
+      "verify": "GET /health 确认 Qwen Loop、262144 上下文和正确模型；核对 FP16 配置。验收 /jan/v1/models、原生流式连续两轮（第二轮复述第一轮随机标记）、图片输入和工具调用续答。复验现有 Responses 旧会话、本机图片与 PDF 处理及视觉释放。",
+      "troubleshooting": "确认 8091 的监听者、独立 Strata 和托管 Strata 是否冲突；看 strata/runtime/jan-qwen-loop.server.log。",
+      "installedVersion": "控制层 0.2.29 · 推理引擎 0.1.77"
+    },
+    {
+      "id": "vision",
+      "name": "Qwen 原生视觉",
+      "kind": "视觉编码器",
+      "description": "收到图片时按需加载视觉编码器，空闲后自动释放。",
+      "directory": "strata",
+      "url": "https://github.com/Niko1221/Strata",
+      "versionSource": "vision",
+      "runtime": "vision",
+      "configuration": "vision",
+      "actions": [
+        {
+          "id": "release",
+          "label": "释放",
+          "when": "loaded",
+          "adapter": "vision.release"
+        }
+      ],
+      "caller": "Strata 原生视觉编码器；使用 SC117 原生视觉组件。",
+      "requiresFiles": [
+        "Plugins/QwenWeb/sc117.json",
+        "strata/engine-0.1.77/strata-q4-lite.exe",
+        "models/Qwen4-35B-A3B-Vision.strata"
+      ],
+      "updateSources": [
+        "https://github.com/Niko1221/Strata/releases"
+      ],
+      "update": "随对应 Strata 引擎一起升级，核对运行配置的视觉可执行文件和视觉模型路径。",
+      "verify": "发图前后查 GET /health 的 vision_loaded；空闲约 30 秒变回 false，主模型仍 loaded。",
+      "troubleshooting": "主模型健康不代表视觉编码器已加载。先查配置、视觉模型与引擎日志；图片工具的候选结果不能代替原图核对。",
+      "installedVersion": "Strata 视觉编码器 0.1.77"
+    },
+    {
+      "id": "exa",
+      "name": "Exa",
+      "kind": "Jan 内置 · 联网服务",
+      "description": "通过 Exa 检索网页，在 Jan 的网页搜索设置里管理。",
+      "version": "Jan 自带集成",
+      "url": "https://exa.ai/",
+      "settingsPath": "/settings/web-search",
+      "caller": "Jan 自带 Web Search 设置；这是联网检索服务，本机无独立插件进程。",
+      "updateSources": [
+        "https://exa.ai/",
+        "https://docs.jan.ai/"
+      ],
+      "update": "在使用的前端管理 Exa 接入或密钥。换前端时用它原生的 Exa 配置。",
+      "verify": "通过该前端请求公共网页检索，核对返回的来源和链接。",
+      "troubleshooting": "在前端检查联网开关、供应商配置和授权；密钥留在前端自己的密钥存储。",
+      "installedVersion": "Jan 内置联网服务"
+    }
+  ],
+  "installation": {
+    "pathBase": ".",
+    "config": "Plugins/tool-catalog.json",
+    "state": "Plugins/tool-state.json",
+    "modelId": "qwen4-35b-a3b-ud-q4_k_xl",
+    "strataProfile": "jan-qwen-loop",
+    "versionRecord": "下方 installedVersion 为本次迁移时确认的安装版本。更新时一并刷新该字段。",
+    "localApi": "http://127.0.0.1:8091",
+    "managedLaunch": "models/Start-Strata-Loop.cmd",
+    "qwenConfig": "Plugins/QwenWeb/sc117.json",
+    "janData": "Jan/Data",
+    "frontendPolicy": "Jan 升级遵守 Jan/Jan-升级交接.md：本机 Qwen 连接和实际所选上下文预算必须通过；本地工具页不迁移。",
+    "frontendAcceptance": "Jan/Jan-升级交接.md"
+  }
+}

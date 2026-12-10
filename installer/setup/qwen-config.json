@@ -1,0 +1,32 @@
+{
+  "exe": "@QWEN_ROOT@\\strata\\engine-0.1.77\\strata-q4-lite.exe",
+  "args": [
+    "--model",
+    "@QWEN_ROOT@/models/Qwen4-35B-A3B-@TIER@-abliterated.strata",
+    "--ple-gguf",
+    "@QWEN_ROOT@/models/Qwen4-35B-A3B-PLE-Q4.gguf",
+    "--vision",
+    "@QWEN_ROOT@/models/Qwen4-35B-A3B-Vision.strata",
+    "--max-ctx",
+    "8192",
+    "--kv",
+    "int8",
+    "--device",
+    "0"
+  ],
+  "cwd": "@QWEN_ROOT@\\strata\\control-0.2.29",
+  "tokenizer": "@QWEN_ROOT@/models/tokenizer",
+  "model_name": "qwen4-35b-a3b-@tier@",
+  "arch": "qwen4exp_q4_lite",
+  "log": "@QWEN_ROOT@/logs/sc117-engine.log",
+  "lib_dirs": [
+    "@QWEN_ROOT@\\strata\\engine-0.1.77"
+  ],
+  "host": "127.0.0.1",
+  "port": 8091,
+  "drafting": "off",
+  "effort": "xhigh",
+  "thinking": "on",
+  "ui_thinking_written": "on",
+  "qwen4_loop": "@QWEN_ROOT@\\models\\Qwen4-35B-A3B-Loop.safetensors"
+}

@@ -1,0 +1,20 @@
+--- a/serve/server.py
++++ b/serve/server.py
+@@ -7948,6 +7948,8 @@
+ 
+         def do_GET(self):
+             path = self.path.split("?")[0].rstrip("/")
++            if path == "/jan/v1/models":
++                path = "/v1/models"
+             if path.startswith("/v1/") and self._foreign_page(body=False):
+                 return
+             if path.startswith("/tool-media/"):
+@@ -8374,6 +8376,8 @@
+             if not self._authorized():
+                 return
+             path = self.path.split("?")[0].rstrip("/")   # issue #55: Claude Code posts /v1/messages?beta=true
++            if path == "/jan/v1/chat/completions":
++                path = "/v1/chat/completions"
+             path = V1_V1_ALIASES.get(path, path)         # an Anthropic client given ".../v1" as its base posts /v1/v1/messages
+             if (path.startswith("/v1/") or path == "/completion") and self._foreign_page():
+                 return

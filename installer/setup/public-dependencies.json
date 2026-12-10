@@ -1,0 +1,31 @@
+{
+  "node": {
+    "file": "node-v24.22.3-win-x64.zip",
+    "root": "node-v24.22.3-win-x64",
+    "bytes": 37762649,
+    "sha256": "e612af99f626ab415ea225af6bce5c971feb448cb5cae250bb1c3fa50c5f7d9f",
+    "url": "https://nodejs.org/dist/v24.22.3/node-v24.22.3-win-x64.zip"
+  },
+  "control": {
+    "file": "strata-control-0.1.78-windows-x86_64.zip",
+    "bytes": 63667055,
+    "sha256": "012ab7bbba0b38a5f1fec7d7a5bf902e6d3828bca35d6c20148a8f5cfc59ec0d",
+    "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.29/strata-control-0.1.78-windows-x86_64.zip"
+  },
+  "dave": {
+    "file": "dave-upstream-models.zip",
+    "bytes": 743769112,
+    "sha256": "58bf34763ff5ec1f6b0f8ec700d0180b7d1e49af2d02e39aebac532e0035a388",
+    "url": "https://drive.usercontent.google.com/download?id=1CYQXpbmG4NlSq1j4wxAwoSyb0ohfCwuY&export=download&confirm=t",
+    "weights": [
+      {"file": "DAVE_0_shot.pth", "bytes": 264545399, "sha256": "8b46665fa6d187aa27434b4c3c6625d4430f60128d362f6ec67fcf326375fa10"},
+      {"file": "DAVE_3_shot.pth", "bytes": 270126281, "sha256": "f31a28355a9ddcd0b20076d6cd3375eab403cb353d91a7d3e7deaaf4e34202be"}
+    ]
+  },
+  "daveVerification": {
+    "file": "verification.pth",
+    "bytes": 123211218,
+    "sha256": "e48519ad732d7b1d2403f3c2a3bc868089597ef9f09056423fc118db1a733dd7",
+    "url": "https://drive.usercontent.google.com/download?id=13Pj71mz1DyhrOjOjWs0W5lqKCuH4oPhy&export=download&confirm=t"
+  }
+}

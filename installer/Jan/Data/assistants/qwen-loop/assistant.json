@@ -1,0 +1,9 @@
+{
+  "id": "qwen-loop",
+  "name": "Qwen",
+  "avatar": "👋",
+  "description": "本地 Qwen 对话",
+  "instructions": "",
+  "parameters": {},
+  "created_at": 1796868437
+}

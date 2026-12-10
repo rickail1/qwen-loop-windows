@@ -1,35 +1,55 @@
 # Qwen Loop Windows
 
-[简体中文](README.md) · [Download the Windows installer](https://github.com/rickail1/qwen-loop-windows/releases/tag/v0.1.0-preview.2)
+[简体中文](README.md) · **[Download the Windows x64 installer](https://github.com/rickail1/qwen-loop-windows/releases/download/v1.0.0/Qwen-Loop-Windows-v1.0.0-windows-x64.zip)** · [v1.0.0 release notes and checksums](https://github.com/rickail1/qwen-loop-windows/releases/tag/v1.0.0)
 
-Chat with Qwen and read PDFs and images on your own PC. Double-click the installer, wait for Jan to open, and send your first message. Web research is optional and can be enabled later.
+Chat with Qwen on your own Windows PC. The installer prepares the model and runtime, then opens Jan. Optional tools let you drop a PDF or picture into the chat, read scanned pages, ask about an image, or get an annotated picture back.
 
-**For Windows x64 PCs with NVIDIA graphics only.** You need WebView2 and an NVIDIA driver that supports CUDA 13. The tested PC had an **RTX 5080 with 16 GB of VRAM and 32 GB of system RAM**. Minimum hardware requirements have yet to be established.
+| Before you download | v1.0.0 |
+| --- | --- |
+| PC requirements | Windows x64, an NVIDIA GPU, a CUDA 13–capable driver and WebView2. Tested on an **RTX 5080 Laptop GPU with 16 GB VRAM and 32 GB system RAM**. Minimum hardware has yet to be established. |
+| Downloads | The installer ZIP is **56.6 MiB**. First run downloads about **24.56 GB** with Compact and the default options, or **28.98 GB** with Compact and all add-ons. The wizard updates the estimate as you choose. |
+| Disk space | Extract to a local drive with room for downloads, unpacking and dependency caches. As a planning allowance, leave **15–20 GB** beyond the wizard's download estimate. Peak usage varies with the selected components. |
 
-**Download and disk space.** The installer ZIP is about 59 MiB. First-time setup downloads over 40 GB. Allow at least 66 GiB of free space on the installation drive.
+## First installation
 
-## First-time setup
+1. Download the **Windows x64 installer** above. Extract the entire ZIP to the folder where you intend to keep it. Setup records that location.
+2. Double-click **`Install.cmd`**. The first screen shows the model tier, KV cache format, context size and Loop together. You can keep the defaults of **Compact, INT8, 8K and Loop enabled**. For help choosing, take a screenshot and include your GPU model, VRAM and system RAM when asking an AI assistant.
+3. Click **下一步 (Next)** and choose the features you want. Text PDF reading is selected by default. Local text chat also works with all add-ons unchecked. Click **开始安装 (Install)** and keep the window open while it downloads, verifies and prepares the files. If interrupted, run `Install.cmd` again in the same folder to resume.
+4. Jan opens automatically. When you see **Qwen 运行中 (Qwen running)**, type your first message in the empty chat. Use **`Start-Jan.cmd`** for future sessions. To add components later, quit Jan from the system tray and run `Install.cmd` again. Setup reuses model files that pass verification.
 
-1. Download [**Qwen-Loop-Windows-x64-preview.2.zip**](https://github.com/rickail1/qwen-loop-windows/releases/download/v0.1.0-preview.2/Qwen-Loop-Windows-x64-preview.2.zip) and **extract it fully to the folder where you plan to keep it**. Setup records that location. Keep the folder structure after installation.
-2. Double-click **Install.cmd**. Leave the window open while it downloads and verifies the files and prepares the model. If the download is interrupted, run the same file again to resume.
-3. Jan opens automatically. Once the status shows **Qwen 运行中** (Qwen running), you can send your first message in the blank chat or drag in an image or PDF. Use **Start-Jan.cmd** next time.
+![The installer shows all three tiers, five cache formats, context sizes and the Loop toggle together.](setup-options.png)
 
-![Jan is ready, with an empty chat box.](jan-ready.png)
+## Why the stable release offers three SC117 builds
 
-## What each part does
+The preview bundled a single DealignAI Q4_K_M configuration with a 256K FP16 KV cache to reproduce a long-context experiment on our test laptop. For the stable release, we wanted users to choose a model size and a context window that fit their own machines. SC117 publishes three abliterated builds of the same Qwen4-35B-A3B model. Setup downloads one tier and a shared **11.52 GB** lookup table.
 
-**Jan** is the chat window. **Qwen** is the model that answers you, and **Strata** runs it on your PC. **Loop** is already set up. You can chat or drag a PDF or image into the conversation. **OCR** reads text from scans. **CloakBrowser** is an optional tool for web research. The defaults are ready to use on the tested PC.
+| Tier | Tier weights | With the shared table | What we know |
+| --- | ---: | ---: | --- |
+| Compact | 11.49 GB | ~23.01 GB | Smallest download. Passed the complete install and chat test. |
+| Balanced | 22.64 GB | ~34.16 GB | Middle tier. Full installation on hardware is still untested. |
+| Ultra | 28.08 GB | ~39.60 GB | Highest weight precision of the three. Full installation on hardware is still untested. |
 
-After installation, chat and attachment processing can run offline. To enable web research, open **Qwen Settings.cmd**, set up your own CloakBrowser license, test the connection, then enable it and save. You can also enable it in **Jan → Settings → MCP Servers**. CloakBrowser can open pages and compare sources. Search terms and web requests go to the relevant service or website when you use it.
+These are file sizes. Available VRAM, system RAM and workload determine which tier and context window a machine can handle. The preview's long-context results apply to its original configuration. [SC117 model files and documentation](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata)
 
-## Optional settings
+## What the options do
 
-The **context window** is how much material the model can consider in one turn, including chat history, attachments, and text returned by web tools. Larger windows usually use more memory. The **KV cache format** affects the memory used for that context. The installer defaults to **256K with FP16 KV**, which was used for the first-time setup tests. The model weights remain **Q4_K_M** when you change these settings.
+**Jan** is the chat window. **Qwen** writes the replies. **Strata** runs Qwen locally. **Loop** repeats part of the computation, which can help on complex questions and can slow down generation. It adds about 147 MB and is enabled by default. With image understanding installed, requests containing pictures automatically use the engine's supported single-pass mode.
 
-To make a change, **quit Jan completely from the Windows system tray**, then open **Qwen Settings.cmd**. Select your context window and KV format, save, and reopen with **Start-Jan.cmd**. Context options range from 64K to 1M, with FP16, INT8, FP8, K8V4, and Q4_0 cache formats. **The 1M option has yet to be verified.**
+**Context** is how much conversation history, attachment text and web content the model can consider in one reply. The **KV cache** stores computations for that content. Its format affects memory use. The wizard offers 8K through 1M and INT8, FP16, FP8, K8V4 or Q4_0. The 8K INT8 default leaves more memory for the model. **1M is an untested option.** To change the cache or context later, fully quit Jan from the tray, open `Qwen Settings.cmd`, save and restart. You can keep the same model weights. To switch tiers, rerun the installer to download that tier's weights.
 
-In a separate **512K INT8 KV** experiment on the same **RTX 5080 16 GB + 32 GB RAM** PC, one follow-up processed **491,278 actual input tokens** and passed 9 out of 10 checks. The remaining-balance calculation was wrong. The experiment also used a **3 GiB VRAM reserve, unbuffered model reads, and a Windows page file set to 24 GiB initially and 48 GiB at most**. Selecting 512K and INT8 in the public installer does not reproduce all of those settings.
+| Optional feature | When to select it |
+| --- | --- |
+| PDF text | Ask questions about a PDF with selectable text. |
+| OCR and layout | Extract text and tables from scanned pages using PaddleOCR. Includes PDF text support. |
+| Qwen image understanding | Ask questions about the contents of a picture. |
+| YOLOE detection | Locate objects by category and view labeled images. |
+| DAVE counting | Get numbered candidate boxes for repeated objects and check the annotations. Includes the YOLOE runtime. |
+| CloakBrowser | Jan's built-in Exa search worked without entering a personal search key. Add CloakBrowser if you also want Jan to open specific pages or compare sources. Configure your own authorization, test the connection and enable it in `Qwen Settings.cmd`. |
 
-## Releases and upstream components
+## What passed on the test laptop
 
-The release page includes a SHA-256 checksum and an installer source snapshot. See [third-party notices](THIRD-PARTY-NOTICES.md) for component sources, licenses, and download details. If another Strata instance or service is already using local **port 8091**, stop it from its own app before opening this copy of Jan.
+We extracted the final ZIP into a new folder, ran `Install.cmd` and selected Compact, 8K, INT8, Loop and all add-ons. Setup verified previously downloaded inputs, generated the tokenizer and launched its own Jan and Strata. The first reply, a follow-up in the same conversation, a PDF dropped into that chat and a follow-up after quitting and relaunching all worked.
+
+Tests on the same configuration also covered mixed scanned PDFs, native image reading, YOLOE and DAVE annotation links inside chat, and Exa search. Jan connected to the CloakBrowser plugin and correctly reported missing authorization. Authenticated page reading was skipped in this round. Other GPUs, Balanced, Ultra and the remaining context combinations await hardware testing.
+
+If you use the preview, keep it in its original folder and extract v1.0.0 into a **new folder**. Fully quit the running installation before switching. Both use local port 8091. [Previous preview](https://github.com/rickail1/qwen-loop-windows/releases/tag/v0.1.0-preview.2) · [Installer source](installer/) · [Build instructions](BUILD.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)

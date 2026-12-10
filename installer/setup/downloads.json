@@ -1,0 +1,382 @@
+{
+  "jan": {
+    "file": "Jan_0.8.8_x64-setup.exe",
+    "bytes": 571697752,
+    "url": "https://github.com/janhq/jan/releases/download/v0.8.8/Jan_0.8.8_x64-setup.exe",
+    "sha256": "08aca371733b76200e44e95d677cdd15e96609f86f919de57b97a5358ca21e9b"
+  },
+  "tools": [
+    {
+      "file": "Plugins/PaddleOCR/models/PP-OCRv6_medium_det/inference.json",
+      "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_det/resolve/main/inference.json",
+      "bytes": 312150,
+      "sha256": "0f1a7ec35da36173529c7a60238b7f7919e3831929c3f700ad90ad4896adecd5"
+    },
+    {
+      "file": "Plugins/PaddleOCR/models/PP-OCRv6_medium_det/inference.pdiparams",
+      "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_det/resolve/main/inference.pdiparams",
+      "bytes": 61960476,
+      "sha256": "85218d2e3d98f5a21c58b4220627be923a97aee5db3cc71f39536ab31ac53960"
+    },
+    {
+      "file": "Plugins/PaddleOCR/models/PP-OCRv6_medium_det/inference.yml",
+      "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_det/resolve/main/inference.yml",
+      "bytes": 886,
+      "sha256": "7298d5ead546584af2504d03355f881ac7a7bc0eb1e282d3e159277c1d0af871"
+    },
+    {
+      "file": "Plugins/PaddleOCR/models/PP-OCRv6_medium_rec/inference.json",
+      "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_rec/resolve/main/inference.json",
+      "bytes": 221814,
+      "sha256": "0b2e25e990bd072f1bf77d59d67d508bce6c4bd44af6624e0fb27d6da2cd00e8"
+    },
+    {
+      "file": "Plugins/PaddleOCR/models/PP-OCRv6_medium_rec/inference.pdiparams",
+      "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_rec/resolve/main/inference.pdiparams",
+      "bytes": 76465087,
+      "sha256": "1b01c79a914587933f615569e75de54f2e638ebb5d3f3b3c1b38c24ede8c7319"
+    },
+    {
+      "file": "Plugins/PaddleOCR/models/PP-OCRv6_medium_rec/inference.yml",
+      "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_rec/resolve/main/inference.yml",
+      "bytes": 150580,
+      "sha256": "991b700facf5b50a7de193468207d5f4255b538dde0d312ae3b7c7a9b6873129"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/PP-DocBlockLayout/inference.json",
+      "url": "https://huggingface.co/PaddlePaddle/PP-DocBlockLayout/resolve/main/inference.json",
+      "bytes": 1081363,
+      "sha256": "abea237f1e53d3dc3bf7ea1321dfebe78552a6070e567dfc94028b622fd575e8"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/PP-DocBlockLayout/inference.pdiparams",
+      "url": "https://huggingface.co/PaddlePaddle/PP-DocBlockLayout/resolve/main/inference.pdiparams",
+      "bytes": 128841073,
+      "sha256": "0ab733dcabfee41517b68b37fde4c696129b88096a93f8b9d8feaa43c27c8942"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/PP-DocBlockLayout/inference.yml",
+      "url": "https://huggingface.co/PaddlePaddle/PP-DocBlockLayout/resolve/main/inference.yml",
+      "bytes": 1619,
+      "sha256": "3d3d5035825b1a2de3348c646e463798d85b9f8c7c5155a81757172261036e1b"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/PP-DocLayout_plus-L/inference.json",
+      "url": "https://huggingface.co/PaddlePaddle/PP-DocLayout_plus-L/resolve/main/inference.json",
+      "bytes": 1081621,
+      "sha256": "99bd09c0a1b9e88d35c65c305b91711d98055fc94b4a6eecd50da02e04729384"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/PP-DocLayout_plus-L/inference.pdiparams",
+      "url": "https://huggingface.co/PaddlePaddle/PP-DocLayout_plus-L/resolve/main/inference.pdiparams",
+      "bytes": 129307978,
+      "sha256": "24ca3e2e442164505e250deef59f7ee9a54ea12dd32875c9cd6155d959dc97da"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/PP-DocLayout_plus-L/inference.yml",
+      "url": "https://huggingface.co/PaddlePaddle/PP-DocLayout_plus-L/resolve/main/inference.yml",
+      "bytes": 1838,
+      "sha256": "d60f782a16f96afb27e8280399899a94c3e9ffc694ffb2f913ea00af1c522f1e"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/PP-FormulaNet_plus-L/inference.json",
+      "url": "https://huggingface.co/PaddlePaddle/PP-FormulaNet_plus-L/resolve/main/inference.json",
+      "bytes": 1650354,
+      "sha256": "ad259c4b896d99aa3479336b9121112fb40ff1ababfbf8765a3428a3b86df582"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/PP-FormulaNet_plus-L/inference.pdiparams",
+      "url": "https://huggingface.co/PaddlePaddle/PP-FormulaNet_plus-L/resolve/main/inference.pdiparams",
+      "bytes": 727598255,
+      "sha256": "4245c39c181d1d21e472bc85c7434df9b23f177be46552c0542bf153addbc355"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/PP-FormulaNet_plus-L/inference.yml",
+      "url": "https://huggingface.co/PaddlePaddle/PP-FormulaNet_plus-L/resolve/main/inference.yml",
+      "bytes": 2244564,
+      "sha256": "afc92a2737268da0499c37b0b6741da268c369fd7424667fcfeb8fa6c7b22d30"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/PP-LCNet_x1_0_doc_ori/inference.json",
+      "url": "https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_doc_ori/resolve/main/inference.json",
+      "bytes": 104441,
+      "sha256": "3580978602f309c3554508dd85d4fe09b73a7e0d80d7f9e63258f5b72c390c69"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/PP-LCNet_x1_0_doc_ori/inference.pdiparams",
+      "url": "https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_doc_ori/resolve/main/inference.pdiparams",
+      "bytes": 6754166,
+      "sha256": "e8d6e7c5d264507e40e58a655779059d616b20d7441ea22047d829eb3931989c"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/PP-LCNet_x1_0_doc_ori/inference.yml",
+      "url": "https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_doc_ori/resolve/main/inference.yml",
+      "bytes": 766,
+      "sha256": "9e195eb729a8173588cd0e8a852c8b373aa606e79e77b4ac7d8346f5426caf26"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/PP-LCNet_x1_0_table_cls/inference.json",
+      "url": "https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_table_cls/resolve/main/inference.json",
+      "bytes": 104441,
+      "sha256": "43401e76ed7b0e34787533016ea4ec9193d5b5964c3f948991fc5b531651ef33"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/PP-LCNet_x1_0_table_cls/inference.pdiparams",
+      "url": "https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_table_cls/resolve/main/inference.pdiparams",
+      "bytes": 6743918,
+      "sha256": "d0224afd9cfddf22da17407c6c78491baaa1f25922fbb312c9b0d2037c802db0"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/PP-LCNet_x1_0_table_cls/inference.yml",
+      "url": "https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_table_cls/resolve/main/inference.yml",
+      "bytes": 762,
+      "sha256": "891b1f4b0ccddaf6aca0fce8c8a38e5ab5da9f62fb9adaa7c75e161ee03bb787"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/PP-LCNet_x1_0_textline_ori/inference.json",
+      "url": "https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_textline_ori/resolve/main/inference.json",
+      "bytes": 104399,
+      "sha256": "b81929eeaff8e52db0fafb49c9fbfc5bc0572f81641fe0179cc52096323fb4d4"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/PP-LCNet_x1_0_textline_ori/inference.pdiparams",
+      "url": "https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_textline_ori/resolve/main/inference.pdiparams",
+      "bytes": 6743918,
+      "sha256": "0de2bcf996cf553e2b848dd7b1769dafffc6917b1ccdf55c1d8efe7909fbf743"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/PP-LCNet_x1_0_textline_ori/inference.yml",
+      "url": "https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_textline_ori/resolve/main/inference.yml",
+      "bytes": 735,
+      "sha256": "8d5120d0e1a30a9df7ed46aa9119da3796ed066777089d1c1d705f132d5e90f9"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/RT-DETR-L_wired_table_cell_det/inference.json",
+      "url": "https://huggingface.co/PaddlePaddle/RT-DETR-L_wired_table_cell_det/resolve/main/inference.json",
+      "bytes": 1081363,
+      "sha256": "abea237f1e53d3dc3bf7ea1321dfebe78552a6070e567dfc94028b622fd575e8"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/RT-DETR-L_wired_table_cell_det/inference.pdiparams",
+      "url": "https://huggingface.co/PaddlePaddle/RT-DETR-L_wired_table_cell_det/resolve/main/inference.pdiparams",
+      "bytes": 128841073,
+      "sha256": "357321c2845f0a035e8d118622649685a3cdb89d28b09a64e45a5a3df7a9fedc"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/RT-DETR-L_wired_table_cell_det/inference.yml",
+      "url": "https://huggingface.co/PaddlePaddle/RT-DETR-L_wired_table_cell_det/resolve/main/inference.yml",
+      "bytes": 1630,
+      "sha256": "edf6d6180f2b9e3e666c744ee5ded38a72c6ef9056cd193250e3e55ba268acef"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/RT-DETR-L_wireless_table_cell_det/inference.json",
+      "url": "https://huggingface.co/PaddlePaddle/RT-DETR-L_wireless_table_cell_det/resolve/main/inference.json",
+      "bytes": 1081363,
+      "sha256": "abea237f1e53d3dc3bf7ea1321dfebe78552a6070e567dfc94028b622fd575e8"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/RT-DETR-L_wireless_table_cell_det/inference.pdiparams",
+      "url": "https://huggingface.co/PaddlePaddle/RT-DETR-L_wireless_table_cell_det/resolve/main/inference.pdiparams",
+      "bytes": 128841073,
+      "sha256": "c0f8c9ea07be8916ece73a8acf807bd21aed3ef11969b319c2dccb2406774c34"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/RT-DETR-L_wireless_table_cell_det/inference.yml",
+      "url": "https://huggingface.co/PaddlePaddle/RT-DETR-L_wireless_table_cell_det/resolve/main/inference.yml",
+      "bytes": 1633,
+      "sha256": "f2d0f00ea42aacc162f72a35cf54330e392a7d669e9a1b43896d3bd77a512621"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/SLANet_plus/inference.json",
+      "url": "https://huggingface.co/PaddlePaddle/SLANet_plus/resolve/main/inference.json",
+      "bytes": 315660,
+      "sha256": "aba91cd956f4a1648b0f89df94c3cf8acaa066b47e2b689d109843b40d8545a2"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/SLANet_plus/inference.pdiparams",
+      "url": "https://huggingface.co/PaddlePaddle/SLANet_plus/resolve/main/inference.pdiparams",
+      "bytes": 7666515,
+      "sha256": "012986b0e2bfe90410618bfb4b7cf4fcb6c978caefd84c63c2934f8387b09ab8"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/SLANet_plus/inference.yml",
+      "url": "https://huggingface.co/PaddlePaddle/SLANet_plus/resolve/main/inference.yml",
+      "bytes": 2035,
+      "sha256": "8a6372d3269a6f112fe13a2da7952a84da6e112c10a3146cbb43de5bd01d19fa"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/SLANeXt_wired/inference.json",
+      "url": "https://huggingface.co/PaddlePaddle/SLANeXt_wired/resolve/main/inference.json",
+      "bytes": 959302,
+      "sha256": "5b872f08e74f628ca1db8405db147e82e6e0c7cb358e101fd01cdafc946632d8"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/SLANeXt_wired/inference.pdiparams",
+      "url": "https://huggingface.co/PaddlePaddle/SLANeXt_wired/resolve/main/inference.pdiparams",
+      "bytes": 364771513,
+      "sha256": "ff0362a30f707fa7d27d8453c4396b992fca287377a42d01515bca6eeb3908f5"
+    },
+    {
+      "file": "Plugins/PaddleOCR/cache/official_models/SLANeXt_wired/inference.yml",
+      "url": "https://huggingface.co/PaddlePaddle/SLANeXt_wired/resolve/main/inference.yml",
+      "bytes": 2066,
+      "sha256": "abbbd1b4dc6b1a2e9cd34c035514da53a1a6b1ec267292b0b8802025650a33bf"
+    },
+    {
+      "file": "Plugins/YOLOE/models/mobileclip2_b.ts",
+      "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/mobileclip2_b.ts",
+      "bytes": 253794476,
+      "sha256": "35d7f213e4d75f38514e4656ad3cb91158bd33e3805d8ac349f23b186f66982f"
+    },
+    {
+      "file": "Plugins/YOLOE/models/yoloe-26s-seg-pf.pt",
+      "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yoloe-26s-seg-pf.pt",
+      "bytes": 40003064,
+      "sha256": "01605da3f2e0e5325df45d5f5eef8e40b5b5c7d085399be3c33ac638258b150a"
+    },
+    {
+      "file": "Plugins/YOLOE/models/yoloe-26s-seg.pt",
+      "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yoloe-26s-seg.pt",
+      "bytes": 31072171,
+      "sha256": "48f24206bc8680d60cbbfa296b0140da849669b9515058b72f5a945142df0654"
+    }
+  ],
+  "models": [
+    {
+      "file": "Qwen4-35B-A3B-PLE-Q4.gguf",
+      "bytes": 11520226288,
+      "sha256": "2d98fe1c307fa80497dfc5e10ac47afddee0154a210f420431fe51831cda2c60",
+      "url": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata/resolve/85fec6d4b735ad87332d903e8e1345098b350ca6/Qwen4-35B-A3B-PLE-Q4.gguf"
+    },
+    {
+      "file": "Qwen4-35B-A3B-Vision.strata",
+      "bytes": 893190144,
+      "sha256": "950cf1924f70cc7022d77a8608e2530441c877c4668095571392ded39f2005b0",
+      "url": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata/resolve/85fec6d4b735ad87332d903e8e1345098b350ca6/Qwen4-35B-A3B-Vision.strata"
+    },
+    {
+      "file": "Qwen4-35B-A3B-Loop.safetensors",
+      "bytes": 147355424,
+      "sha256": "072faae7c344eaa807fa19c0e6c2a1d87bec7503452f5403be75d05e2210b7f2",
+      "url": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata/resolve/85fec6d4b735ad87332d903e8e1345098b350ca6/Qwen4-35B-A3B-Loop.safetensors"
+    },
+    {
+      "file": "tokenizer/tokenizer.json",
+      "bytes": 13305274,
+      "sha256": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e",
+      "url": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata/resolve/85fec6d4b735ad87332d903e8e1345098b350ca6/tokenizer/tokenizer.json"
+    },
+    {
+      "file": "tokenizer/tokenizer_config.json",
+      "bytes": 8645,
+      "sha256": "316eca8075beddb07a7b31357de252d0a208b9e550d44ec723459e46c8dafda9",
+      "url": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata/resolve/85fec6d4b735ad87332d903e8e1345098b350ca6/tokenizer/tokenizer_config.json"
+    },
+    {
+      "file": "tokenizer/chat_template.jinja",
+      "bytes": 11897,
+      "sha256": "33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0",
+      "url": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata/resolve/85fec6d4b735ad87332d903e8e1345098b350ca6/tokenizer/chat_template.jinja"
+    },
+    {
+      "file": "tokenizer/generation_config.json",
+      "bytes": 201,
+      "sha256": "fd7aeda4b1c5c23c80381ab32a06bde66a1da9a0266a3ae75eff7395c83a09fc",
+      "url": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata/resolve/85fec6d4b735ad87332d903e8e1345098b350ca6/tokenizer/generation_config.json"
+    },
+    {
+      "file": "tokenizer/tiktoken.model",
+      "bytes": 4827458,
+      "sha256": "0962a705e31bbe4a227efd28017240ad97378a5aeb16ea0fa0b818048dda7315",
+      "url": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata/resolve/85fec6d4b735ad87332d903e8e1345098b350ca6/tokenizer/tiktoken.model"
+    }
+  ],
+  "engine": {
+    "file": "strata-q4-lite-0.1.77-windows-x86_64-cuda-cuda13.tar.gz",
+    "bytes": 694765674,
+    "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.29/strata-q4-lite-0.1.77-windows-x86_64-cuda-cuda13.tar.gz",
+    "sha256": "01fadbf3d2e33d00c9a1be936c80a99563525a59e82b1d6fd6141341fc52b808",
+    "files": [
+      {
+        "path": "strata.exe",
+        "sha256": "b0d4e9bca17a823753905d8aa49218fdb7f7fcad15318150362c542c8d4816f3",
+        "bytes": 243638272
+      },
+      {
+        "path": "BUILD.json",
+        "sha256": "f5a2a3a9a2759daca606c2ac61ffb55fe2db9ae7e667b70e1f5ffbec337b9d79",
+        "bytes": 262
+      },
+      {
+        "path": "strata-q4-lite.exe",
+        "sha256": "7016d4bb7d0a38fd2f7f5debaf2d1a35c41adf48a1e8034bbea2d0531115d63c",
+        "bytes": 387279872
+      },
+      {
+        "path": "strata-vision.exe",
+        "sha256": "d268ba43633c6f8c9708e567f55c85fcc70caa32d7424d91bcee701b030be27d",
+        "bytes": 1271808
+      },
+      {
+        "path": "cublas64_13.dll",
+        "sha256": "b5846446f2a151ca24b74b8113d4ca32c52105ad89d4c2f1bc56a4ccffa9ea61",
+        "bytes": 51776624
+      },
+      {
+        "path": "cublasLt64_13.dll",
+        "sha256": "680561bdc5d8a8c921e9ae974e6b60a6608c9d9fca8c0fd125e9da08c5c33ff1",
+        "bytes": 478140016
+      },
+      {
+        "path": "MSVCP140.dll",
+        "sha256": "20076bc0e3fcb1842cab77dfe8ef816bc099b887c25329847a83e71c98765639",
+        "bytes": 557496
+      },
+      {
+        "path": "VCRUNTIME140.dll",
+        "sha256": "b23a5c9ee132fbb72d970165de052f332209992eb4568616b7802052edc4f398",
+        "bytes": 124272
+      },
+      {
+        "path": "VCRUNTIME140_1.dll",
+        "sha256": "c3feb5700b1cbe6ace93e64e286b6394970e52d36b3b643d8243a1771077d210",
+        "bytes": 49592
+      },
+      {
+        "path": "licenses/microsoft-vc-runtime.txt",
+        "sha256": "e02e451759799a067911e6212514f734ed00f4a9b42d6808614f6b836b732725",
+        "bytes": 1270
+      },
+      {
+        "path": "licenses/nvidia-cuda-runtime.txt",
+        "sha256": "119821dbcfec261b8874373d9110615e93c0409aab5526fecdda0b0078289d9e",
+        "bytes": 137241
+      },
+      {
+        "path": "licenses/strata-static-components.txt",
+        "sha256": "f97bbda06aaa8aac6160b93afbbf02f92b7982e02f837d5dcea71d8481e88107",
+        "bytes": 4867
+      }
+    ]
+  },
+  "tiers": {
+    "Compact": {
+      "file": "Qwen4-35B-A3B-Compact-abliterated.strata",
+      "bytes": 11489329152,
+      "sha256": "38360e9a979b538e88f13b9225b635a2db817d5f8a2db7a6fbdb3d6922cb4e3b",
+      "url": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata/resolve/85fec6d4b735ad87332d903e8e1345098b350ca6/Qwen4-35B-A3B-Compact-abliterated.strata"
+    },
+    "Balanced": {
+      "file": "Qwen4-35B-A3B-Balanced-abliterated.strata",
+      "bytes": 22636199936,
+      "sha256": "36d6f96974e0ac008a70b156fec4af4107b58d5467d872cc75039152c13fef01",
+      "url": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata/resolve/85fec6d4b735ad87332d903e8e1345098b350ca6/Qwen4-35B-A3B-Balanced-abliterated.strata"
+    },
+    "Ultra": {
+      "file": "Qwen4-35B-A3B-Ultra-abliterated.strata",
+      "bytes": 28078309376,
+      "sha256": "884b493fd949ef5dd7c0a5011e2fc4178e144af1c70ee6541f7716ad2be95cb0",
+      "url": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata/resolve/85fec6d4b735ad87332d903e8e1345098b350ca6/Qwen4-35B-A3B-Ultra-abliterated.strata"
+    }
+  }
+}

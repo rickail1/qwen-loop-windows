@@ -17,10 +17,10 @@
 
 ## 安装时从上游取得的组件
 
-安装器从固定地址获取 Jan、Strata 控制层和引擎、Node.js、DealignAI 模型与 Strata Loop、DAVE 权重、PyMuPDF 和附件工具依赖。校验值位于 `setup/downloads.json`、`setup/public-dependencies.json` 及各依赖锁定文件中。上游软件及模型按各自许可使用。
+安装器从固定地址获取 Jan、Strata 控制层和引擎、Node.js、SC117 模型与 Strata Loop、DAVE 权重、PyMuPDF 和附件工具依赖。校验值位于 `setup/downloads.json`、`setup/public-dependencies.json` 及各依赖锁定文件中。上游软件及模型按各自许可使用。
 
 - [Node.js v24.22.3](https://nodejs.org/dist/v24.22.3/) · [Node.js 及内含第三方软件许可](https://github.com/nodejs/node/blob/v24.22.3/LICENSE)
 - [DAVE 作者发布的权重目录](https://drive.google.com/drive/folders/10O4SB3Y380hcKPIK8Dt8biniVbdQ4dH4)
 - [PyMuPDF 1.27.2.3 及对应源码](https://pypi.org/project/PyMuPDF/1.27.2.3/#files) · [PyMuPDF 许可说明](https://pymupdf.readthedocs.io/en/latest/about.html#license-and-copyright)
-- [DealignAI 模型](https://huggingface.co/dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF) · [Strata Loop](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata)
+- [SC117 模型](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata) · [Strata Loop](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata)
 - [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) · [YOLOE](https://docs.ultralytics.com/models/yoloe/)

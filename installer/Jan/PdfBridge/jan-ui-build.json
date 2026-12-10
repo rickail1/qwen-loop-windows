@@ -1,0 +1,11 @@
+{
+  "version": "0.8.8",
+  "executableSha256": "2d8fcac1146fb4230ae21ca7a5c4da24bb35e8c5729cea64b8d86ffe2adc5dec",
+  "assets": {
+    "custom-chat-transport-e_Q5_FQk.js": "53e0b350c08f9448e8953e03c4d072cd304b4bde1ddca188200251cb8beccbff",
+    "DropdownModelProvider-BLNp8Lyp.js": "d7b154701467f982894f2cde2b252047e7a943521977b05f0787a232771bacb4",
+    "index-1h5KubUb.js": "a02099523bb4ba2042238368846092bb07484643b1556c79d7ecee2e6bd77305",
+    "index-zXFsfB81.js": "f2e80891585ea81af50b06cedce886301679ece68d654cf08d8027fe85120a25",
+    "model-factory-DVE0FmWy.js": "6467581e95c685ea668bc833e0d99cd560baccb3a7a5ef9777a96e1f60340be5"
+  }
+}

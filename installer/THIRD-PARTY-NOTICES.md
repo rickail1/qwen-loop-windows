@@ -1,0 +1,26 @@
+# 第三方组件与上游来源
+
+这是独立整理的 Windows 安装集成。Jan、Strata、CloakBrowser 和各模型均来自各自的上游项目。
+
+## 随安装包分发的组件
+
+| 组件 | 许可和来源 |
+| --- | --- |
+| Strata 控制层的适配文件 | Strata 原项目采用 MIT。[固定版本](https://github.com/Niko1221/Strata/releases/tag/v0.2.29) · [MIT 许可](https://github.com/Niko1221/Strata/blob/v0.2.29/LICENSE)；本包保留版权和许可并附上可读的适配源码。 |
+| Jan 的本地运行适配 | Jan 由 Menlo Research 开发，采用 Apache-2.0。原版 Jan 安装器在首次安装时从官方下载，适配代码独立存放。[Jan v0.8.8 许可](https://github.com/janhq/jan/blob/v0.8.8/LICENSE) |
+| DAVE 源码 | Jer Pelhan，MIT。保留在 `Plugins/DAVE/upstream/LICENSE`。本包的 Windows 运行适配与上游代码分开存放。[DAVE](https://github.com/jerpelhan/DAVE) |
+| 7-Zip 的便携解包组件 | 本包用到 7-Zip 的部分组件，按组件文件内的 GNU LGPL 及附带说明分发。[7-Zip 主页及源码](https://www.7-zip.org/) · [用于解包的 25.01 版](https://github.com/ip7z/7zip/releases/tag/25.01) |
+| OpenAI CLIP 的 Python 组件 | 随包 `clip-1.0.dist-info/licenses` 保留 MIT 许可。[CLIP](https://github.com/openai/CLIP) |
+| Playwright 和 Playwright MCP | Apache-2.0。发行物的 LICENSE、NOTICE 和第三方许可随对应模块保留。[Playwright](https://github.com/microsoft/playwright) · [Playwright MCP](https://github.com/microsoft/playwright-mcp) |
+| CloakBrowser 的 Python 客户端 | MIT，许可保留在对应 `.dist-info`。浏览器本体由上游在用户启用时提供，受单独条款约束。[客户端](https://github.com/CloakHQ/CloakBrowser) · [浏览器条款](https://github.com/CloakHQ/CloakBrowser/blob/main/BINARY-LICENSE.md) |
+| 浏览器客户端依赖 | 单独的 Python 依赖保留各自的 `.dist-info` 许可，位于 `Plugins/QwenWeb/lib` 下。 |
+
+## 安装时从上游取得的组件
+
+安装器从固定地址获取 Jan、Strata 控制层和引擎、Node.js、SC117 模型与 Strata Loop、DAVE 权重、PyMuPDF 和附件工具依赖。校验值位于 `setup/downloads.json`、`setup/public-dependencies.json` 及各依赖锁定文件中。上游软件及模型按各自许可使用。
+
+- [Node.js v24.22.3](https://nodejs.org/dist/v24.22.3/) · [Node.js 及内含第三方软件许可](https://github.com/nodejs/node/blob/v24.22.3/LICENSE)
+- [DAVE 作者发布的权重目录](https://drive.google.com/drive/folders/10O4SB3Y380hcKPIK8Dt8biniVbdQ4dH4)
+- [PyMuPDF 1.27.2.3 及对应源码](https://pypi.org/project/PyMuPDF/1.27.2.3/#files) · [PyMuPDF 许可说明](https://pymupdf.readthedocs.io/en/latest/about.html#license-and-copyright)
+- [SC117 模型](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata) · [Strata Loop](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata)
+- [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) · [YOLOE](https://docs.ultralytics.com/models/yoloe/)
