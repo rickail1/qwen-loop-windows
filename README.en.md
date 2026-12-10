@@ -35,23 +35,38 @@ The wizard offers model, cache and add-on choices because they affect download s
 
 ## Why the stable release offers three SC117 builds
 
-The preview used DealignAI's Q4_K_M GGUF build for long-context chat on an RTX 5080 desktop. For the stable release we chose SC117's three native Strata packs so users can pick a size for their hardware. All three use the same Qwen4-35B-A3B base and abliteration recipe. They differ mainly in how heavily the expert weights are compressed. Compact is the most compressed and Ultra retains the most precision. We have yet to compare answer quality across these three packs and the preview under identical conditions.
+The preview used DealignAI Q4_K_M for long-context chat. The stable release offers three native SC117 packs with the same Qwen4-35B-A3B base and abliteration recipe. Choose how heavily the expert weights are compressed to suit your GPU and download budget.
 
-| Tier | SC117 recommended VRAM | Minimum VRAM (upstream startup floor) | Tier weights | Files including shared table |
-| --- | ---: | ---: | ---: | ---: |
-| Compact | **12 GB** | 6 GB | 11.49 GB | ~23.01 GB |
-| Balanced | **24 GB** | 6 GB | 22.64 GB | ~34.16 GB |
-| Ultra | **32 GB** | 6 GB | 28.08 GB | ~39.60 GB |
+| Tier | SC117 recommended VRAM | Minimum VRAM (upstream startup floor) | Tier weights | Files including shared table | Avg. bits per expert weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Compact | **12 GB** | 6 GB | 11.49 GB | ~23.01 GB | 2.13 |
+| Balanced | **24 GB** | 6 GB | 22.64 GB | ~34.16 GB | 4.85 |
+| Ultra | **32 GB** | 6 GB | 28.08 GB | ~39.60 GB | 6.21 |
 
-On a 6 GB GPU, try Compact with an 8K context first. Speed and stability with this installer at 6 GB remain untested. [Strata hardware notes](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata)
+All tiers share one **11.52 GB** Q4 lookup table in system RAM. SC117 lists this table for machines with **16–32 GB of system RAM**. On a 6 GB GPU, Compact with an 8K context is a starting point to try. This configuration awaits hardware testing. [SC117 tier specifications](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata) · [Strata startup requirements](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata)
 
-**System RAM is separate.** All three packs use the same **11.52 GB** Q4 lookup table in system RAM. SC117 lists this table for PCs with **16–32 GB of system RAM**. That range describes the lookup-table choice. Setup downloads one copy of the table and only the tier you select. [SC117 model tiers and lookup-table notes](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata)
+### How closely do the compressed packs follow the original?
+
+Strata tested its three upstream base packs on **36 prompts and 5,760 tokens**. At each position it compared the next token (a word or word fragment) each pack would pick with the full-precision BF16 model's choice.
+
+| Upstream base pack | Same next token as BF16 ↑ | Different choice when BF16 was confident ↓ |
+| --- | ---: | ---: |
+| Compact | 89.3% | 3.69% |
+| Balanced | 96.8% | 0.13% |
+| Ultra | 97.6% | 0.04% |
+
+“Confident” means BF16 assigned its first choice at least 90% probability. These figures measure quantization fidelity for the base packs. Chat quality across the SC117 abliterated builds still needs a matched evaluation. [Strata methodology and full results](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata#how-close-is-each-pack-to-the-original)
 
 ## What the options do
 
-**Loop** repeats part of the computation, which can help on complex questions and can slow down generation. It adds about 147 MB and is enabled by default. With image understanding installed, requests containing pictures automatically use the engine's supported single-pass mode.
+| First-screen option | Default | What changes |
+| --- | --- | --- |
+| Model tier | Compact | Determines which weights are downloaded. Rerun the installer to download a different tier. |
+| KV cache format | INT8 | Affects memory used for cached conversation calculations. Options are INT8, FP16, FP8, K8V4 and Q4_0. |
+| Context | 8K | Sets how much chat history, attachment text and web content can fit in one turn. 1M is available and untested in this release. |
+| Loop | On | Repeats part of the computation, which may help with complex questions and slow generation. Adds about 147 MB. Picture requests use a single pass automatically. |
 
-**Context** is how much conversation history, attachment text and web content the model can consider in one reply. The **KV cache** stores computations for that content. Its format affects memory use. The wizard offers 8K through 1M and INT8, FP16, FP8, K8V4 or Q4_0. The 8K INT8 default leaves more memory for the model. **1M is an untested option.** To change the cache or context later, fully quit Jan from the tray, open `Qwen Settings.cmd`, save and restart. You can keep the same model weights. To switch tiers, rerun the installer to download that tier's weights.
+To change context or KV cache format, quit Jan from the tray, save your settings in `Qwen Settings.cmd` and reopen `Start-Jan.cmd`. Both settings reuse the same model weights.
 
 | Optional feature | When to select it |
 | --- | --- |
