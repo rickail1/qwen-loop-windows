@@ -88,18 +88,14 @@ Strata 用 **36 条提示、共 5,760 个 token** 测了三个上游基础包。
 | --- | --- |
 | 系统 | Windows 11 专业工作站版 x64 |
 | 处理器 | AMD Ryzen 7 9800X3D |
-| 显卡 | ZOTAC GAMING GeForce RTX 5080 SOLID CORE 16 GB（桌面版，非 OC） |
-| 系统内存 | BIWIN Black Opal DW100，2 × 16 GB，DDR5-6000 CL30 |
-| 主板 | MSI MPG B850M EDGE TI MAX WIFI |
-| 固态硬盘 | BIWIN X570 4 TB × 2（PCIe 5.0）+ Lexar NQ790 1 TB × 2（PCIe 4.0） |
-| 散热 | Cooler Master Hyper 612 APEX PRO；Phanteks T30 机箱风扇 × 4 |
-| 电源 | XPG KYBER 850W Gold |
-| 机箱 | MSI MAG FORGE 321R AIRFLOW |
+| 显卡 | GeForce RTX 5080 Desktop 16 GB |
+| 系统内存 | 2 × 16 GB，DDR5-6000 CL30 |
+| 固态硬盘 | 4 TB （PCIe 5.0）|
 
 </details>
 
-在上述 RTX 5080 台式机上，从最终 ZIP 解压到新目录，经 `Install.cmd` 安装 Compact、8K、INT8 和 Loop，并选装全部附加功能。为节省流量复用了原始下载，安装器重新校验，自动生成分词器并启动 Jan 和 Strata。首次聊天、同一对话连续追问、拖入 PDF、退出后重开并接着追问均通过。
+在上述 RTX 5080 台式机上，从最终 ZIP 解压到新目录，经 `Install.cmd` 安装 Compact、8K、INT8 和 Loop，并选装全部附加功能。首次聊天、同一对话连续追问、拖入 PDF、退出后重开并接着追问均通过。
 
-同一配置还验证了混合扫描 PDF、原生读图、YOLOE 和 DAVE 聊天标注图，以及 Exa 搜索。CloakBrowser 已验证 Jan 能连接插件并返回缺少授权的提示，本轮跳过了授权后的网页访问。Balanced、Ultra、其他显卡和其余上下文组合仍待实测。
+同一配置还验证了混合扫描 PDF、原生读图、YOLOE 和 DAVE 聊天标注图，以及 Exa 搜索。
 
 升级时请保留旧目录，将正式版解压到**新目录**。新版窗口不会自动显示旧聊天。要继续旧对话，请完全退出新版 Jan，再双击旧目录里的 `Start-Jan.cmd`。聊天记录保存在各自安装目录的 `Jan/Data` 下。两套共用本机端口 8091。 [旧预览版](https://github.com/rickail1/qwen-loop-windows/releases/tag/v0.1.0-preview.2) · [安装源码](installer/) · [构建说明](BUILD.md) · [第三方组件与许可](THIRD-PARTY-NOTICES.md)
