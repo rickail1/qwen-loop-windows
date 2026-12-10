@@ -77,3 +77,5 @@ Strata 用 **36 条提示、共 5,760 个 token** 测了三个上游基础包。
 同一配置还验证了混合扫描 PDF、原生读图、YOLOE 和 DAVE 聊天标注图，以及 Exa 搜索。
 
 升级时保留旧目录，将正式版解压到**新目录**。新版窗口不会自动显示旧聊天。要继续旧对话，请完全退出新版 Jan，再双击旧目录里的 `Start-Jan.cmd`。聊天记录保存在各自安装目录的 `Jan/Data` 下。 [旧预览版](https://github.com/rickail1/qwen-loop-windows/releases/tag/v0.1.0-preview.2) · [安装源码](installer/) · [构建说明](BUILD.md) · [第三方组件与许可](THIRD-PARTY-NOTICES.md)
+
+本项目由 rickail1 维护，使用 [OpenAI Codex](https://github.com/codex) 辅助开发和测试。

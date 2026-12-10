@@ -97,3 +97,5 @@ We extracted the release ZIP into a new folder and ran `Install.cmd` with Compac
 The same desktop also passed tests for mixed scanned PDFs, native image understanding, YOLOE and DAVE annotations in chat, and Exa search.
 
 When upgrading, keep the old folder and extract the stable release into a **new folder**. Old chats won’t appear in the new window. To continue one, quit the new Jan completely and run `Start-Jan.cmd` in the old folder. Each installation stores its chats in its own `Jan/Data` folder. [Previous preview](https://github.com/rickail1/qwen-loop-windows/releases/tag/v0.1.0-preview.2) · [Installer source](installer/) · [Build instructions](BUILD.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)
+
+Maintained by rickail1, with development and testing assistance from [OpenAI Codex](https://github.com/codex).
