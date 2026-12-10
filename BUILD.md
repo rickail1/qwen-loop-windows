@@ -2,7 +2,16 @@
 
 End users can [download the ready-to-run Windows ZIP](https://github.com/rickail1/qwen-loop-windows/releases/tag/v1.0.0). This directory is for work on the installer. The files under `installer/` follow the paths inside the installer, including setup scripts, the Jan provider bridge, attachment workers and the patched Strata control files.
 
-Use Python 3.11 or later. Download [the project's Windows installer from preview.2](https://github.com/rickail1/qwen-loop-windows/releases/download/v0.1.0-preview.2/Qwen-Loop-Windows-x64-preview.2.zip) as the pinned source of unchanged third-party payloads. Keep it zipped. From this directory, run
+## Build requirements
+
+- **Python 3.11 or later.** The packager uses only the Python standard library. No `pip install` step is required.
+- **[The preview.2 Windows installer ZIP](https://github.com/rickail1/qwen-loop-windows/releases/download/v0.1.0-preview.2/Qwen-Loop-Windows-x64-preview.2.zip).** Place it in the repository root and keep it zipped. It supplies the unchanged third-party files.
+
+Model files and optional tool dependencies are downloaded by `Install.cmd` according to the user's selections. You can build the ZIP without installing those components.
+
+## Build
+
+From the repository root, run
 
 ```console
 python build_installer.py Qwen-Loop-Windows-x64-preview.2.zip Qwen-Loop-Windows-local.zip

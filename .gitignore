@@ -1,0 +1,8 @@
+# Input and output ZIPs for builds run at the repository root
+/*.zip
+
+# Local Python environments and bytecode
+.venv/
+__pycache__/
+*.pyc
+*.pyo
