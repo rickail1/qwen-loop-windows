@@ -27,7 +27,7 @@ The first installation needs an internet connection to download the model and co
 
    ![Jan opens at an empty conversation with a green Qwen running indicator.](jan-ready.png)
 
-   This screenshot is from the preview. The stable release shows your selected SC117 tier and context size at the top. The green **Qwen 运行中** indicator means you can type.
+   Jan is running the v1.0.0 defaults here: SC117 Compact, Loop on and an 8K context window. When the green **Qwen 运行中** indicator appears, type your first message.
 
 ## Why the installer includes both Jan and Strata
 
