@@ -21,15 +21,17 @@ Chat with Qwen on your own Windows PC. The installer prepares the model and runt
 
 ## Why the stable release offers three SC117 builds
 
-The preview bundled a single DealignAI Q4_K_M configuration with a 256K FP16 KV cache to reproduce a long-context experiment on our test laptop. For the stable release, we wanted users to choose a model size and a context window that fit their own machines. SC117 publishes three abliterated builds of the same Qwen4-35B-A3B model. Setup downloads one tier and a shared **11.52 GB** lookup table.
+The preview used DealignAI's Q4_K_M GGUF build for long-context chat on one RTX 5080 laptop. For the stable release we chose SC117's three native Strata packs so users can pick a size for their hardware. All three use the same Qwen4-35B-A3B base and abliteration recipe. They differ mainly in how heavily the expert weights are compressed. Compact is the most compressed and Ultra retains the most precision. We have yet to compare answer quality across these three packs and the preview under identical conditions.
 
-| Tier | Tier weights | With the shared table | What we know |
-| --- | ---: | ---: | --- |
-| Compact | 11.49 GB | ~23.01 GB | Smallest download. Passed the complete install and chat test. |
-| Balanced | 22.64 GB | ~34.16 GB | Middle tier. Full installation on hardware is still untested. |
-| Ultra | 28.08 GB | ~39.60 GB | Highest weight precision of the three. Full installation on hardware is still untested. |
+| Tier | SC117 recommended VRAM | Tier weights | Files including shared table |
+| --- | ---: | ---: | ---: |
+| Compact | **12 GB** | 11.49 GB | ~23.01 GB |
+| Balanced | **24 GB** | 22.64 GB | ~34.16 GB |
+| Ultra | **32 GB** | 28.08 GB | ~39.60 GB |
 
-These are file sizes. Available VRAM, system RAM and workload determine which tier and context window a machine can handle. The preview's long-context results apply to its original configuration. [SC117 model files and documentation](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata)
+**Can I try a 6 GB GPU?** Strata lists **6 GB VRAM** as the startup floor for all three upstream base packs. Compact with an 8K context is a starting point to try. Our complete installer test used Compact with **16 GB VRAM and 32 GB system RAM**. Speed and stability on a 6 GB laptop remain untested. [Strata hardware notes](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata)
+
+**System RAM is separate.** All three packs use the same **11.52 GB** Q4 lookup table in system RAM. SC117 lists this table for PCs with **16–32 GB of system RAM**. That range describes the lookup-table choice. Setup downloads one copy of the table and only the tier you select. [SC117 model tiers and lookup-table notes](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata)
 
 ## What the options do
 
