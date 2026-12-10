@@ -55,7 +55,7 @@ Strata 用 **36 条提示、共 5,760 个 token** 测了三个上游基础包。
 | Balanced | 96.8% | 0.13% |
 | Ultra | 97.6% | 0.04% |
 
-“把握很高”指原版给首选 token 至少 90% 的概率。SC117 去限制版本的实际聊天质量仍待同条件横评。[Strata 测试方法与完整结果](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata#how-close-is-each-pack-to-the-original)
+“把握很高”指原版给首选 token 至少 90% 的概率。 [Strata 测试方法与完整结果](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata#how-close-is-each-pack-to-the-original)
 
 ## 正式版验收范围
 
