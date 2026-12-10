@@ -33,10 +33,10 @@
 | SC117 | Compact | 11.49 GB | 23.01 GB | 12 GB | 6 GB（上游） |
 | SC117 | Balanced | 22.64 GB | 34.16 GB | 24 GB | 6 GB（上游） |
 | SC117 | Ultra | 28.08 GB | 39.60 GB | 32 GB | 6 GB（上游） |
-| DealignAI | IQ2_XXS | 22.41 GB | 22.41 GB | 16 GB¹ | 未公布 |
-| DealignAI | Q4_K_M | 37.45 GB | 37.45 GB | 24 GB¹ | 未公布 |
-| DealignAI | Q6_K | 51.28 GB | 51.28 GB | 32 GB¹ | 未公布 |
-| DealignAI | Q8_0 | 59.42 GB | 59.42 GB | 48 GB¹ | 未公布 |
+| DealignAI | IQ2_XXS | 22.41 GB | - | 16 GB¹ | 未公布 |
+| DealignAI | Q4_K_M | 37.45 GB | - | 24 GB¹ | 未公布 |
+| DealignAI | Q6_K | 51.28 GB | - | 32 GB¹ | 未公布 |
+| DealignAI | Q8_0 | 59.42 GB | - | 48 GB¹ | 未公布 |
 
 注：Strata 可以实现把常用的模型权重留在显存里，另一部分放在系统内存里，需要时再调入显卡。经作者测试，这种混合模式让配置为 16 GB 显存 + 32 GB 内存的电脑正常运行 *建议 24 GB 显存* 的模型 Q4_K_M，其他模型同理。
 
