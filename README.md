@@ -11,7 +11,7 @@
 
 ## 第一次安装
 
-1. **把 ZIP 全部解压到准备长期存放的文件夹**，再双击里面的 `Install.cmd`。安装器会记住这个位置。
+1. **把 ZIP 全部解压到准备长期存放的文件夹**，再双击里面的 `Install.cmd`。安装器会记住这个位置。首次安装需要联网。装好后，普通聊天和本地附件处理可以离线使用。
 2. 第一页选模型、KV 缓存、初始上下文和 Loop。不知道怎么选，可以把整页截图，连同电脑配置一起发给 AI 解答。
 
    ![向导第一页](setup-options.png)
@@ -64,8 +64,6 @@
 | `Q8_0` | 95.59% |
 
 [Strata 测试方法](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata#how-close-is-each-pack-to-the-original) · [DealignAI 校准结果](https://huggingface.co/dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF)
-
-首次安装需要联网。装好后，普通聊天和本地附件处理可以离线使用。
 
 ## 装好后怎么改
 
