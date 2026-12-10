@@ -35,7 +35,7 @@
 
 ## 正式版使用的模型
 
-预览版用 DealignAI Q4_K_M 验证了长上下文聊天。正式版选用 SC117 的三个 Qwen4-35B-A3B 原生包：同一基座、同一套去限制处理，可以按显存和下载空间选择不同的压缩程度。
+预览版用 DealignAI Q4_K_M 验证了长上下文聊天。正式版选用 SC117 的三个 Qwen4-35B-A3B 原生包：同一基座、同一套去限制处理的无审核版本，可以按显存和下载空间选择不同的压缩程度。
 
 | 档位 | SC117 建议显存 | 最低显存（上游启动下限） | 此档权重 | 含共用查找表的文件大小 | 专家权重平均位数 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -43,7 +43,7 @@
 | Balanced | **24 GB** | 6 GB | 22.64 GB | 约 34.16 GB | 4.85 |
 | Ultra | **32 GB** | 6 GB | 28.08 GB | 约 39.60 GB | 6.21 |
 
-三档共用一份 **11.52 GB** 的 Q4 查找表，放在系统内存里。SC117 建议 **16–32 GB 系统内存**。6 GB 显卡可从 Compact + 8K 试起，仍待实机验证。[SC117 档位规格](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata) · [Strata 启动下限](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata)
+三档共用一份 **11.52 GB** 的 Q4 查找表，放在系统内存里。SC117 建议 **16–32 GB 系统内存**。6 GB 或 8 GB 显卡可从 Compact + 8K 试起。[SC117 档位规格](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata) · [Strata 启动下限](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata)
 
 ### 压缩后，预测和原版有多接近？
 
