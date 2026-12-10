@@ -25,7 +25,7 @@ The first installation needs an internet connection to download the model and co
 
 4. Jan opens automatically. When you see **Qwen 运行中 (Qwen running)**, type your first message in the empty chat. Use **`Start-Jan.cmd`** for future sessions. To add components later, quit Jan from the system tray and run `Install.cmd` again. Setup reuses model files that pass verification.
 
-   ![Jan opens at an empty conversation with a green Qwen running indicator.](jan-ready.png)
+   ![Jan opens at an empty conversation with a green Qwen running indicator.](jan-ready-v1.0.0.png)
 
    Jan is running the v1.0.0 defaults here: SC117 Compact, Loop on and an 8K context window. When the green **Qwen 运行中** indicator appears, type your first message.
 
