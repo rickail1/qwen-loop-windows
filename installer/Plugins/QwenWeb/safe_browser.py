@@ -5,7 +5,6 @@ from urllib.parse import urlsplit,quote
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT.parents[1]/'strata'/'control-0.2.29'))
 from serve.mcp import McpHub
-from browser_session import get_or_start_endpoint, running_endpoint
 sys.path.insert(0, str(ROOT.parent/'Crawl4AI'))
 try:
  import article_reader
@@ -41,6 +40,7 @@ def raw(name,args):
 
 def browser_raw(name,args):
  global hub,hub_endpoint
+ from browser_session import get_or_start_endpoint, running_endpoint
  endpoint=running_endpoint()
  if hub is None or endpoint!=hub_endpoint:
   endpoint=endpoint or get_or_start_endpoint()
@@ -211,6 +211,7 @@ def compare_sources(sources, query=''):
 
 def call(name,args):
  global verification_page
+ if not cloak_enabled(): raise ValueError('Qwen CloakBrowser is disabled in the local plugin manager.')
  if verification_page is not None:
   after=raw('browser_snapshot',{})
   if verification_finished(verification_page,after):
@@ -250,7 +251,15 @@ TOOLS=[{'name':n,'description':CLOAK_TOOL_DESCRIPTION+d+' Only use for public re
  ('follow_link','Follow an ordinary link from the current page into a new tab, retaining its source tab. Cannot click buttons or submit forms.',{'ref':{'type':'string'}}),
  ('compare_sources','Open 2–4 public sources in separate tabs in one tool call, preserving all tabs, and return a local Crawl4AI excerpt and page_id for each. Pass a short public query to focus the excerpts; use read_article with page_id and section or next_offset for unfiltered source text. For research or fact-checking, search first and choose 3–4 relevant primary and independent sources from different sites when available. Supply current link refs or concrete URLs actually obtained from search or the user.',{'sources':{'type':'array','items':{'type':'string'},'minItems':2,'maxItems':4},'query':{'type':'string','maxLength':180}}),
  ('read_article','Read an existing public Cloak tab using local Crawl4AI, or continue from a page_id returned by compare_sources. On first read, an optional public query ranks excerpts. To read unfiltered text use page_id with section (heading from the outline, unique section number or exact phrase), or use offset and the returned next_offset. This operation does not open another page.',{'page_id':{'type':'string'},'query':{'type':'string','maxLength':180},'section':{'type':'string','maxLength':180},'offset':{'type':'integer','minimum':0}})]]
+def cloak_enabled():
+ try:
+  state=json.loads((ROOT.parent/'tool-state.json').read_text(encoding='utf-8-sig'))
+ except (OSError, ValueError):
+  return False
+ return 'cloak' not in state.get('disabled', [])
+
 def available_tools():
+ if not cloak_enabled(): return []
  if crawl4ai_enabled():
   return TOOLS
  tools=[]

@@ -7,6 +7,8 @@ $manifest = Get-Content -LiteralPath "$PSScriptRoot\downloads.json" -Raw -Encodi
 $public = Get-Content -LiteralPath "$PSScriptRoot\public-dependencies.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 $python = Join-Path $root 'strata\control-0.2.29\python\python.exe'
 
+. "$PSScriptRoot/ModelAssets.ps1"
+
 function Get-VerifiedFile($spec, $destination) {
     $parent = Split-Path -Parent $destination
     if (-not (Test-Path -LiteralPath $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
@@ -107,11 +109,13 @@ function Install-ToolDependencies {
         if (-not $features[$tool]) {continue}
         $lock = Join-Path $PSScriptRoot "$tool-wheels.txt"
         $done = Join-Path $PSScriptRoot "$tool-wheels.ready"
-        if (-not (Test-Path -LiteralPath $lock) -or (Test-Path -LiteralPath $done)) { continue }
+        if (-not (Test-Path -LiteralPath $lock)) { continue }
         $destination = if ($tool -eq 'Crawl4AI') { "$root\Plugins\Crawl4AI\lib" } elseif ($tool -eq 'DAVE') { "$root\Plugins\DAVE\deps" } else {
             if ($tool -eq 'PDF') { "$root\strata\control-0.2.29\serve\server_parts\pdf-deps" }
             else { "$root\Plugins\$tool\runtime\Lib\site-packages" }
         }
+        $probe = @{PaddleOCR='paddleocr'; YOLOE='ultralytics'; Crawl4AI='crawl4ai'; PDF='pymupdf'; DAVE='cloudpickle'}[$tool]
+        if ((Test-Path -LiteralPath $done) -and (Test-Path -LiteralPath (Join-Path $destination $probe))) { continue }
         New-Item -ItemType Directory -Path $destination -Force | Out-Null
         Write-Host "正在安装 $tool 依赖..."
         & $uv --no-config --quiet pip install --python $python --target $destination --no-index --no-deps --require-hashes --link-mode copy -r $lock
@@ -168,9 +172,7 @@ try {
         Move-Item -LiteralPath "$planPath.part" -Destination $planPath -Force
         Write-Utf8 "$PSScriptRoot/model-tier.txt" $plan.tier
         $features = @{PDF=$plan.pdf;PaddleOCR=$plan.ocr;YOLOE=$plan.yolo;DAVE=$plan.dave;Crawl4AI=$plan.crawl}
-        $assets = @($manifest.tiers.($plan.tier)) + @($manifest.models | Where-Object {
-            ($plan.loop -or $_.file -notlike '*Loop*') -and ($plan.vision -or $_.file -notlike '*Vision*')
-        })
+        $assets = @(Get-ModelAssets $manifest $plan.tier $plan.loop $plan.vision)
         $needed = 0L
         foreach ($asset in $assets) {
             $target = Join-Path "$root\models" $asset.file
@@ -179,7 +181,13 @@ try {
                 $needed += [Math]::Max(0L, [long]$asset.bytes - [long]$partial.Length)
             }
         }
+        $primary = $manifest.tiers.($plan.tier)
+        if ($primary.author -eq 'DealignAI' -and -not (Test-Path -LiteralPath "$root/strata/prepared-dealignai/$($plan.tier)/pack")) {
+            # Allow for the trunk and the converted expert pack alongside the original file.
+            $needed += [long]$primary.bytes
+        }
         if ($disk.AvailableFreeSpace -lt ($needed + 8GB)) { throw 'Insufficient free space for the selected model and dependencies.' }
+        $restoreCloak = $plan.cloak -and !(Test-Path -LiteralPath "$root/Plugins/QwenWeb/lib/cloakbrowser/__init__.py")
         Install-CoreDependencies
         foreach ($part in 'cloak','dave','ocr','yolo') {
             if ($plan.$part) {
@@ -230,6 +238,10 @@ try {
     & "$root\Plugins\QwenWeb\runtime\node.exe" "$root\Jan\PdfBridge\check-ui-build.cjs" "$root\Jan\App\Jan-Desktop.exe" | Out-Null
     if ($LASTEXITCODE) { throw 'The included Jan application did not match its pinned UI adapter.' }
     if (-not $ConfigureOnly) {
+        if ($restoreCloak) {
+            $state = Get-Content -Raw -Encoding UTF8 -LiteralPath "$root/Plugins/tool-state.json" | ConvertFrom-Json
+            if ('cloak' -in $state.disabled) { & "$root/Plugins/Manage-Plugins.ps1" Enable -Id cloak | Out-Null }
+        }
         Write-Utf8 "$PSScriptRoot\ready" 'ready'
         Write-Host '安装完成。正在打开 Jan 并启动 Qwen。'
     }

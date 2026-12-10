@@ -71,19 +71,11 @@ async function stopStrata() {
   report("Managed Strata instance stopped.");
 }
 
-async function releaseTool(adapter) {
-  if (adapter === "strata.stop") {
-    if (!owner || operation) throw new Error("Qwen 当前不能执行停止操作。");
-    requestModel("stop");
-    return "正在停止 Qwen。";
-  }
-  if (adapter !== "vision.release" || !owner || operation) throw new Error("当前无法手动释放这项工具。");
-  const response = await fetch(new URL("/vision/unload",healthUrl),{
-    method:"POST",headers:{"Content-Type":"application/json"},body:"{}",signal:AbortSignal.timeout(12_000),
-  });
-  if (response.status === 409) throw new Error("Qwen 正在处理请求，请等这轮结束后再释放。");
-  if (!response.ok) throw new Error("视觉编码器未能释放。");
-  return "视觉编码器已释放，下一次发图时会按需加载。";
+async function closeCloak() {
+  const launcher = path.join(root,"Plugins/QwenWeb/browser_session.py");
+  if (!fs.existsSync(launcher)) return;
+  try { await run(python,[launcher,"--stop"],12_000); }
+  catch (error) { report(error.message); }
 }
 
 function showJan(pid) {
@@ -110,7 +102,7 @@ function requestModel(action) {
   const start = action === "start";
   phase = start ? "starting" : "stopping";
   failure = "";
-  operation = (start ? startStrata() : stopStrata())
+  operation = (start ? startStrata() : stopStrata().then(closeCloak))
     .then(()=>{ phase = start ? "running" : "stopped"; })
     .catch(error=>{
       report(error);
@@ -128,7 +120,7 @@ async function closeSession() {
   if (phase === "stopping") await operation;
   // When startup is still pending, exiting this bridge releases Strata's
   // native --die-with-pid owner, including before the API is ready.
-  await stopStrata();
+  await Promise.allSettled([stopStrata(),closeCloak()]);
 }
 
-module.exports = {modelStatus,requestModel,closeSession,showJan,report,releaseTool};
+module.exports = {modelStatus,requestModel,closeSession,showJan,report};

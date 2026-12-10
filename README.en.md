@@ -1,101 +1,79 @@
 # Qwen Loop Windows
 
-[简体中文](README.md) · **[Download the Windows x64 installer](https://github.com/rickail1/qwen-loop-windows/releases/download/v1.2.0/Qwen-Loop-Windows-v1.2.0-windows-x64.zip)** · [v1.2.0 release notes and checksums](https://github.com/rickail1/qwen-loop-windows/releases/tag/v1.2.0)
+[简体中文](README.md) · **[Download the Windows x64 installer](https://github.com/rickail1/qwen-loop-windows/releases)** · [1.3.0 release notes](RELEASE-v1.3.0.md#english)
 
-Chat with Qwen on your Windows PC. With the optional tools, drop a PDF or image into chat to read scanned pages, ask about a picture or label objects.
+Chat with Qwen on your own Windows PC. Extract the ZIP and double-click `Install.cmd`. The installer downloads your chosen model, configures the local inference engine and opens Jan. When the top bar shows **Qwen 运行中** (Qwen running), send your first message. With the attachment tools installed, you can also drop a PDF or image into the conversation.
 
-Setup needs an internet connection. After that, chat and local attachments work offline. Web searches send your search terms to the search provider.
-
-| Before you download | v1.2.0 |
+| Before you download | |
 | --- | --- |
-| Requirements | Windows x64, an NVIDIA GPU, a CUDA 13–compatible driver and WebView2. |
-| Downloads | **56.6 MiB** ZIP, plus about **24.56 GB** for Compact with defaults or **29.22 GB** for Compact with all add-ons. |
-| Disk space | Allow **15–20 GB** beyond the wizard’s download estimate. Peak usage depends on the components you select. |
+| Which file? | Under **Assets** for 1.3.0, choose `Qwen-Loop-Windows-v1.3.0-windows-x64.zip`, about **56.7 MiB**. Models download during setup. |
+| Hardware | Windows x64, a discrete NVIDIA GPU, a CUDA 13–compatible driver and WebView2. |
 
 ## First installation
 
-1. Download the **Windows x64 installer** and extract the entire ZIP where you plan to keep it. Setup saves this path.
-2. Double-click **`Install.cmd`**. Choose a model tier, KV cache, context size and Loop setting. For help, send an AI assistant a screenshot along with your GPU model, VRAM and system RAM.
+1. **Extract the entire ZIP to the folder where you want to keep it**, then double-click `Install.cmd`. Setup records that location.
+2. Choose a model, KV cache format, initial context window and Loop setting on the first screen. If you need help choosing, send an AI assistant a screenshot of the whole page along with your PC specifications.
 
-   ![First setup screen with model, cache, context and Loop options.](setup-options.png)
+   ![First setup screen](setup-options.png)
 
-3. Click **下一步 (Next)** to choose add-ons. PDF text reading is selected by default. Local chat works even if you skip them all. For multi-source comparisons or long articles, select Crawl4AI. This also selects CloakBrowser, which requires your own authorization. Three independent options add public library docs (Context7), local code navigation (Serena) and APK manifest inspection (JADX). Click **开始安装 (Install)** and keep the window open. If the download stops, keep the downloaded files and rerun `Install.cmd` in the same folder.
+3. Click **下一步** (Next) to choose add-ons. PDF text reading is selected by default. You can skip every add-on for text chat. Click **开始安装** (Install) and leave the window open while setup downloads, checks and prepares the model. If interrupted, reopen `Install.cmd` **in the same folder** to resume and reuse verified files.
 
-   ![Second setup screen with PDF, OCR, image, detection, counting, browser and developer tools.](setup-addons.png)
+   ![Second setup screen](setup-addons.png)
 
-4. Jan opens automatically. When you see **Qwen 运行中 (Qwen running)**, send your first message. Next time, double-click **`Start-Jan.cmd`**. To add features later, quit Jan from the system tray and rerun the same `Install.cmd`. Setup reuses verified model files.
+4. Jan opens automatically. Wait for **Qwen 运行中** in the top bar. For future sessions, double-click **`Start-Jan.cmd`** in the installation folder.
 
-   ![Jan opens at an empty conversation with a green Qwen running indicator.](jan-ready-v1.0.0.png)
+   ![Jan ready to chat](jan-ready-v1.0.0.png)
 
-## Why Jan and Strata are installed together
+## Choosing a model
 
-**Jan** is where you type, drop files and read replies. **Strata** runs your chosen **Qwen** model locally and sends the reply to Jan.
+Both publishers offer uncensored versions of **Qwen4-35B-A3B**. **SC117** publishes native Strata packs that share an **11.52 GB** lookup table. **DealignAI** embeds the lookup table in each GGUF file, which setup converts locally the first time you select that build.
 
-Switching either program would require adapting and testing follow-up messages, attachments, context settings and relaunch. [Jan](https://github.com/janhq/jan) · [Strata](https://github.com/Niko1221/Strata)
+| Publisher | Build | Main file | Including lookup table | Publisher’s GPU guidance | Minimum VRAM evidence |
+| --- | --- | ---: | ---: | ---: | --- |
+| SC117 | Compact | 11.49 GB | 23.01 GB | 12 GB | 6 GB (upstream) |
+| SC117 | Balanced | 22.64 GB | 34.16 GB | 24 GB | 6 GB (upstream) |
+| SC117 | Ultra | 28.08 GB | 39.60 GB | 32 GB | 6 GB (upstream) |
+| DealignAI | IQ2_XXS | 22.41 GB | 22.41 GB | 16 GB¹ | Unpublished |
+| DealignAI | Q4_K_M | 37.45 GB | 37.45 GB | 24 GB¹ | Unpublished |
+| DealignAI | Q6_K | 51.28 GB | 51.28 GB | 32 GB¹ | Unpublished |
+| DealignAI | Q8_0 | 59.42 GB | 59.42 GB | 48 GB¹ | Unpublished |
 
-## Why the stable release offers three SC117 builds
+Note: Strata keeps frequently used model weights in VRAM and stores others in system RAM, loading them onto the GPU as needed. In the maintainer’s test, this hybrid mode ran Q4_K_M, a model with *24 GB of VRAM recommended*, on a PC with 16 GB of VRAM and 32 GB of system RAM. The same principle applies to the other models.
 
-The preview used DealignAI Q4_K_M for long-context chat. SC117’s three native packs share the Qwen4-35B-A3B base and abliteration method. Pick a compression level that fits your VRAM and disk space.
+¹ DealignAI gives these GPU examples for **llama.cpp with lazy loading**. This installer uses Strata. SC117 recommends 16–32 GB of system RAM. VRAM, system RAM and context length all affect how a build runs. [SC117 model card](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata) · [Strata startup requirements](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata) · [DealignAI model card](https://huggingface.co/dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF)
 
-| Tier | SC117 recommended VRAM | Minimum VRAM (upstream startup floor) | Tier weights | Files including shared table | Avg. bits per expert weight |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Compact | **12 GB** | 6 GB | 11.49 GB | ~23.01 GB | 2.13 |
-| Balanced | **24 GB** | 6 GB | 22.64 GB | ~34.16 GB | 4.85 |
-| Ultra | **32 GB** | 6 GB | 28.08 GB | ~39.60 GB | 6.21 |
+### How closely do the compressed weights match the original?
 
-All three tiers share an **11.52 GB** Q4 lookup table in system RAM. SC117 recommends **16–32 GB of system RAM**. Compact + 8K is a starting point for a 6 GB GPU, pending hardware testing. [SC117 tier specifications](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata) · [Strata startup requirements](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata)
-
-### How closely do the compressed packs follow the original?
-
-Strata tested three upstream base packs on **36 prompts and 5,760 tokens**, comparing each position with the full-precision BF16 model.
-
-| Upstream base pack | Same next token as BF16 ↑ | Different choice when BF16 was confident ↓ |
-| --- | ---: | ---: |
-| Compact | 89.3% | 3.69% |
-| Balanced | 96.8% | 0.13% |
-| Ultra | 97.6% | 0.04% |
-
-“Confident” means BF16 gave its top token at least 90% probability. Chat quality across the SC117 abliterated builds has yet to be compared under the same conditions. [Strata methodology and full results](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata#how-close-is-each-pack-to-the-original)
-
-## Setup options
-
-| First screen | Default | Effect |
-| --- | --- | --- |
-| Model tier | Compact | Rerun setup to download the weights for a different tier. |
-| KV cache | INT8 | Affects memory used to cache conversation calculations. Options are INT8, FP16, FP8, K8V4 and Q4_0. |
-| Context | 8K | How much chat history, attachment content and web content fits in one turn. The 1M maximum is untested. |
-| Loop | On | Repeats part of inference. May help on complex questions and slow generation. Adds about 147 MB. Requests with images use a single pass. |
-
-To change context or KV cache format, quit Jan from the tray, save your settings in `Qwen Settings.cmd` and reopen `Start-Jan.cmd`. Both settings reuse the same model weights.
-
-| Second screen | What it does |
+| Test | Next-token agreement, smallest to largest build |
 | --- | --- |
-| PDF text | Drop PDFs with selectable text into chat. |
-| OCR and layout | Extract content from scanned pages and tables with PaddleOCR. Includes PDF text support. |
-| Qwen image understanding | Ask questions about the contents of a picture. |
-| YOLOE detection | Locate objects by category and view labeled images. |
-| DAVE counting | Draw numbered candidate boxes around similar objects. Includes the YOLOE runtime. |
-| CloakBrowser | Jan includes Exa search. Our test required no personal API key. Exa sets the quota. Choose CloakBrowser to open specific webpages. Configure your own authorization, test the connection and enable it in `Qwen Settings.cmd`. |
+| Strata upstream base packs, 36 prompts and 5,760 tokens | Compact **89.3%** · Balanced **96.8%** · Ultra **97.6%** |
+| DealignAI, publisher’s held-out calibration set | IQ2_XXS **85.88%** · Q4_K_M **93.04%** · Q6_K **95.39%** · Q8_0 **95.59%** |
 
-## What passed on the test desktop
+[Strata methodology](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata#how-close-is-each-pack-to-the-original) · [DealignAI calibration results](https://huggingface.co/dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF)
 
-<details>
-<summary>Test desktop specifications</summary>
+First installation needs an internet connection. After setup, ordinary chat and local attachment processing work offline.
 
-| Component | Tested configuration |
+## Changing your setup
+
+| Task | Where to go |
 | --- | --- |
-| Operating system | Windows 11 Pro for Workstations x64 |
-| CPU | AMD Ryzen 7 9800X3D |
-| GPU | GeForce RTX 5080 Desktop 16 GB |
-| System RAM | 2 × 16 GB, DDR5-6000 CL30 |
-| SSD | 4 TB (PCIe 5.0) |
+| Switch models or add plugins | Quit Jan from the system tray and reopen `Install.cmd`. If you already have the original GGUF, place it in the installation folder’s `models` directory. Setup verifies it before reuse. |
+| Change context length or KV cache | Quit Jan from the tray, open `Qwen Settings.cmd`, save and relaunch. Context is how much chat history, attachment text and web content the model can consider in one turn. Choices span **8K–1M**. Cache choices are **INT8, FP16, FP8, K8V4 and Q4_0**. |
+| Change Loop | Use the first screen of `Install.cmd`. Loop is on by default and adds about 147 MB. It repeats part of inference, which may help on complex questions and slow generation. |
+| Inspect, disable or uninstall plugins | Open `Plugins/Start-Plugin-Manager.cmd`, even when Jan is closed. |
 
-</details>
+## Upgrade to the new version
 
-For v1.0.0 we extracted the release ZIP into a new folder and ran `Install.cmd` with Compact, 8K, INT8, Loop and all add-ons. The first message, follow-up questions, dropping a PDF into chat and continuing the conversation after relaunch all worked.
+1. Quit Jan from the system tray.
+2. Download the new installer ZIP and extract it to a new folder. Keep the old folder.
+3. Double-click `Install.cmd` in the new folder. When Jan shows **Qwen 运行中** (Qwen running), the upgrade is complete.
 
-The same desktop also passed tests for mixed scanned PDFs, native image understanding, YOLOE and DAVE annotations in chat, and Exa search.
+## Move old chats (optional)
 
-When upgrading, keep the old folder and extract the stable release into a **new folder**. Old chats won’t appear in the new window. To continue one, quit the new Jan completely and run `Start-Jan.cmd` in the old folder. Each installation stores its chats in its own `Jan/Data` folder. [Previous preview](https://github.com/rickail1/qwen-loop-windows/releases/tag/v0.1.0-preview.2) · [Installer source](installer/) · [Build instructions](BUILD.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)
+1. Quit Jan from the system tray.
+2. Copy the conversation folders from `Jan\Data\threads` in the old installation into `Jan\Data\threads` in the new one. If Windows finds files with the same name, choose **Skip**.
+3. Double-click `Start-Jan.cmd` in the new installation and open your old conversations from the chat list.
+
+[Installer source](installer/) · [Build instructions](BUILD.md) · [Plugin maintenance](installer/Plugins/README.md) · [Jan upgrade guide](installer/Jan/Jan-升级交接.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)
 
 Maintained by rickail1, with development and testing assistance from [OpenAI Codex](https://github.com/codex).

@@ -27,7 +27,7 @@ def build(base_path, output_path):
     overrides = {p.relative_to(source).as_posix(): p for p in source.rglob("*") if p.is_file()}
     with ZipFile(base_path) as base, ZipFile(output_path, "x", ZIP_DEFLATED, compresslevel=3) as archive:
         names = set(base.namelist()) | overrides.keys()
-        names.discard("setup/Prepare.py")
+        names.difference_update({"setup/Prepare.py", "Jan/PdfBridge/tool-inventory.js"})
         for group in (None, "cloak", "dave", "ocr", "yolo"):
             buffer = io.BytesIO() if group else None
             target = ZipFile(buffer, "w", ZIP_DEFLATED, compresslevel=3) if group else archive

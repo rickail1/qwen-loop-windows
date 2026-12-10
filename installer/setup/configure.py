@@ -43,29 +43,33 @@ def portable(value):
 def apply(selection):
     context, kv, cloak = (selection[name] for name in DEFAULTS)
     tier = (ROOT / "setup/model-tier.txt").read_text(encoding="utf-8-sig").strip()
-    if tier not in {"Compact", "Balanced", "Ultra"}:
-        raise ValueError("Unknown SC117 tier")
+    spec = read_json(ROOT / "setup/downloads.json")["tiers"][tier]
+    author = spec["author"]
     template = (ROOT / "setup/qwen-config.json").read_text(encoding="utf-8-sig")
     engine = portable(json.loads(template.replace("@TIER@", tier).replace("@tier@", tier.lower())))
     from sc117_vision import prepare_picture_requests
     prepare_picture_requests(ROOT)
     plan = read_json(ROOT / "setup/install-options.json")
-    # The native Strata server expects its converted vocabulary, merges and token types.
-    control = ROOT / "strata/control-0.2.29"
-    prepared = ROOT / "strata/sc117-prepared"
-    tokenizer = prepared / "tokenizer"
-    if not tokenizer.exists():
-        import sys
-        import tempfile
-        sys.path.insert(0, str(control / "tools"))
-        sys.path.insert(0, str(control))
-        import strata_tokenizer
-        from strata_control import qwen4_family
-        prepared.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=prepared) as stage:
-            strata_tokenizer.extract_hf(ROOT / "models/tokenizer", stage, pre=qwen4_family.TOKENIZER_PRE)
-            (Path(stage) / "tokenizer").rename(tokenizer)
-    engine["tokenizer"] = str(tokenizer)
+    if author == "DealignAI":
+        from dealign_gguf import configure_gguf
+        configure_gguf(ROOT, engine, spec, tier, context, kv, plan["vision"])
+    else:
+        # The native Strata server expects its converted vocabulary, merges and token types.
+        control = ROOT / "strata/control-0.2.29"
+        prepared = ROOT / "strata/sc117-prepared"
+        tokenizer = prepared / "tokenizer"
+        if not tokenizer.exists():
+            import sys
+            import tempfile
+            sys.path.insert(0, str(control / "tools"))
+            sys.path.insert(0, str(control))
+            import strata_tokenizer
+            from strata_control import qwen4_family
+            prepared.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=prepared) as stage:
+                strata_tokenizer.extract_hf(ROOT / "models/tokenizer", stage, pre=qwen4_family.TOKENIZER_PRE)
+                (Path(stage) / "tokenizer").rename(tokenizer)
+        engine["tokenizer"] = str(tokenizer)
     # Register the verified engine where Strata discovers native-pack capabilities.
     import shutil
     import tempfile
@@ -85,12 +89,13 @@ def apply(selection):
     args = engine["args"]
     if not plan["loop"]:
         engine.pop("qwen4_loop", None)
-    if not plan["vision"]:
+    if author == "SC117" and not plan["vision"]:
         index = args.index("--vision")
         del args[index:index+2]
 
-    args[args.index("--max-ctx") + 1] = str(context)
-    args[args.index("--kv") + 1] = kv
+    if author == "SC117":
+        args[args.index("--max-ctx") + 1] = str(context)
+        args[args.index("--kv") + 1] = kv
     profile = portable(read_json(ROOT / "setup/strata-profile.json"))
     settings_path = ROOT / "Jan/Data/settings.json"
     settings = read_json(settings_path)
@@ -99,7 +104,7 @@ def apply(selection):
 
     def update_model(model):
         suffix = "1M" if context == 1048576 else f"{context // 1024}K"
-        model["displayName"] = f"Qwen4-35B-A3B · SC117 {tier}{' · Loop' if plan['loop'] else ''} · {suffix}"
+        model["displayName"] = f"Qwen4-35B-A3B · {author} {tier}{' · Loop' if plan['loop'] else ''} · {suffix}"
         model["description"] = f"本机 Strata · {context:,} tokens · {kv.upper()} KV"
         settings = model["settings"]
         settings.setdefault("ctx_len", {"key": "ctx_len", "controller_type": "input"})
@@ -139,10 +144,20 @@ def apply(selection):
         }
     else:
         servers.pop(developer_name, None)
-    feature_for = {"paddleocr":"ocr","pp-structure":"ocr","vision":"vision","yoloe":"yolo","dave":"dave","crawl4ai":"crawl","context7":"context7","serena":"serena","jadx":"jadx"}
+    feature_for = {"cloak":"cloak","paddleocr":"ocr","pp-structure":"ocr","vision":"vision","yoloe":"yolo","dave":"dave","crawl4ai":"crawl","context7":"context7","serena":"serena","jadx":"jadx"}
     catalog = read_json(ROOT / "setup/all-tools.json")
+    catalog["installation"]["modelId"] = engine["model_name"]
     catalog["tools"] = [tool for tool in catalog["tools"]
                         if tool["id"] not in feature_for or plan.get(feature_for[tool["id"]], False)]
+    if author == "DealignAI":
+        for tool in catalog["tools"]:
+            if tool["id"] == "vision":
+                tool["caller"] = "DealignAI 的独立视觉编码器会在发图时加载，可从此处释放。"
+                tool["requiresFiles"] = ["Plugins/QwenWeb/sc117.json", "strata/engine-0.1.77/strata-vision.exe",
+                                         "models/mmproj-Qwen4-35B-A3B-BF16.gguf"]
+            if tool["id"] == "strata":
+                tool["requiresFiles"] = [name.replace("strata-q4-lite.exe", "strata.exe")
+                                         for name in tool["requiresFiles"]]
     write_json(ROOT / "Plugins/tool-catalog.json",catalog)
     write_json(Path(profile["source_config"]), engine)
     write_json(ROOT / "strata/profiles/jan-qwen-loop.json", profile)

@@ -6,9 +6,9 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const {spawn} = require("node:child_process");
 const readline = require("node:readline");
-const {modelStatus, requestModel, closeSession, showJan, report, releaseTool} = require("./session.cjs");
+const {modelStatus, requestModel, closeSession, showJan, report} = require("./session.cjs");
 const {assets:providerAssets, patchProvider} = require("./qwen-provider.cjs");
-const {toolInventory,actionAdapter,setToolEnabled,pdfMode} = require("./tool-inventory.cjs");
+const {pdfMode} = require("./tool-inventory.cjs");
 const {checkUiBuild} = require("./check-ui-build.cjs");
 
 const jan = path.resolve(__dirname, "..");
@@ -60,11 +60,6 @@ async function body(req, limit = 20 * 1024 ** 2) {
   return Buffer.concat(chunks);
 }
 
-async function toolSnapshot() {
-  const model = await modelStatus();
-  return {items:toolInventory(model),uiCompatible};
-}
-
 const server = http.createServer(async (req,res) => {
   if (req.headers.origin !== origin || req.socket.remoteAddress !== "127.0.0.1") {
     return json(res,403,{error:"仅限 Jan 本机附件入口。"});
@@ -79,22 +74,6 @@ const server = http.createServer(async (req,res) => {
   }
   if (req.headers["x-jan-pdf-key"] !== key) return json(res,403,{error:"本机 PDF 接口会话已失效。"});
   try {
-    if (req.url === "/qwen/tools" && req.method === "GET") {
-      return json(res,200,await toolSnapshot());
-    }
-    if (req.url === "/qwen/tools/action" && req.method === "POST") {
-      if (req.headers["content-type"] !== "application/json") return json(res,415,{error:"需要 JSON 设置请求。"});
-      const {id,action} = JSON.parse(await body(req,1024));
-      const config = actionAdapter(id,action,await toolSnapshot());
-      let message;
-      if (config.adapter === "toggle") {
-        setToolEnabled(id,config.enabled);
-        message = config.name + (config.enabled ? " 已启用。" : " 已禁用。");
-      } else {
-        message = await releaseTool(config.adapter);
-      }
-      return json(res,200,{...await toolSnapshot(),message});
-    }
     if (req.url === "/qwen/status" && req.method === "GET") {
       return json(res,200,await modelStatus());
     }
@@ -257,9 +236,6 @@ async function main() {
   const b=await connect();
   const ctx=b.contexts()[0];
   if(!ctx) throw new Error("Jan WebView context unavailable.");
-  const inventory=(await fsp.readFile(path.join(__dirname,"tool-inventory.js"),"utf8"))
-    .replace("__JAN_INVENTORY_ENDPOINT__",endpoint).replace("__JAN_INVENTORY_KEY__",key);
-  await ctx.addInitScript({content:inventory});
   await ctx.addInitScript(() => {
     if (location.origin !== "http://tauri.localhost" || localStorage.getItem("qwen-package-profile-v1")) return;
     localStorage.setItem("default-assistant-id", "qwen-loop");

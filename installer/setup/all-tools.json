@@ -31,7 +31,15 @@
       "update": "在临时目录配对上游代码、零／三样例权重和 verification 权重；保留共享的 YOLOE PyTorch 环境。通过脚本接口与标注验收后替换 DAVE 目录或改 worker。REVISION 写实际提交。",
       "verify": "worker 从 stdin 收一行 JSON，image 为 JPEG/PNG/WebP 的 base64，examples 可选。stdout 给 counts、objects、jpeg。新样本检查标注框与候选数一致。",
       "troubleshooting": "先查 worker 的 stderr 和三个权重是否匹配。框数与密度差异大时保留未核实状态；棉签样例没有通过准确计数验收。",
-      "installedVersion": "CVPR 2024 · 8aeeb9ca"
+      "installedVersion": "CVPR 2024 · 8aeeb9ca",
+      "uninstall": {
+        "paths": [
+          "Plugins/DAVE"
+        ]
+      },
+      "installRequires": [
+        "yoloe"
+      ]
     },
     {
       "id": "paddleocr",
@@ -62,7 +70,15 @@
       "update": "在独立 CPU Python 环境配对 PaddlePaddle、PaddleOCR、PaddleX 和两套 PP-OCRv6 Medium 权重。分别验证照片 OCR、扫描 PDF 与表格；小范围替换目录，保留离线模型。",
       "verify": "photo_text.py 接受原始图片字节，返回 JSON text；扫描 PDF 关闭版面功能时回退到纯 OCR。",
       "troubleshooting": "核对运行时能导入 paddleocr，两个模型目录含 inference.yml，模型缓存路径指向当前 PaddleOCR 目录。",
-      "installedVersion": "PaddleOCR 3.7.0 · PaddlePaddle 3.2.0 · PP-OCRv6 Medium"
+      "installedVersion": "PaddleOCR 3.7.0 · PaddlePaddle 3.2.0 · PP-OCRv6 Medium",
+      "uninstall": {
+        "paths": [
+          "Plugins/PaddleOCR"
+        ],
+        "keep": [
+          "原始附件与聊天记录"
+        ]
+      }
     },
     {
       "id": "pp-structure",
@@ -94,7 +110,16 @@
       "update": "与 PaddleOCR/PaddleX 一起测试版面缓存和 OCR 权重配对。替换共享 PaddleOCR 安装前，验证普通、混合和表格 PDF 的原页码和表格结构。",
       "verify": "图片版面 worker 接受原始图像及宿主版面适配参数。PDF 保证原页码和表格结构；停用本项只转普通文字。",
       "troubleshooting": "先查 PaddleOCR 是否启用、cache/official_models 模型是否齐全；缺版面模型时暂时关闭此项保留纯识字。",
-      "installedVersion": "PP-StructureV3 · PaddleOCR 3.7.0"
+      "installedVersion": "PP-StructureV3 · PaddleOCR 3.7.0",
+      "uninstall": {
+        "paths": [
+          "Plugins/PaddleOCR/cache/official_models/PP-DocLayout_plus-L",
+          "Plugins/PaddleOCR/cache/official_models/SLANet_plus"
+        ],
+        "keep": [
+          "PaddleOCR 运行环境、识字权重及可共享的缓存"
+        ]
+      }
     },
     {
       "id": "yoloe",
@@ -125,7 +150,55 @@
       "update": "在隔离 CPU 环境配对 torch/torchvision/Ultralytics、两种 YOLOE 权重及 MobileCLIP。DAVE 共用这个运行时，两个工具都通过验收才替换 runtime。",
       "verify": "detect.py 的 stdin JSON 包含 image、mode、labels；stdout 为 counts、objects、jpeg。用公交车和行人样例分别检查定位。",
       "troubleshooting": "无检测先查标签、权重和本机结果，不能把零框当作物体不存在。空输出先看 Python stderr 和 MobileCLIP 安装。",
-      "installedVersion": "YOLOE-26s · Ultralytics 8.4.174"
+      "installedVersion": "YOLOE-26s · Ultralytics 8.4.174",
+      "uninstall": {
+        "paths": [
+          "Plugins/YOLOE/models",
+          "Plugins/YOLOE/detect.py"
+        ],
+        "keep": [
+          "DAVE 共用的 PyTorch 运行环境"
+        ]
+      }
+    },
+    {
+      "id": "cloak",
+      "name": "CloakBrowser",
+      "kind": "浏览器 · MCP",
+      "description": "在独立浏览器中搜索、打开并读取网页。",
+      "directory": "Plugins/QwenWeb",
+      "url": "https://github.com/CloakHQ/CloakBrowser",
+      "versionSource": "cloak",
+      "runtime": "cloak",
+      "settingsPath": "/settings/mcp-servers",
+      "caller": "Jan 的 Qwen CloakBrowser MCP。聊天中的联网开关继续在 Jan 控制。",
+      "requiresFiles": [
+        "Plugins/QwenWeb/browser_session.py",
+        "Plugins/QwenWeb/safe_browser.py",
+        "Plugins/QwenWeb/lib/cloakbrowser/__init__.py",
+        "Plugins/QwenWeb/node_modules/@playwright/mcp/cli.js"
+      ],
+      "updateSources": [
+        "https://github.com/CloakHQ/cloakbrowser",
+        "https://github.com/CloakHQ/cloakbrowser/releases"
+      ],
+      "update": "重新运行 Install.cmd 安装对应版本；授权保存在本机。",
+      "verify": "用 Strata 自带 Python 执行 Plugins/QwenWeb/browser_session.py --status；需要真实浏览时用单独流程检查浏览器实例、CDP 和 MCP 工具；启用 Crawl4AI 时复验正文和章节续读。",
+      "troubleshooting": "检查授权名额、profile/DevToolsActivePort 和 QwenWeb/browser-host.log。",
+      "installedVersion": "CloakBrowser 0.7.3",
+      "uninstall": {
+        "paths": [
+          "Plugins/QwenWeb/browser_session.py",
+          "Plugins/QwenWeb/lib",
+          "Plugins/QwenWeb/node_modules/playwright",
+          "Plugins/QwenWeb/node_modules/@playwright/mcp"
+        ],
+        "keep": [
+          "浏览器 profile、授权和非程序缓存",
+          "Jan 使用的 Node 与 playwright-core",
+          "Crawl4AI 文件"
+        ]
+      }
     },
     {
       "id": "strata",
@@ -136,14 +209,6 @@
       "url": "https://github.com/Niko1221/Strata",
       "versionSource": "strata",
       "runtime": "strata",
-      "actions": [
-        {
-          "id": "stop",
-          "label": "停止 Qwen",
-          "when": "running",
-          "adapter": "strata.stop"
-        }
-      ],
       "caller": "Jan qwen-local 的基础地址为 http://127.0.0.1:8091/jan/v1。原生提供商使用 /jan/v1/models 和 /jan/v1/chat/completions，当前 Jan 扩展使用 /jan/v1/responses。",
       "requiresFiles": [
         "Start-Jan.cmd",
@@ -158,7 +223,7 @@
         "https://github.com/Niko1221/Strata/releases"
       ],
       "update": "按 Plugins/README.md 的核心运行时流程在独立目录和端口验收。控制层缺少 Jan 原生路径时参考 Plugins/strata-jan-native.patch。通过后再切换启动器与运行配置，并同步本条版本及路径。换其他推理后端按整套本机服务迁移。",
-      "verify": "GET /health 确认 Qwen Loop、262144 上下文和正确模型；核对 FP16 配置。验收 /jan/v1/models、原生流式连续两轮（第二轮复述第一轮随机标记）、图片输入和工具调用续答。复验现有 Responses 旧会话、本机图片与 PDF 处理及视觉释放。",
+      "verify": "核对 /health 的模型和上下文与安装选择一致，再验证连续问答、附件和工具调用。",
       "troubleshooting": "确认 8091 的监听者、独立 Strata 和托管 Strata 是否冲突；看 strata/runtime/jan-qwen-loop.server.log。",
       "installedVersion": "控制层 0.2.29 · 推理引擎 0.1.77"
     },
@@ -166,21 +231,13 @@
       "id": "vision",
       "name": "Qwen 原生视觉",
       "kind": "视觉编码器",
-      "description": "收到图片时按需加载视觉编码器，空闲后自动释放。",
+      "description": "在聊天中读取所附图片。",
       "directory": "strata",
       "url": "https://github.com/Niko1221/Strata",
       "versionSource": "vision",
       "runtime": "vision",
       "configuration": "vision",
-      "actions": [
-        {
-          "id": "release",
-          "label": "释放",
-          "when": "loaded",
-          "adapter": "vision.release"
-        }
-      ],
-      "caller": "Strata 原生视觉编码器；使用 SC117 原生视觉组件。",
+      "caller": "SC117 使用引擎内置视觉。当前引擎不报告独立编码器状态，释放该模型请在 Jan 顶栏停止 Qwen。",
       "requiresFiles": [
         "Plugins/QwenWeb/sc117.json",
         "strata/engine-0.1.77/strata-q4-lite.exe",
@@ -190,7 +247,7 @@
         "https://github.com/Niko1221/Strata/releases"
       ],
       "update": "随对应 Strata 引擎一起升级，核对运行配置的视觉可执行文件和视觉模型路径。",
-      "verify": "发图前后查 GET /health 的 vision_loaded；空闲约 30 秒变回 false，主模型仍 loaded。",
+      "verify": "用真实图片提问，检查引擎编码记录。独立视觉编码器可在加载后测试释放。",
       "troubleshooting": "主模型健康不代表视觉编码器已加载。先查配置、视觉模型与引擎日志；图片工具的候选结果不能代替原图核对。",
       "installedVersion": "Strata 视觉编码器 0.1.77"
     },
@@ -236,7 +293,18 @@
       ],
       "update": "按固定版本更新 Crawl4AI/lib。先验证 RFC 后半段、中文表格、Cloak 两页对照和按章节续读，不运行额外浏览器安装。",
       "verify": "Jan 通过 Cloak 对照公开网页，再用当前 MCP 会话的 page_id 读取 RFC 后半段。正文提取在本地完成。",
-      "troubleshooting": "如果正文提取失败，可用现有 read 查看浏览器快照。page_id 只在当前 MCP 进程的内存缓存有效；重启后重新读取即可。"
+      "troubleshooting": "如果正文提取失败，可用现有 read 查看浏览器快照。page_id 只在当前 MCP 进程的内存缓存有效；重启后重新读取即可。",
+      "uninstall": {
+        "paths": [
+          "Plugins/Crawl4AI"
+        ],
+        "keep": [
+          "Cloak 浏览器程序与标签页配置"
+        ]
+      },
+      "installRequires": [
+        "cloak"
+      ]
     },
     {
       "url": "https://github.com/upstash/context7",
@@ -259,7 +327,7 @@
     {
       "url": "https://github.com/oraios/serena",
       "toggle": true,
-      "directory": "Plugins/Serena",
+      "directory": "Plugins/JanDevTools/env",
       "update": "看 JanDevTools/README.md；更新后复测跨文件符号引用。",
       "troubleshooting": "检查 Serena/data/logs、对应语言服务器和 Jan 自带 uv。",
       "caller": "Qwen Developer Tools 的 serena_code_lookup",
@@ -273,7 +341,20 @@
       "id": "serena",
       "name": "Serena",
       "description": "按需启动语言服务器查符号、定义和引用",
-      "verify": "用 Python 项目查跨文件的函数使用。"
+      "verify": "用 Python 项目查跨文件的函数使用。",
+      "uninstall": {
+        "paths": [
+          "Plugins/JanDevTools/env/Scripts/serena.exe",
+          "Plugins/JanDevTools/env/Scripts/serena-hooks.exe",
+          "Plugins/JanDevTools/env/Scripts/serena-agent.exe",
+          "Plugins/JanDevTools/env/Lib/site-packages/serena",
+          "Plugins/JanDevTools/env/Lib/site-packages/solidlsp",
+          "Plugins/JanDevTools/env/Lib/site-packages/serena_agent-2.1.0.dist-info"
+        ],
+        "keep": [
+          "Serena 配置和项目、Context7 与 JADX 共用的 Python 和 MCP 依赖"
+        ]
+      }
     },
     {
       "url": "https://github.com/1013503897/jadx-headless-mcp",
@@ -292,14 +373,22 @@
       "id": "jadx",
       "name": "JADX Headless MCP",
       "description": "按需查看 APK manifest、包名、SDK 和权限",
-      "verify": "Appium ApiDemos 的包名 io.appium.android.apis 和 target SDK 33。"
+      "verify": "Appium ApiDemos 的包名 io.appium.android.apis 和 target SDK 33。",
+      "uninstall": {
+        "paths": [
+          "Plugins/JADX/jadx-headless-mcp-0.8.0-all.jar",
+          "Plugins/JADX/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2"
+        ],
+        "keep": [
+          "共享 MCP 环境、用户的 APK 和系统 Java"
+        ]
+      }
     }
   ],
   "installation": {
     "pathBase": ".",
     "config": "Plugins/tool-catalog.json",
     "state": "Plugins/tool-state.json",
-    "modelId": "qwen4-35b-a3b-ud-q4_k_xl",
     "strataProfile": "jan-qwen-loop",
     "versionRecord": "下方 installedVersion 为本次迁移时确认的安装版本。更新时一并刷新该字段。",
     "localApi": "http://127.0.0.1:8091",

@@ -1,81 +1,79 @@
 # Qwen Loop Windows
 
-[English](README.en.md) · **[下载 Windows x64 安装包](https://github.com/rickail1/qwen-loop-windows/releases/download/v1.2.0/Qwen-Loop-Windows-v1.2.0-windows-x64.zip)** · [v1.2.0 正式版说明与校验值](https://github.com/rickail1/qwen-loop-windows/releases/tag/v1.2.0)
+[English](README.en.md) · **[下载 Windows x64 安装包](https://github.com/rickail1/qwen-loop-windows/releases)** · [1.3.0 更新说明](RELEASE-v1.3.0.md)
 
-在自己的 Windows 电脑上和 Qwen 聊天。装上对应的附加功能，还可以把 PDF 或图片拖进对话，让 Qwen 读扫描件、看图或标注物体。
+在自己的 Windows 电脑上和 Qwen 聊天。解压后双击 `Install.cmd`，安装器会下载所选模型、配置本机推理引擎并打开 Jan 聊天窗口。看到 **「Qwen 运行中」** 就可以发第一条消息。选装附件工具后，还可以直接把 PDF 或图片拖进聊天框。
 
-首次安装需要联网。装好后，普通聊天和本地附件处理可以离线使用。使用网页搜索时，搜索词会发给搜索服务。
-
-| 下载前先看 | v1.2.0 |
+| 下载前先看 | |
 | --- | --- |
-| 适用电脑 | Windows x64、NVIDIA 显卡、支持 CUDA 13 的驱动和 WebView2。 |
-| 下载量 | 安装 ZIP **56.6 MiB**。首次安装另需下载，Compact 默认约 **24.56 GB**，全选约 **29.22 GB**。 |
-| 磁盘 | 预留量可按向导下载估算再加 **15–20 GB**，具体峰值取决于所选组件。 |
+| 下载哪个文件 | 在 1.3.0 的 **Assets** 里选 `Qwen-Loop-Windows-v1.3.0-windows-x64.zip`，约 **56.7 MiB**。模型在安装时下载。 |
+| 电脑配置 | Windows x64、NVIDIA 独显、支持 CUDA 13 的驱动、WebView2。 |
 
 ## 第一次安装
 
-1. 下载 **Windows x64 安装包**，全部解压到打算长期存放的文件夹。安装器会记录这里的路径。
-2. 双击 **`Install.cmd`**。第一页选模型档位、KV 缓存、上下文和 Loop。不确定怎么选，把这一页截图连同显卡型号、显存和系统内存发给常用的 AI。
+1. **把 ZIP 全部解压到准备长期存放的文件夹**，再双击里面的 `Install.cmd`。安装器会记住这个位置。
+2. 第一页选模型、KV 缓存、初始上下文和 Loop。不知道怎么选，可以把整页截图，连同电脑配置一起发给 AI 解答。
 
-   ![安装向导第一页，模型、缓存、上下文长度和 Loop 开关。](setup-options.png)
+   ![向导第一页](setup-options.png)
 
-3. 点 **下一步**。按需勾选附件和网页功能。默认勾选 PDF 文本读取，全部跳过也能本地聊天。需要对照网页或按章节读长文，可选 Crawl4AI，向导会一起选中 CloakBrowser，需自备 Cloak 授权。开发工具也可分别选装：Context7 查公开库文档，Serena 查本地代码引用，JADX 读 APK 清单。点 **开始安装**，保持窗口打开。下载中断就在同一目录重开 `Install.cmd`，保留已下载的文件。
+3. 点「下一步」选附加功能。默认勾选 PDF 文本读取，只想聊天可以全部不勾选。点「开始安装」后保持窗口打开，等下载、校验和模型准备完成。中断后在**同一目录**重开 `Install.cmd`，安装器会续传并复用校验通过的文件。
 
-   ![安装向导第二页，可勾选 PDF、OCR、图片理解、物体检测、计数、浏览器和开发工具。](setup-addons.png)
+   ![向导第二页](setup-addons.png)
 
-4. Jan 自动打开后，等到 **「Qwen 运行中」**，发第一条消息。以后双击 **`Start-Jan.cmd`**。要补装插件，先从系统托盘完全退出 Jan，再运行同一份 `Install.cmd`；安装器会复用校验通过的模型文件。
+4. Jan 自动打开后，等顶部显示 **「Qwen 运行中」**。以后双击根目录的 **`Start-Jan.cmd`** 即可。
 
-   ![Jan 就绪后的空白聊天窗口，顶部显示绿色的「Qwen 运行中」。](jan-ready-v1.0.0.png)
+   ![Jan 就绪后的聊天窗口](jan-ready-v1.0.0.png)
 
-## 为什么一起安装 Jan 和 Strata
+## 选哪个模型
 
-在 **Jan** 里打字、拖入附件、看回复。本机的 **Strata** 加载你选的 **Qwen** 模型，把生成的文字送回 Jan。
+两位作者都基于 **Qwen4-35B-A3B** 发布了无审查版本。**SC117** 提供 Strata 原生包，三档共用一份 **11.52 GB** 查找表。**DealignAI** 提供 GGUF，查找表已含在文件内，首次使用该档时需要本地转换。
 
-换其中一个，就要重新适配和测试连续对话、附件传递、上下文设置和退出重开。[Jan 项目](https://github.com/janhq/jan) · [Strata 项目](https://github.com/Niko1221/Strata)
+| 作者 | 档位 | 主模型 | 含查找表 | 作者建议显存 | 最低显存参考 |
+| --- | --- | ---: | ---: | ---: | --- |
+| SC117 | Compact | 11.49 GB | 23.01 GB | 12 GB | 6 GB（上游） |
+| SC117 | Balanced | 22.64 GB | 34.16 GB | 24 GB | 6 GB（上游） |
+| SC117 | Ultra | 28.08 GB | 39.60 GB | 32 GB | 6 GB（上游） |
+| DealignAI | IQ2_XXS | 22.41 GB | 22.41 GB | 16 GB¹ | 未公布 |
+| DealignAI | Q4_K_M | 37.45 GB | 37.45 GB | 24 GB¹ | 未公布 |
+| DealignAI | Q6_K | 51.28 GB | 51.28 GB | 32 GB¹ | 未公布 |
+| DealignAI | Q8_0 | 59.42 GB | 59.42 GB | 48 GB¹ | 未公布 |
 
-## 正式版使用的模型
+注：Strata 可以实现把常用的模型权重留在显存里，另一部分放在系统内存里，需要时再调入显卡。经作者测试，这种混合模式让配置为 16 GB 显存 + 32 GB 内存的电脑正常运行 *建议 24 GB 显存* 的模型 Q4_K_M，其他模型同理。
 
-预览版用 DealignAI Q4_K_M 验证了长上下文聊天。正式版选用 SC117 的三个 Qwen4-35B-A3B 原生包：同一基座、同一套去限制处理的无审核版本，可以按显存和下载空间选择不同的压缩程度。
+¹ DealignAI 的数字来自作者在 **llama.cpp 延迟加载**条件下给出的 GPU 配置示例。本项目的安装器使用的则是 Strata。SC117 建议系统内存 16–32 GB；显存、系统内存和上下文长度都会影响实际体验。[SC117 模型卡](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata) · [Strata 启动要求](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata) · [DealignAI 模型卡](https://huggingface.co/dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF)
 
-| 档位 | SC117 建议显存 | 最低显存（上游启动下限） | 此档权重 | 含共用查找表的文件大小 | 专家权重平均位数 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Compact | **12 GB** | 6 GB | 11.49 GB | 约 23.01 GB | 2.13 |
-| Balanced | **24 GB** | 6 GB | 22.64 GB | 约 34.16 GB | 4.85 |
-| Ultra | **32 GB** | 6 GB | 28.08 GB | 约 39.60 GB | 6.21 |
+### 量化后，预测和原版有多接近？
 
-三档共用一份 **11.52 GB** 的 Q4 查找表，放在系统内存里。SC117 建议 **16–32 GB 系统内存**。6 GB 或 8 GB 显卡可从 Compact + 8K 试起。[SC117 档位规格](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata) · [Strata 启动下限](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata)
-
-### 压缩后，预测和原版有多接近？
-
-Strata 用 **36 条提示、共 5,760 个 token** 测了三个上游基础包。每个位置都和全精度 BF16 原版比较。
-
-| 上游基础包 | 下一 token 与原版相同 ↑ | 原版把握很高时，改选其他 token ↓ |
-| --- | ---: | ---: |
-| Compact | 89.3% | 3.69% |
-| Balanced | 96.8% | 0.13% |
-| Ultra | 97.6% | 0.04% |
-
-“把握很高”指原版给首选 token 至少 90% 的概率。 [Strata 测试方法与完整结果](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata#how-close-is-each-pack-to-the-original)
-
-## 正式版验收范围
-
-<details>
-<summary>实测台式机配置</summary>
-
-| 部件 | 实测配置 |
+| 测试来源 | 从小到大的档位及一致率 |
 | --- | --- |
-| 系统 | Windows 11 专业工作站版 x64 |
-| 处理器 | AMD Ryzen 7 9800X3D |
-| 显卡 | GeForce RTX 5080 Desktop 16 GB |
-| 系统内存 | 2 × 16 GB，DDR5-6000 CL30 |
-| 固态硬盘 | 4 TB （PCIe 5.0）|
+| Strata 上游基础包，36 条提示、5,760 个 token | Compact **89.3%** · Balanced **96.8%** · Ultra **97.6%** |
+| DealignAI，作者的留出校准集 | IQ2_XXS **85.88%** · Q4_K_M **93.04%** · Q6_K **95.39%** · Q8_0 **95.59%** |
 
-</details>
+[Strata 对比方法](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata#how-close-is-each-pack-to-the-original) · [DealignAI 校准结果](https://huggingface.co/dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF)
 
-v1.0.0 从最终 ZIP 解压到新目录，经 `Install.cmd` 安装 Compact、8K、INT8 和 Loop，并选装全部附加功能。首次聊天、连续追问、拖入 PDF、退出后重开并接着追问均通过。
+首次安装需要联网。装好后，普通聊天和本地附件处理可以离线使用。
 
-同一配置还验证了混合扫描 PDF、原生读图、YOLOE 和 DAVE 聊天标注图，以及 Exa 搜索。
+## 装好后怎么改
 
-升级时保留旧目录，将正式版解压到**新目录**。新版窗口不会自动显示旧聊天。要继续旧对话，请完全退出新版 Jan，再双击旧目录里的 `Start-Jan.cmd`。聊天记录保存在各自安装目录的 `Jan/Data` 下。 [旧预览版](https://github.com/rickail1/qwen-loop-windows/releases/tag/v0.1.0-preview.2) · [安装源码](installer/) · [构建说明](BUILD.md) · [第三方组件与许可](THIRD-PARTY-NOTICES.md)
+| 我要做什么 | 打开哪里 |
+| --- | --- |
+| 换模型或补装插件 | 从托盘完全退出 Jan，再开 `Install.cmd`。已有原始 GGUF 可以先放进安装目录下的 `models` 文件夹，安装器会校验后复用。 |
+| 调整上下文或 KV 缓存 | 从托盘退出 Jan，打开 `Qwen Settings.cmd`，保存后再启动。上下文决定一轮能同时参考多少聊天记录、附件和网页内容。可选 **8K–1M**，缓存可选 **INT8、FP16、FP8、K8V4、Q4_0**。 |
+| 开关 Loop | 在 `Install.cmd` 第一页选择。默认开启，额外下载约 147 MB。它会重复部分推理计算，复杂问题可能受益，出字通常稍微变慢。 |
+| 查看、停用或卸载插件 | 双击 `Plugins/Start-Plugin-Manager.cmd`，Jan 关闭时也能使用。 |
 
-本项目由 rickail1 维护，使用 [OpenAI Codex](https://github.com/codex) 辅助开发和测试。
+## 升级到新版
+
+1. 从系统托盘退出 Jan。
+2. 下载新版安装包，解压到一个新文件夹，保留旧文件夹。
+3. 双击新文件夹里的 `Install.cmd`。等 Jan 显示「Qwen 运行中」，升级就完成了。
+
+## 迁移旧聊天（可选）
+
+1. 从系统托盘退出 Jan。
+2. 打开旧安装目录的 `Jan\Data\threads`，复制里面的对话文件夹，粘贴到新安装目录的 `Jan\Data\threads`。如果 Windows 提示有同名文件，选「跳过」。
+3. 双击新安装目录的 `Start-Jan.cmd`，在聊天列表里打开旧对话。
+
+[安装器源码](installer/) · [构建说明](BUILD.md) · [插件维护](installer/Plugins/README.md) · [Jan 升级交接](installer/Jan/Jan-升级交接.md) · [第三方组件与许可](THIRD-PARTY-NOTICES.md)
+
+由 rickail1 维护，使用 [OpenAI Codex](https://github.com/codex) 辅助开发和测试。
