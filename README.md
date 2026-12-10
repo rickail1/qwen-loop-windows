@@ -4,6 +4,8 @@
 
 在自己的 Windows 电脑上和 Qwen 聊天。安装器会准备模型和本地运行环境，完成后自动打开 Jan。装上对应的附加功能，还可以把 PDF 或图片拖进对话，让 Qwen 读扫描件、看图或标注物体。
 
+首次安装需要联网下载模型和组件。装好后，普通聊天和本地附件处理可以离线使用。使用网页搜索时，搜索词会发给搜索服务。
+
 | 下载前先看 | v1.0.0 |
 | --- | --- |
 | 适用电脑 | Windows x64、NVIDIA 显卡、支持 CUDA 13 的驱动和 WebView2。实测为 **台式机：Ryzen 7 9800X3D、RTX 5080 16 GB、32 GB DDR5**。最低配置仍待验证。 |
@@ -75,7 +77,7 @@ Strata 用 **36 条提示、共 5,760 个 token** 测了三个上游基础包。
 | Qwen 图片理解 | 直接问图片里有什么。 |
 | YOLOE 物体检测 | 按类别定位物体，查看标注图。 |
 | DAVE 重复物体计数 | 为相似物体生成候选框和编号，适合对照标注图复核。会一并安装 YOLOE 的运行环境。 |
-| CloakBrowser | Jan 自带的 Exa 已能搜索，本次未填写个人搜索密钥。需要打开具体网页、对照多个来源时才考虑 CloakBrowser。它需要自己的授权，可在 `Qwen Settings.cmd` 中配置、测试并启用。 |
+| CloakBrowser | Jan 自带 Exa 搜索。本次测试无需填写个人 API 密钥，可用额度以 Exa 服务当时提供的为准。需要打开具体网页、对照多个来源时才考虑 CloakBrowser。它需要自己的授权，可在 `Qwen Settings.cmd` 中配置、测试并启用。 |
 
 ## 正式版验收范围
 
@@ -100,4 +102,4 @@ Strata 用 **36 条提示、共 5,760 个 token** 测了三个上游基础包。
 
 同一配置还验证了混合扫描 PDF、原生读图、YOLOE 和 DAVE 聊天标注图，以及 Exa 搜索。CloakBrowser 已验证 Jan 能连接插件并返回缺少授权的提示，本轮跳过了授权后的网页访问。Balanced、Ultra、其他显卡和其余上下文组合仍待实测。
 
-旧版用户可保留原目录，将正式版解压到**新目录**。两套使用同一个本机端口 8091，切换前请完全退出正在运行的那套。 [旧预览版](https://github.com/rickail1/qwen-loop-windows/releases/tag/v0.1.0-preview.2) · [安装源码](installer/) · [构建说明](BUILD.md) · [第三方组件与许可](THIRD-PARTY-NOTICES.md)
+升级时请保留旧目录，将正式版解压到**新目录**。新版窗口不会自动显示旧聊天。要继续旧对话，请完全退出新版 Jan，再双击旧目录里的 `Start-Jan.cmd`。聊天记录保存在各自安装目录的 `Jan/Data` 下。两套共用本机端口 8091。 [旧预览版](https://github.com/rickail1/qwen-loop-windows/releases/tag/v0.1.0-preview.2) · [安装源码](installer/) · [构建说明](BUILD.md) · [第三方组件与许可](THIRD-PARTY-NOTICES.md)

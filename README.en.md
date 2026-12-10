@@ -4,6 +4,8 @@
 
 Chat with Qwen on your own Windows PC. The installer prepares the model and runtime, then opens Jan. Optional tools let you drop a PDF or picture into the chat, read scanned pages, ask about an image, or get an annotated picture back.
 
+The first installation needs an internet connection to download the model and components. Once installed, ordinary chat and local attachment processing work offline. When you use web search, your search terms are sent to the search provider.
+
 | Before you download | v1.0.0 |
 | --- | --- |
 | PC requirements | Windows x64, an NVIDIA GPU, a CUDA 13–capable driver and WebView2. Tested on a **desktop with a Ryzen 7 9800X3D, RTX 5080 16 GB and 32 GB DDR5**. Minimum hardware has yet to be established. |
@@ -75,7 +77,7 @@ To change context or KV cache format, quit Jan from the tray, save your settings
 | Qwen image understanding | Ask questions about the contents of a picture. |
 | YOLOE detection | Locate objects by category and view labeled images. |
 | DAVE counting | Get numbered candidate boxes for repeated objects and check the annotations. Includes the YOLOE runtime. |
-| CloakBrowser | Jan's built-in Exa search worked without entering a personal search key. Add CloakBrowser if you also want Jan to open specific pages or compare sources. Configure your own authorization, test the connection and enable it in `Qwen Settings.cmd`. |
+| CloakBrowser | Jan includes Exa search. Our test required no personal API key. The available quota depends on the Exa service at the time of use. Add CloakBrowser if you also want Jan to open specific pages or compare sources. Configure your own authorization, test the connection and enable it in `Qwen Settings.cmd`. |
 
 ## What passed on the test desktop
 
@@ -100,4 +102,4 @@ We extracted the final ZIP into a new folder, ran `Install.cmd` and selected Com
 
 Tests on the same configuration also covered mixed scanned PDFs, native image reading, YOLOE and DAVE annotation links inside chat, and Exa search. Jan connected to the CloakBrowser plugin and correctly reported missing authorization. Authenticated page reading was skipped in this round. Other GPUs, Balanced, Ultra and the remaining context combinations await hardware testing.
 
-If you use the preview, keep it in its original folder and extract v1.0.0 into a **new folder**. Fully quit the running installation before switching. Both use local port 8091. [Previous preview](https://github.com/rickail1/qwen-loop-windows/releases/tag/v0.1.0-preview.2) · [Installer source](installer/) · [Build instructions](BUILD.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)
+If you use the preview, keep it in its original folder and extract v1.0.0 into a **new folder**. Each installation keeps its chats in its own `Jan/Data` folder. Earlier conversations do not appear automatically in the new window. To continue an old chat, fully quit the new Jan and double-click `Start-Jan.cmd` in the old folder. Both installations use local port 8091. [Previous preview](https://github.com/rickail1/qwen-loop-windows/releases/tag/v0.1.0-preview.2) · [Installer source](installer/) · [Build instructions](BUILD.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)
