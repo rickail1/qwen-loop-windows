@@ -6,8 +6,8 @@
 
 | 下载前先看 | |
 | --- | --- |
-| 下载哪个文件 | 在 **Assets** 里选 `Qwen-Loop-Windows-v1.3.0-windows-x64.zip`，约 **56.7 MiB**。模型在安装时下载。 |
-| 电脑配置 | Windows x64、NVIDIA 独显、支持 CUDA 13 的驱动、WebView2。 |
+| 下载哪个文件 | 在 **Releases** 里选 `Qwen-Loop-Windows-vx.x.x-windows-x64.zip`，约 **50 MiB**。|
+| 电脑配置 | Windows x64、NVIDIA 显卡、支持 CUDA 13 的驱动、WebView2。 |
 
 ## 第一次安装
 
