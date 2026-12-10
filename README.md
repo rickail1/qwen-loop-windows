@@ -44,12 +44,26 @@
 
 ### 量化后，预测和原版有多接近？
 
-| 测试来源 | 从小到大的档位及一致率 |
-| --- | --- |
-| Strata 上游基础包，36 条提示、5,760 个 token | Compact **89.3%** · Balanced **96.8%** · Ultra **97.6%** |
-| DealignAI，作者的留出校准集 | IQ2_XXS **85.88%** · Q4_K_M **93.04%** · Q6_K **95.39%** · Q8_0 **95.59%** |
+一致率表示量化模型和参考模型选中同一个「下一个 token」的比例。两组测试使用的参考模型和测试集不同，适合在各自表内比较。
 
-[Strata 对比方法](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata#how-close-is-each-pack-to-the-original) · [DealignAI 校准结果](https://huggingface.co/dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF)
+**Strata 上游基础包** · 36 条提示，共 5,760 个 token
+
+| 档位 | 预测一致率 |
+| :--- | ---: |
+| Compact | 89.3% |
+| Balanced | 96.8% |
+| Ultra | 97.6% |
+
+**DealignAI GGUF** · 作者留出的校准集
+
+| 档位 | 预测一致率 |
+| :--- | ---: |
+| `IQ2_XXS` | 85.88% |
+| `Q4_K_M` | 93.04% |
+| `Q6_K` | 95.39% |
+| `Q8_0` | 95.59% |
+
+[Strata 测试方法](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata#how-close-is-each-pack-to-the-original) · [DealignAI 校准结果](https://huggingface.co/dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF)
 
 首次安装需要联网。装好后，普通聊天和本地附件处理可以离线使用。
 
