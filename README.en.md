@@ -37,13 +37,13 @@ The wizard offers model, cache and add-on choices because they affect download s
 
 The preview used DealignAI's Q4_K_M GGUF build for long-context chat on an RTX 5080 desktop. For the stable release we chose SC117's three native Strata packs so users can pick a size for their hardware. All three use the same Qwen4-35B-A3B base and abliteration recipe. They differ mainly in how heavily the expert weights are compressed. Compact is the most compressed and Ultra retains the most precision. We have yet to compare answer quality across these three packs and the preview under identical conditions.
 
-| Tier | SC117 recommended VRAM | Tier weights | Files including shared table |
-| --- | ---: | ---: | ---: |
-| Compact | **12 GB** | 11.49 GB | ~23.01 GB |
-| Balanced | **24 GB** | 22.64 GB | ~34.16 GB |
-| Ultra | **32 GB** | 28.08 GB | ~39.60 GB |
+| Tier | SC117 recommended VRAM | Minimum VRAM (upstream startup floor) | Tier weights | Files including shared table |
+| --- | ---: | ---: | ---: | ---: |
+| Compact | **12 GB** | 6 GB | 11.49 GB | ~23.01 GB |
+| Balanced | **24 GB** | 6 GB | 22.64 GB | ~34.16 GB |
+| Ultra | **32 GB** | 6 GB | 28.08 GB | ~39.60 GB |
 
-**Can I try a 6 GB GPU?** Strata lists **6 GB VRAM** as the startup floor for all three upstream base packs. Compact with an 8K context is a starting point to try. Our complete installer test used Compact with **16 GB VRAM and 32 GB system RAM**. Speed and stability on a 6 GB laptop remain untested. [Strata hardware notes](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata)
+On a 6 GB GPU, try Compact with an 8K context first. Speed and stability with this installer at 6 GB remain untested. [Strata hardware notes](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata)
 
 **System RAM is separate.** All three packs use the same **11.52 GB** Q4 lookup table in system RAM. SC117 lists this table for PCs with **16–32 GB of system RAM**. That range describes the lookup-table choice. Setup downloads one copy of the table and only the tier you select. [SC117 model tiers and lookup-table notes](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata)
 

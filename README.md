@@ -37,13 +37,13 @@
 
 预览版在一台 RTX 5080 台式机上用 DealignAI 的 Q4_K_M（GGUF 格式）验证了长上下文聊天。正式版面向更多配置，选用 SC117 对同一 Qwen4-35B-A3B 基座做的三个无审查 Strata 原生包。三档沿用同一套去限制处理，主要区别是专家权重的压缩程度。Compact 压缩最多，Ultra 保留的精度最高。我们尚未在相同条件下对这三档和旧版进行回答质量横评。
 
-| 档位 | SC117 建议显存 | 此档权重 | 含共用查找表的文件大小 |
-| --- | ---: | ---: | ---: |
-| Compact | **12 GB** | 11.49 GB | 约 23.01 GB |
-| Balanced | **24 GB** | 22.64 GB | 约 34.16 GB |
-| Ultra | **32 GB** | 28.08 GB | 约 39.60 GB |
+| 档位 | SC117 建议显存 | 最低显存（上游启动下限） | 此档权重 | 含共用查找表的文件大小 |
+| --- | ---: | ---: | ---: | ---: |
+| Compact | **12 GB** | 6 GB | 11.49 GB | 约 23.01 GB |
+| Balanced | **24 GB** | 6 GB | 22.64 GB | 约 34.16 GB |
+| Ultra | **32 GB** | 6 GB | 28.08 GB | 约 39.60 GB |
 
-**6 GB 显存能试吗？** Strata 上游给三档基础包标出的启动下限都是 **6 GB 显存**。6 GB 显卡想尝试可以从 Compact、8K 上下文开始。本项目目前验收的是 **16 GB 显存 + 32 GB 系统内存**的 Compact 配置，6 GB 笔记本的速度和稳定性仍待实测。[Strata 硬件说明](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata)
+6 GB 显卡可先尝试 Compact + 8K，本安装包在该显存下的速度和稳定性尚未实测。[Strata 硬件说明](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata)
 
 **系统内存另算。** 三档共用的 **11.52 GB** Q4 查找表放在系统内存里。SC117 将这份表列给 **16–32 GB 系统内存**的机器；这个范围只用于选择查找表。安装时只下载所选的一档权重和一份查找表。[SC117 三档模型与查找表说明](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata)
 
