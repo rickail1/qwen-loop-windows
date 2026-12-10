@@ -38,9 +38,9 @@
 | DealignAI | Q6_K | 51.28 GB | - | 32 GB¹ | 未公布 |
 | DealignAI | Q8_0 | 59.42 GB | - | 48 GB¹ | 未公布 |
 
-注：Strata 可以实现把常用的模型权重留在显存里，另一部分放在系统内存里，需要时再调入显卡。经作者测试，这种混合模式让配置为 16 GB 显存 + 32 GB 内存的电脑正常运行 *建议 24 GB 显存* 的模型 Q4_K_M，其他模型同理。
+注：本项目使用的安装器 Strata 可以实现把常用的模型权重留在显存里，另一部分放在系统内存里，需要时再调入显卡。经作者测试，这种混合模式让配置为 16 GB 显存 + 32 GB 内存的电脑正常运行 *建议 24 GB 显存* 的模型 Q4_K_M，其他模型同理。
 
-¹ DealignAI 的数字来自作者在 **llama.cpp 延迟加载**条件下给出的 GPU 配置示例。本项目的安装器使用的则是 Strata。SC117 建议系统内存 16–32 GB；显存、系统内存和上下文长度都会影响实际体验。[SC117 模型卡](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata) · [Strata 启动要求](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata) · [DealignAI 模型卡](https://huggingface.co/dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF)
+¹ DealignAI 的数字来自作者在 **llama.cpp 延迟加载**条件下给出的 GPU 配置示例。[SC117 模型卡](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata) · [Strata 启动要求](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata) · [DealignAI 模型卡](https://huggingface.co/dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF)
 
 ### 量化后，预测和原版有多接近？
 
