@@ -128,7 +128,18 @@ def apply(selection):
 
     if not plan["cloak"]:
         servers.pop(CLOAK_NAME, None)
-    feature_for = {"paddleocr":"ocr","pp-structure":"ocr","vision":"vision","yoloe":"yolo","dave":"dave","crawl4ai":"crawl"}
+    developer_name = "Qwen Developer Tools"
+    if any(plan.get(name, False) for name in ("context7", "serena", "jadx")):
+        previous = servers.get(developer_name, {})
+        servers[developer_name] = {
+            "command": str(ROOT / "Plugins/JanDevTools/env/Scripts/python.exe"),
+            "args": ["-B", str(ROOT / "Plugins/JanDevTools/server.py")],
+            "env": {**previous.get("env", {}), "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
+            "active": previous.get("active", True),
+        }
+    else:
+        servers.pop(developer_name, None)
+    feature_for = {"paddleocr":"ocr","pp-structure":"ocr","vision":"vision","yoloe":"yolo","dave":"dave","crawl4ai":"crawl","context7":"context7","serena":"serena","jadx":"jadx"}
     catalog = read_json(ROOT / "setup/all-tools.json")
     catalog["tools"] = [tool for tool in catalog["tools"]
                         if tool["id"] not in feature_for or plan.get(feature_for[tool["id"]], False)]

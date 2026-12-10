@@ -1,15 +1,15 @@
 # Qwen Loop Windows
 
-[简体中文](README.md) · **[Download the Windows x64 installer](https://github.com/rickail1/qwen-loop-windows/releases/download/v1.1.0/Qwen-Loop-Windows-v1.1.0-windows-x64.zip)** · [v1.1.0 release notes and checksums](https://github.com/rickail1/qwen-loop-windows/releases/tag/v1.1.0)
+[简体中文](README.md) · **[Download the Windows x64 installer](https://github.com/rickail1/qwen-loop-windows/releases/download/v1.2.0/Qwen-Loop-Windows-v1.2.0-windows-x64.zip)** · [v1.2.0 release notes and checksums](https://github.com/rickail1/qwen-loop-windows/releases/tag/v1.2.0)
 
 Chat with Qwen on your Windows PC. With the optional tools, drop a PDF or image into chat to read scanned pages, ask about a picture or label objects.
 
 Setup needs an internet connection. After that, chat and local attachments work offline. Web searches send your search terms to the search provider.
 
-| Before you download | v1.1.0 |
+| Before you download | v1.2.0 |
 | --- | --- |
 | Requirements | Windows x64, an NVIDIA GPU, a CUDA 13–compatible driver and WebView2. |
-| Downloads | **56.6 MiB** ZIP, plus about **24.56 GB** for Compact with defaults or **29.10 GB** for Compact with all add-ons. |
+| Downloads | **56.6 MiB** ZIP, plus about **24.56 GB** for Compact with defaults or **29.22 GB** for Compact with all add-ons. |
 | Disk space | Allow **15–20 GB** beyond the wizard’s download estimate. Peak usage depends on the components you select. |
 
 ## First installation
@@ -19,9 +19,9 @@ Setup needs an internet connection. After that, chat and local attachments work 
 
    ![First setup screen with model, cache, context and Loop options.](setup-options.png)
 
-3. Click **下一步 (Next)** to choose add-ons. PDF text reading is selected by default. Local chat works even if you skip them all. For multi-source comparisons or long articles, select Crawl4AI. This also selects CloakBrowser, which requires your own authorization. Click **开始安装 (Install)** and keep the window open. If the download stops, keep the downloaded files and rerun `Install.cmd` in the same folder.
+3. Click **下一步 (Next)** to choose add-ons. PDF text reading is selected by default. Local chat works even if you skip them all. For multi-source comparisons or long articles, select Crawl4AI. This also selects CloakBrowser, which requires your own authorization. Three independent options add public library docs (Context7), local code navigation (Serena) and APK manifest inspection (JADX). Click **开始安装 (Install)** and keep the window open. If the download stops, keep the downloaded files and rerun `Install.cmd` in the same folder.
 
-   ![Second setup screen with PDF, OCR, image, detection, counting and browser options.](setup-addons.png)
+   ![Second setup screen with PDF, OCR, image, detection, counting, browser and developer tools.](setup-addons.png)
 
 4. Jan opens automatically. When you see **Qwen 运行中 (Qwen running)**, send your first message. Next time, double-click **`Start-Jan.cmd`**. To add features later, quit Jan from the system tray and rerun the same `Install.cmd`. Setup reuses verified model files.
 

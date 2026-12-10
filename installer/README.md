@@ -7,3 +7,7 @@
 Extract to a permanent folder and open Install.cmd. Pick your SC117 tier, KV cache format, context window and optional Loop on the first page. Pick any additional features on page two and start the download. Select Crawl4AI to extract articles from pages opened in Cloak and read them by section. Cloak requires your own authorization. Use Start-Jan.cmd for future sessions.
 
 [SC117 model page](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata)
+
+第二页还可分别选装 Context7（公开开发文档）、Serena（本地项目符号和引用）、JADX（本地 APK 清单）。Crawl4AI 的长文可按目录标题或唯一章节号续读。
+
+Page two also offers Context7 for public library docs, Serena for local code navigation and JADX for APK manifests. Crawl4AI can continue from a heading or unique section number in a long article.

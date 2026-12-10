@@ -26,3 +26,5 @@
 - [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) · [YOLOE](https://docs.ultralytics.com/models/yoloe/)
 
 - [Crawl4AI 0.9.6](https://pypi.org/project/Crawl4AI/0.9.6/) · [Apache-2.0](https://github.com/unclecode/crawl4ai/blob/main/LICENSE). Optional PyPI wheels retain their own license files.
+
+- Optional developer tools: [Context7 hosted MCP](https://github.com/upstash/context7), [Serena 2.1.0](https://pypi.org/project/serena-agent/2.1.0/), [JADX Headless MCP v0.8.0](https://github.com/1013503897/jadx-headless-mcp/releases/tag/v0.8.0), and [Eclipse Temurin 21](https://adoptium.net/temurin/). Their distributions retain their upstream notices.

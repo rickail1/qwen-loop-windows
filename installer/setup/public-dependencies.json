@@ -18,8 +18,16 @@
     "sha256": "58bf34763ff5ec1f6b0f8ec700d0180b7d1e49af2d02e39aebac532e0035a388",
     "url": "https://drive.usercontent.google.com/download?id=1CYQXpbmG4NlSq1j4wxAwoSyb0ohfCwuY&export=download&confirm=t",
     "weights": [
-      {"file": "DAVE_0_shot.pth", "bytes": 264545399, "sha256": "8b46665fa6d187aa27434b4c3c6625d4430f60128d362f6ec67fcf326375fa10"},
-      {"file": "DAVE_3_shot.pth", "bytes": 270126281, "sha256": "f31a28355a9ddcd0b20076d6cd3375eab403cb353d91a7d3e7deaaf4e34202be"}
+      {
+        "file": "DAVE_0_shot.pth",
+        "bytes": 264545399,
+        "sha256": "8b46665fa6d187aa27434b4c3c6625d4430f60128d362f6ec67fcf326375fa10"
+      },
+      {
+        "file": "DAVE_3_shot.pth",
+        "bytes": 270126281,
+        "sha256": "f31a28355a9ddcd0b20076d6cd3375eab403cb353d91a7d3e7deaaf4e34202be"
+      }
     ]
   },
   "daveVerification": {
@@ -27,5 +35,17 @@
     "bytes": 123211218,
     "sha256": "e48519ad732d7b1d2403f3c2a3bc868089597ef9f09056423fc118db1a733dd7",
     "url": "https://drive.usercontent.google.com/download?id=13Pj71mz1DyhrOjOjWs0W5lqKCuH4oPhy&export=download&confirm=t"
+  },
+  "jadxJar": {
+    "file": "jadx-headless-mcp-0.8.0-all.jar",
+    "url": "https://github.com/1013503897/jadx-headless-mcp/releases/download/v0.8.0/jadx-headless-mcp-0.8.0-all.jar",
+    "sha256": "4b9a01c23845c123c217840182d2b5f2c26a7ca20dec3d08810b310fc80a2372",
+    "bytes": 42644877
+  },
+  "jadxJava": {
+    "file": "OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip",
+    "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip",
+    "sha256": "e15ee1e54a5a3b38027a09cedfa87bc3348d7dd3ce50866dd3d9671d7fffc6c1",
+    "bytes": 49108427
   }
 }

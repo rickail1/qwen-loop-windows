@@ -5,13 +5,19 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-from urllib.parse import urldefrag
+import unicodedata
+from urllib.parse import urldefrag, urlsplit
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parent
 ARTICLES = OrderedDict()
 MAX_HTML = 800_000
 BLOCK_SIZE = 6_000
+OUTLINE_LIMIT = 640
+NUMBERED = re.compile(r"^(\d+(?:\.\d+)*)\.?[ \t]+(.+)")
+ANCHORED = re.compile(r"^ {0,3}(\d+(?:\.\d+)*)\[\]\(([^)]+)\)\.[ \t]+(.+)")
+HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.+)")
+SECTION_NUMBER = re.compile(r"(?:section\s+|第\s*)?(\d+(?:\.\d+)*)(?:\s*(?:章节|节|章)|\.)?",re.I)
 CAPTURE = r"""() => {
   const page = document.querySelector('main, [role="main"]') || document.body;
   if (!page) return null;
@@ -58,25 +64,92 @@ def capture(raw, url, query=""):
     return key, result["relevant"].strip()
 
 
+def article_headings(markdown, url):
+    """Index explicit Markdown headings and same-page numbered section anchors."""
+    found = {}
+    offset = 0
+    fence = ""
+    origin = urldefrag(url).url
+    for line in markdown.splitlines(keepends=True):
+        text = line.rstrip("\r\n")
+        code = re.match(r"^ {0,3}(`{3,}|~{3,})",text)
+        a = ANCHORED.match(text)
+        page_anchor = bool(a and urldefrag(a[2]).url==origin and
+                           urlsplit(a[2]).fragment.lower()==f"section-{a[1]}")
+        if code:
+            marker = code.group(1)
+            if not fence:
+                fence = marker
+            elif marker[0]==fence[0] and len(marker)>=len(fence) and not text[code.end():].strip():
+                fence = ""
+        elif not fence or page_anchor:
+            h = HEADING.match(text)
+            # RFC pages wrap real document headings in one large preformatted block.
+            if page_anchor:
+                number,title,level=a[1],a[3],1+a[1].count(".")
+            elif h:
+                numbered=NUMBERED.match(h[2])
+                number,title=(numbered[1],numbered[2]) if numbered else ("",h[2])
+                level=len(h[1])
+            else:
+                offset+=len(line)
+                continue
+            title=re.sub(r"\[([^\]]*)\]\([^)]+\)",r"\1",title).strip().rstrip("#").strip()
+            if title:
+                found[(number,title.casefold())]=(number,title,level,offset)
+        offset+=len(line)
+    return sorted(found.values(),key=lambda heading:heading[3])
+
+
+def outline_text(headings):
+    prioritized=sorted(headings,key=lambda heading:(heading[2],heading[3]))[:12]
+    entries=[]
+    for number,title,_,offset in sorted(prioritized,key=lambda heading:heading[3]):
+        label=f"{number} {title}" if number else title
+        row=f"- {label[:76]} (offset={offset})\n"
+        if sum(map(len,entries))+len(row)>OUTLINE_LIMIT:
+            break
+        entries.append(row)
+    return "Sections (use number, heading, or offset):\n"+"".join(entries)+"\n" if entries else ""
+
+
+def section_offset(markdown, section, headings):
+    requested=unicodedata.normalize("NFKC",section).strip()
+    number=SECTION_NUMBER.fullmatch(requested)
+    if number:
+        matched=[heading for heading in headings if heading[0]==number[1]]
+        if len(matched)==1:
+            return matched[0][3]
+        raise ValueError("Section number not uniquely identified. Use a heading or offset from the outline.")
+    needle=" ".join(requested.casefold().split())
+    exact=[]
+    for heading in headings:
+        number,title,_,_=heading
+        name=" ".join(unicodedata.normalize("NFKC",title).casefold().split())
+        if needle==name or (number and needle in (f"{number} {name}",f"{number}. {name}")):
+            exact.append(heading)
+    if len(exact)==1:
+        return exact[0][3]
+    matches=list(re.finditer(re.escape(section),markdown,re.IGNORECASE))
+    if not matches:
+        raise ValueError("Section text was not found. Use a heading or next_offset to continue.")
+    for match in reversed(matches):
+        line_start=markdown.rfind("\n",0,match.start())+1
+        if re.fullmatch(r"\s*(?:#{1,6}\s+|\d+(?:\.\d+)*\.?\s+)",markdown[line_start:match.start()]):
+            return line_start
+    return markdown.rfind("\n",0,matches[0].start())+1
+
+
 def excerpt(key, relevant="", offset=0, section="", size=BLOCK_SIZE):
     if key not in ARTICLES:
         raise ValueError("Article expired or unknown. Open it in Cloak and read_article again.")
     url, title, markdown = ARTICLES[key]
     if not isinstance(offset, int) or not 0 <= offset < len(markdown):
         raise ValueError("Offset is outside this article")
+    initial=offset==0 and not section
+    headings=article_headings(markdown,url) if section or (initial and len(markdown)>size) else []
     if section:
-        matches = list(re.finditer(re.escape(section), markdown, re.IGNORECASE))
-        if not matches:
-            raise ValueError("Section text was not found. Read by next_offset or use a shorter exact heading.")
-        # RFC tables of contents often mention a heading before its section body.
-        matching_line = matches[0]
-        for item in reversed(matches):
-            line_start = markdown.rfind("\n",0,item.start())+1
-            prefix = markdown[line_start:item.start()]
-            if re.fullmatch(r"\s*(?:#{1,6}\s+|\d+(?:\.\d+)*(?:\[\]\([^)]+\))?\.?\s+)",prefix):
-                matching_line = item
-                break
-        offset = markdown.rfind("\n",0,matching_line.start())+1
+        offset=section_offset(markdown,section,headings)
         relevant = ""
     end = min(len(markdown),offset+size)
     if end < len(markdown):
@@ -90,4 +163,5 @@ def excerpt(key, relevant="", offset=0, section="", size=BLOCK_SIZE):
     else:
         body = markdown[offset:end]
     return (f"Crawl4AI | page_id={key} | {len(markdown):,} characters | {next_hint}\n"
-            f"Source: {url}\nTitle: {title[:220]}\n\n{body}")
+            f"Source: {url}\nTitle: {title[:220]}\n\n"
+            + (outline_text(headings) if initial else "") + body)

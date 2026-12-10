@@ -237,6 +237,62 @@
       "update": "按固定版本更新 Crawl4AI/lib。先验证 RFC 后半段、中文表格、Cloak 两页对照和按章节续读，不运行额外浏览器安装。",
       "verify": "Jan 通过 Cloak 对照公开网页，再用当前 MCP 会话的 page_id 读取 RFC 后半段。正文提取在本地完成。",
       "troubleshooting": "如果正文提取失败，可用现有 read 查看浏览器快照。page_id 只在当前 MCP 进程的内存缓存有效；重启后重新读取即可。"
+    },
+    {
+      "url": "https://github.com/upstash/context7",
+      "toggle": true,
+      "directory": "Plugins/JanDevTools",
+      "update": "托管服务；升级 MCP 客户端后测试公开文档。",
+      "troubleshooting": "检查网络、匿名额度和上游状态。",
+      "caller": "Qwen Developer Tools 的 context7_public_docs",
+      "requiresFiles": [
+        "Plugins/JanDevTools/server.py"
+      ],
+      "requires": [],
+      "kind": "公开开发文档",
+      "installedVersion": "托管 MCP，匿名",
+      "id": "context7",
+      "name": "Context7",
+      "description": "版本相关 API 文档检索",
+      "verify": "查询 FastAPI POST 201 并核对官方来源。"
+    },
+    {
+      "url": "https://github.com/oraios/serena",
+      "toggle": true,
+      "directory": "Plugins/Serena",
+      "update": "看 JanDevTools/README.md；更新后复测跨文件符号引用。",
+      "troubleshooting": "检查 Serena/data/logs、对应语言服务器和 Jan 自带 uv。",
+      "caller": "Qwen Developer Tools 的 serena_code_lookup",
+      "requiresFiles": [
+        "Plugins/JanDevTools/env/Scripts/serena.exe",
+        "Jan/App/uv.exe"
+      ],
+      "requires": [],
+      "kind": "本地代码符号检索",
+      "installedVersion": "2.1.0",
+      "id": "serena",
+      "name": "Serena",
+      "description": "按需启动语言服务器查符号、定义和引用",
+      "verify": "用 Python 项目查跨文件的函数使用。"
+    },
+    {
+      "url": "https://github.com/1013503897/jadx-headless-mcp",
+      "toggle": true,
+      "directory": "Plugins/JADX",
+      "update": "更新 setup/public-dependencies.json 中的 JAR、JRE 固定版本和 SHA-256。",
+      "troubleshooting": "检查 Java 路径、APK 绝对路径和文件完整性。",
+      "caller": "Qwen Developer Tools 的 jadx_apk_info",
+      "requiresFiles": [
+        "Plugins/JADX/jadx-headless-mcp-0.8.0-all.jar",
+        "Plugins/JADX/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2/bin/java.exe"
+      ],
+      "requires": [],
+      "kind": "本地 APK 静态读取",
+      "installedVersion": "0.8.0",
+      "id": "jadx",
+      "name": "JADX Headless MCP",
+      "description": "按需查看 APK manifest、包名、SDK 和权限",
+      "verify": "Appium ApiDemos 的包名 io.appium.android.apis 和 target SDK 33。"
     }
   ],
   "installation": {

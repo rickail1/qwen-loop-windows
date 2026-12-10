@@ -189,6 +189,7 @@ try {
         }
         if ($manifest.jan) { Install-Jan }
         Install-ToolDependencies
+        & "$PSScriptRoot/Install-DeveloperTools.ps1" $root $python $plan $public
         if ($plan.dave) {Install-DaveWeights}
         if ($plan.ocr) {
         & $python -B "$PSScriptRoot\patch_paddle_paths.py"
