@@ -8,7 +8,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 def component(name):
     for prefix, group in (("Plugins/DAVE/", "dave"), ("Plugins/PaddleOCR/", "ocr"),
-                          ("Plugins/YOLOE/", "yolo"), ("Plugins/QwenWeb/lib/", "cloak"),
+                          ("Plugins/YOLOE/", "yolo"), ("Plugins/Crawl4AI/", "cloak"), ("Plugins/QwenWeb/lib/", "cloak"),
                           ("Plugins/QwenWeb/node_modules/playwright/", "cloak"),
                           ("Plugins/QwenWeb/node_modules/@playwright/", "cloak")):
         if name.startswith(prefix):

@@ -1,6 +1,6 @@
-# Building the v1.0.0 installer
+# Building the v1.1.0 installer
 
-End users can [download the ready-to-run Windows ZIP](https://github.com/rickail1/qwen-loop-windows/releases/tag/v1.0.0). This directory is for work on the installer. The files under `installer/` follow the paths inside the installer, including setup scripts, the Jan provider bridge, attachment workers and the patched Strata control files.
+End users can [download the ready-to-run Windows ZIP](https://github.com/rickail1/qwen-loop-windows/releases/tag/v1.1.0). This directory is for work on the installer. The files under `installer/` follow the paths inside the installer, including setup scripts, the Jan provider bridge, attachment workers and the patched Strata control files.
 
 ## Build requirements
 

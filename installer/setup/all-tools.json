@@ -211,6 +211,32 @@
       "verify": "通过该前端请求公共网页检索，核对返回的来源和链接。",
       "troubleshooting": "在前端检查联网开关、供应商配置和授权；密钥留在前端自己的密钥存储。",
       "installedVersion": "Jan 内置联网服务"
+    },
+    {
+      "id": "crawl4ai",
+      "name": "Crawl4AI",
+      "kind": "本地网页正文提取",
+      "description": "将 Qwen 专用 CloakBrowser 已打开的网页转成 Markdown，可按章节续读。",
+      "directory": "Plugins/Crawl4AI",
+      "url": "https://github.com/unclecode/crawl4ai",
+      "installedVersion": "0.9.6",
+      "toggle": true,
+      "requires": [
+        "cloak"
+      ],
+      "caller": "Qwen CloakBrowser MCP 的 compare_sources 和 read_article；输入为已加载的页面 HTML。read 保留浏览器结构。",
+      "requiresFiles": [
+        "Plugins/Crawl4AI/extract.py",
+        "Plugins/Crawl4AI/article_reader.py",
+        "Plugins/Crawl4AI/lib/crawl4ai/__init__.py"
+      ],
+      "updateSources": [
+        "https://pypi.org/project/Crawl4AI/",
+        "https://github.com/unclecode/crawl4ai/releases"
+      ],
+      "update": "按固定版本更新 Crawl4AI/lib。先验证 RFC 后半段、中文表格、Cloak 两页对照和按章节续读，不运行额外浏览器安装。",
+      "verify": "Jan 通过 Cloak 对照公开网页，再用当前 MCP 会话的 page_id 读取 RFC 后半段。正文提取在本地完成。",
+      "troubleshooting": "如果正文提取失败，可用现有 read 查看浏览器快照。page_id 只在当前 MCP 进程的内存缓存有效；重启后重新读取即可。"
     }
   ],
   "installation": {

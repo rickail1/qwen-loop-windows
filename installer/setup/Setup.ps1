@@ -103,12 +103,12 @@ function Install-DaveWeights {
 function Install-ToolDependencies {
     $uv = Join-Path $root 'Jan\App\uv.exe'
     $env:UV_CACHE_DIR = Join-Path $PSScriptRoot 'wheel-cache'
-    foreach ($tool in @('PaddleOCR','YOLOE','DAVE','PDF')) {
+    foreach ($tool in @('PaddleOCR','YOLOE','DAVE','PDF','Crawl4AI')) {
         if (-not $features[$tool]) {continue}
         $lock = Join-Path $PSScriptRoot "$tool-wheels.txt"
         $done = Join-Path $PSScriptRoot "$tool-wheels.ready"
         if (-not (Test-Path -LiteralPath $lock) -or (Test-Path -LiteralPath $done)) { continue }
-        $destination = if ($tool -eq 'DAVE') { "$root\Plugins\DAVE\deps" } else {
+        $destination = if ($tool -eq 'Crawl4AI') { "$root\Plugins\Crawl4AI\lib" } elseif ($tool -eq 'DAVE') { "$root\Plugins\DAVE\deps" } else {
             if ($tool -eq 'PDF') { "$root\strata\control-0.2.29\serve\server_parts\pdf-deps" }
             else { "$root\Plugins\$tool\runtime\Lib\site-packages" }
         }
@@ -116,6 +116,10 @@ function Install-ToolDependencies {
         Write-Host "正在安装 $tool 依赖..."
         & $uv --no-config --quiet pip install --python $python --target $destination --no-index --no-deps --require-hashes --link-mode copy -r $lock
         if ($LASTEXITCODE) { throw "$tool dependency download failed. Run Start-Jan.cmd again to retry." }
+        if ($tool -eq 'Crawl4AI') {
+            $probe = '{"html":"<article>article-reader-ok</article>","url":"https://example.org/"}' | & $python -B "$root/Plugins/Crawl4AI/extract.py"
+            if ($LASTEXITCODE -ne 0 -or ($probe | ConvertFrom-Json).markdown -notmatch 'article-reader-ok') { throw 'Crawl4AI 正文提取自检失败，请重开 Install.cmd。' }
+        }
         Write-Utf8 $done 'ready'
     }
     foreach ($asset in $manifest.tools) {
@@ -163,7 +167,7 @@ try {
         Write-Utf8 "$planPath.part" ($plan|ConvertTo-Json)
         Move-Item -LiteralPath "$planPath.part" -Destination $planPath -Force
         Write-Utf8 "$PSScriptRoot/model-tier.txt" $plan.tier
-        $features = @{PDF=$plan.pdf;PaddleOCR=$plan.ocr;YOLOE=$plan.yolo;DAVE=$plan.dave}
+        $features = @{PDF=$plan.pdf;PaddleOCR=$plan.ocr;YOLOE=$plan.yolo;DAVE=$plan.dave;Crawl4AI=$plan.crawl}
         $assets = @($manifest.tiers.($plan.tier)) + @($manifest.models | Where-Object {
             ($plan.loop -or $_.file -notlike '*Loop*') -and ($plan.vision -or $_.file -notlike '*Vision*')
         })

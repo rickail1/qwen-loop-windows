@@ -24,3 +24,5 @@
 - [PyMuPDF 1.27.2.3 及对应源码](https://pypi.org/project/PyMuPDF/1.27.2.3/#files) · [PyMuPDF 许可说明](https://pymupdf.readthedocs.io/en/latest/about.html#license-and-copyright)
 - [SC117 模型](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata) · [Strata Loop](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata)
 - [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) · [YOLOE](https://docs.ultralytics.com/models/yoloe/)
+
+- [Crawl4AI 0.9.6](https://pypi.org/project/Crawl4AI/0.9.6/) · [Apache-2.0](https://github.com/unclecode/crawl4ai/blob/main/LICENSE). Optional PyPI wheels retain their own license files.

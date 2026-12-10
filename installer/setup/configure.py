@@ -121,16 +121,17 @@ def apply(selection):
     servers[CLOAK_NAME] = {
         "command": str(PYTHON),
         "args": [str(ROOT / "Plugins/QwenWeb/safe_browser.py")],
-        "env": {"QWEN_JAN_PROGRESS": "1", "PYTHONUTF8": "1"},
+        "env": {"QWEN_JAN_PROGRESS": "1", "PYTHONUTF8": "1",
+                "QWEN_CRAWL4AI": "1" if plan.get("crawl", False) else "0"},
         "active": cloak,
     }
 
     if not plan["cloak"]:
         servers.pop(CLOAK_NAME, None)
-    feature_for = {"paddleocr":"ocr","pp-structure":"ocr","vision":"vision","yoloe":"yolo","dave":"dave"}
+    feature_for = {"paddleocr":"ocr","pp-structure":"ocr","vision":"vision","yoloe":"yolo","dave":"dave","crawl4ai":"crawl"}
     catalog = read_json(ROOT / "setup/all-tools.json")
     catalog["tools"] = [tool for tool in catalog["tools"]
-                        if tool["id"] not in feature_for or plan[feature_for[tool["id"]]]]
+                        if tool["id"] not in feature_for or plan.get(feature_for[tool["id"]], False)]
     write_json(ROOT / "Plugins/tool-catalog.json",catalog)
     write_json(Path(profile["source_config"]), engine)
     write_json(ROOT / "strata/profiles/jan-qwen-loop.json", profile)

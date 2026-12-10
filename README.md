@@ -1,15 +1,15 @@
 # Qwen Loop Windows
 
-[English](README.en.md) · **[下载 Windows x64 安装包](https://github.com/rickail1/qwen-loop-windows/releases/download/v1.0.0/Qwen-Loop-Windows-v1.0.0-windows-x64.zip)** · [v1.0.0 正式版说明与校验值](https://github.com/rickail1/qwen-loop-windows/releases/tag/v1.0.0)
+[English](README.en.md) · **[下载 Windows x64 安装包](https://github.com/rickail1/qwen-loop-windows/releases/download/v1.1.0/Qwen-Loop-Windows-v1.1.0-windows-x64.zip)** · [v1.1.0 正式版说明与校验值](https://github.com/rickail1/qwen-loop-windows/releases/tag/v1.1.0)
 
 在自己的 Windows 电脑上和 Qwen 聊天。装上对应的附加功能，还可以把 PDF 或图片拖进对话，让 Qwen 读扫描件、看图或标注物体。
 
 首次安装需要联网。装好后，普通聊天和本地附件处理可以离线使用。使用网页搜索时，搜索词会发给搜索服务。
 
-| 下载前先看 | v1.0.0 |
+| 下载前先看 | v1.1.0 |
 | --- | --- |
 | 适用电脑 | Windows x64、NVIDIA 显卡、支持 CUDA 13 的驱动和 WebView2。 |
-| 下载量 | 安装 ZIP **56.6 MiB**。首次安装另需下载，Compact 默认约 **24.56 GB**，全选约 **28.98 GB**。 |
+| 下载量 | 安装 ZIP **56.6 MiB**。首次安装另需下载，Compact 默认约 **24.56 GB**，全选约 **29.10 GB**。 |
 | 磁盘 | 预留量可按向导下载估算再加 **15–20 GB**，具体峰值取决于所选组件。 |
 
 ## 第一次安装
@@ -19,7 +19,7 @@
 
    ![安装向导第一页，模型、缓存、上下文长度和 Loop 开关。](setup-options.png)
 
-3. 点 **下一步**。按需勾选附件和网页功能。默认勾选 PDF 文本读取，全部跳过也能本地聊天。点 **开始安装**，保持窗口打开。下载中断就在同一目录重开 `Install.cmd`，保留已下载的文件。
+3. 点 **下一步**。按需勾选附件和网页功能。默认勾选 PDF 文本读取，全部跳过也能本地聊天。需要对照网页或按章节读长文，可选 Crawl4AI，向导会一起选中 CloakBrowser，需自备 Cloak 授权。点 **开始安装**，保持窗口打开。下载中断就在同一目录重开 `Install.cmd`，保留已下载的文件。
 
    ![安装向导第二页，可勾选 PDF、OCR、图片理解、物体检测、计数和浏览器接入。](setup-addons.png)
 
@@ -72,7 +72,7 @@ Strata 用 **36 条提示、共 5,760 个 token** 测了三个上游基础包。
 
 </details>
 
-从最终 ZIP 解压到新目录，经 `Install.cmd` 安装 Compact、8K、INT8 和 Loop，并选装全部附加功能。首次聊天、连续追问、拖入 PDF、退出后重开并接着追问均通过。
+v1.0.0 从最终 ZIP 解压到新目录，经 `Install.cmd` 安装 Compact、8K、INT8 和 Loop，并选装全部附加功能。首次聊天、连续追问、拖入 PDF、退出后重开并接着追问均通过。
 
 同一配置还验证了混合扫描 PDF、原生读图、YOLOE 和 DAVE 聊天标注图，以及 Exa 搜索。
 

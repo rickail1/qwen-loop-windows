@@ -52,6 +52,7 @@ Add-Type -AssemblyName PresentationFramework
     <Border Style="{StaticResource Section}" Padding="12,7"><StackPanel><CheckBox Name="yolo">YOLOE 物体检测</CheckBox><TextBlock Style="{StaticResource Help}" Margin="22,2,0,0">定位图片中的物体，支持标注和参考图匹配。</TextBlock></StackPanel></Border>
     <Border Style="{StaticResource Section}" Padding="12,7"><StackPanel><CheckBox Name="dave">DAVE 重复物体计数</CheckBox><TextBlock Style="{StaticResource Help}" Margin="22,2,0,0">给相似物体计数和编号，使用 YOLOE 的运行环境，将同时安装物体检测。</TextBlock></StackPanel></Border>
     <Border Style="{StaticResource Section}" Padding="12,7"><StackPanel><CheckBox Name="cloak">CloakBrowser 浏览器接入</CheckBox><TextBlock Style="{StaticResource Help}" Margin="22,2,0,0">Jan 自带 Exa 联网搜索，无需自己填写 API 密钥。CloakBrowser 额外提供打开和浏览具体网页的能力，需要自己配置授权。只想搜索，或不确定它有什么用，建议跳过。</TextBlock></StackPanel></Border>
+    <Border Style="{StaticResource Section}" Padding="12,7"><StackPanel><CheckBox Name="crawl">Crawl4AI 网页正文提取</CheckBox><TextBlock Style="{StaticResource Help}" Margin="22,2,0,0">整理 Cloak 已打开的网页，可对照多个来源、按章节续读。会同时选中 Cloak，需自己的 Cloak 授权。依赖约 195 MB。</TextBlock></StackPanel></Border>
     <TextBlock Margin="0,18,0,0">确认后开始下载。安装中断时，重新打开 Install.cmd 可沿用原选择续传。</TextBlock>
    </StackPanel>
   </StackPanel></ScrollViewer>
@@ -59,7 +60,7 @@ Add-Type -AssemblyName PresentationFramework
 </Window>
 "@
 $win=[Windows.Markup.XamlReader]::Load([Xml.XmlNodeReader]::new($layout))
-foreach($name in 'first','second','scroll','next','back','total','source','tier','kv','ctx','loop','pdf','ocr','vision','yolo','dave','cloak'){Set-Variable -Name "ui$name" -Value $win.FindName($name)}
+foreach($name in 'first','second','scroll','next','back','total','source','tier','kv','ctx','loop','pdf','ocr','vision','yolo','dave','cloak','crawl'){Set-Variable -Name "ui$name" -Value $win.FindName($name)}
 $sizeMap=[ordered]@{'8K'=8192;'16K'=16384;'32K'=32768;'64K'=65536;'128K'=131072;'256K'=262144;'384K'=393216;'512K'=524288;'768K'=786432;'1M'=1048576}
 function Add-Choices($panel, $values, $labels) {
  foreach($value in $values){
@@ -87,7 +88,7 @@ if($Previous){
  Set-Choice $uitier $Previous.tier
  Set-Choice $uikv $Previous.kv.ToUpperInvariant()
  Set-Choice $uictx (@($sizeMap.Keys|Where-Object {$sizeMap[$_] -eq $Previous.context})[0])
- foreach($name in 'loop','pdf','ocr','vision','yolo','dave','cloak'){(Get-Variable "ui$name" -ValueOnly).IsChecked=[bool]$Previous.$name}
+ foreach($name in 'loop','pdf','ocr','vision','yolo','dave','cloak','crawl'){(Get-Variable "ui$name" -ValueOnly).IsChecked=[bool]$Previous.$name}
 }
 $uisource.Add_Click({Start-Process 'https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata'})
 $wheels=Get-Content -LiteralPath "$PSScriptRoot/wheel-sizes.json" -Raw -Encoding UTF8|ConvertFrom-Json
@@ -99,7 +100,7 @@ function Show-Total {
   $n+=$a.bytes
  }
  $unique=@{}
- foreach($item in @(@('PDF',$uipdf),@('PaddleOCR',$uiocr),@('YOLOE',$uiyolo),@('DAVE',$uidave))){
+ foreach($item in @(@('PDF',$uipdf),@('PaddleOCR',$uiocr),@('YOLOE',$uiyolo),@('DAVE',$uidave),@('Crawl4AI',$uicrawl))){
   if($item[1].IsChecked){foreach($v in $wheels.($item[0]).psobject.Properties){$unique[$v.Name]=$v.Value}}
  }
  foreach($v in $unique.Values){$n+=$v}
@@ -111,9 +112,13 @@ $uiocr.Add_Checked({$uipdf.IsChecked=$true;$uipdf.IsEnabled=$false})
 $uiocr.Add_Unchecked({$uipdf.IsEnabled=$true})
 $uidave.Add_Checked({$uiyolo.IsChecked=$true;$uiyolo.IsEnabled=$false})
 $uidave.Add_Unchecked({$uiyolo.IsEnabled=$true})
+$uicrawl.Add_Checked({$uicloak.IsChecked=$true;$uicloak.IsEnabled=$false})
+$uicrawl.Add_Unchecked({$uicloak.IsEnabled=$true})
+if($uicrawl.IsChecked){$uicloak.IsChecked=$true}
+$uicloak.IsEnabled=!$uicrawl.IsChecked
 $uipdf.IsEnabled=!$uiocr.IsChecked
 $uiyolo.IsEnabled=!$uidave.IsChecked
-foreach($box in $uiloop,$uipdf,$uiocr,$uivision,$uiyolo,$uidave){$box.Add_Checked({Show-Total});$box.Add_Unchecked({Show-Total})}
+foreach($box in $uiloop,$uipdf,$uiocr,$uivision,$uiyolo,$uidave,$uicrawl){$box.Add_Checked({Show-Total});$box.Add_Unchecked({Show-Total})}
 foreach($option in $uitier.Children){$option.Add_Checked({Show-Total})}
 $uiback.Add_Click({$uifirst.Visibility='Visible';$uisecond.Visibility='Collapsed';$uiback.Visibility='Collapsed';$uinext.Content='下一步';$uiscroll.ScrollToTop()})
 $uinext.Add_Click({
@@ -124,6 +129,6 @@ $uinext.Add_Click({
 Show-Total
 if($win.ShowDialog() -eq $true){
  $result=[ordered]@{tier=(Get-Choice $uitier);context=$sizeMap[(Get-Choice $uictx)];kv=(Get-Choice $uikv).ToLowerInvariant()}
- foreach($name in 'loop','pdf','ocr','vision','yolo','dave','cloak'){$result[$name]=[bool](Get-Variable "ui$name" -ValueOnly).IsChecked}
+ foreach($name in 'loop','pdf','ocr','vision','yolo','dave','cloak','crawl'){$result[$name]=[bool](Get-Variable "ui$name" -ValueOnly).IsChecked}
  [pscustomobject]$result
 }
