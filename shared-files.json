@@ -5,8 +5,8 @@
   },
   "installer/Jan/PdfBridge/bridge.cjs": {
     "mode": "adapter",
-    "host": "3341fd26132bf7842b44739934cc7e73b87ef212e9dac7b34a4b2d3904cd5bf2",
-    "source": "5288b5ece77f6f8f6c75239ba0188d5ab04ab56ab5cb88262c33de77390d96b3"
+    "host": "5c4c2ae0355498a752667e680c39ac68a9f27bf9bb7f380be6b740c6bc07cdae",
+    "source": "a1cd0727c1b659480667670ba658f03baaebbb6b00d16abeefafcec79be3d592"
   },
   "installer/Jan/PdfBridge/check-ui-build.cjs": {
     "mode": "common",
@@ -14,13 +14,13 @@
   },
   "installer/Jan/PdfBridge/qwen-provider.cjs": {
     "mode": "adapter",
-    "host": "1b3aa425fac3ddda60a33796ff11a6c19c49be8e60a98c73ca4759fd31ba0c38",
-    "source": "06368ca00254ba26bc7843ac36494462493c4f0ea1d3cc6267145a1a73f99bce"
+    "host": "29362e6863cc3378c56b8c8da9d2a1818cbfe8b28b91ba5c542d37498de7d5ab",
+    "source": "eb407713b3e65119d0cdea9026b2856922e64a6e6e0596e97724740b86cba0c8"
   },
   "installer/Jan/PdfBridge/renderer.js": {
     "mode": "adapter",
-    "host": "9651bfb4fb181feff81d9c0e45a19ace1d2de6dcbabaf62434e398daf00ea336",
-    "source": "1d45a2071c944ce61bb6dbe2686c074cd37cf42d0d3cd09c604c750629abc4bf"
+    "host": "ebfad6facb5537b76d66049ec48093d7f312e03ec0810479a3c2c08de5d9db92",
+    "source": "e7f844dfe2c1d72537f909818f39cfabb0e60d5e13bf257bba8bebd3c9999d00"
   },
   "installer/Jan/PdfBridge/session.cjs": {
     "mode": "adapter",
@@ -152,5 +152,29 @@
   "installer/setup/control-overlay/serve/web/visual.js": {
     "mode": "common",
     "source": "56b444a7950ffd26bec5ceea19fdc90c905378a1207b37a7c4eddfcda1c8fef1"
+  },
+  "installer/Plugins/Omni/draw.py": {
+    "mode": "common",
+    "source": "f8377780252c0c34c49d2c8414a678bb392764d45da61865271dc85410d5993c"
+  },
+  "installer/Plugins/Omni/install.py": {
+    "mode": "common",
+    "source": "adda1abe5066c67b32812918297d96285a99a3a2f5585e01fd4741fb4d333855"
+  },
+  "installer/Plugins/Omni/chat.js": {
+    "mode": "common",
+    "source": "a524523796df31345e062275f820c1490051b12e7daf4dbd7aef0b34e016e329"
+  },
+  "installer/Plugins/Omni/panel.js": {
+    "mode": "common",
+    "source": "d071a4222f08b08ce9c257d80aad738f2c00d8fd0432e7866d0d8603c515f1a9"
+  },
+  "installer/Plugins/Omni/omni.cjs": {
+    "mode": "common",
+    "source": "2c1325a04ec2c624e63261546d90fa775ac378fd57d961a64b317c9584ec9880"
+  },
+  "installer/Plugins/Omni/advanced.cjs": {
+    "mode": "common",
+    "source": "34cbdce9f2f47dacfd3e7876f2af4ec7f53a56c92aa63df5e51a3fde99421d00"
   }
 }

@@ -45,6 +45,30 @@
       "verify": "通过该前端请求公共网页检索，核对返回的来源和链接。",
       "troubleshooting": "在前端检查联网开关、供应商配置和授权；密钥留在前端自己的密钥存储。",
       "installedVersion": "Jan 内置联网服务"
+    },
+    {
+      "id": "omni",
+      "name": "Omni",
+      "kind": "本地绘图",
+      "description": "在 Jan 聊天中生成和编辑图片。可选 ComfyUI 高级网页与离线帮助。",
+      "directory": "Plugins/Omni",
+      "url": "https://huggingface.co/chatrlabs/Qwen-Image-2.1-Uncensored-Omni-Quantized",
+      "runtime": "job",
+      "toggle": true,
+      "caller": "Jan 本地 Qwen 对话和顶栏绘图入口",
+      "requiresFiles": [
+        "Plugins/Omni/ready",
+        "Plugins/Omni/draw.py",
+        "Plugins/Omni/env/Scripts/python.exe",
+        "Plugins/Omni/ComfyUI-0.39.0/models/diffusion_models/qwen-image-2.1-step90000-FP8-comfy.safetensors",
+        "Plugins/Omni/ComfyUI-0.39.0/models/text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+        "Plugins/Omni/ComfyUI-0.39.0/models/vae/qwen_image_2.1_vae_bf16.safetensors"
+      ],
+      "installedVersion": "ChatR Labs Omni FP8 · ComfyUI 0.39.0",
+      "verify": "在聊天中画一只蓝色茶壶，再要求改成红色。",
+      "update": "使用安装器固定的模型、编码器和 VAE。",
+      "troubleshooting": "查看 Plugins/Omni/draw.log 和 advanced.log。",
+      "feature": "omni"
     }
   ],
   "installation": {

@@ -2,7 +2,7 @@
 
 **Run Qwen4-35B-A3B on your own GPU in Windows.** Choose a model and the tools you want. The installer downloads the files, sets up the inference engine, and opens Jan so you can start chatting. Once setup is complete, you can chat offline and use the optional tools to read PDFs and ask questions about images.
 
-[Download for Windows x64](https://github.com/rickail1/qwen-loop-windows/releases) · [What’s new in v1.4.0](RELEASE-v1.4.0.en.md) · [简体中文](README.md)
+[Download for Windows x64](https://github.com/rickail1/qwen-loop-windows/releases/download/v1.5.0/Qwen-Loop-Windows-v1.5.0-windows-x64.zip) · [What’s new in v1.5.0](RELEASE-v1.5.0.en.md) · [简体中文](README.md)
 
 **System requirements** — 64-bit Windows (x64), an NVIDIA GPU with a driver that supports CUDA 13, and WebView2.
 
@@ -19,13 +19,21 @@ Extract the entire ZIP file to the folder where you want to keep Qwen Loop. Doub
 
 Already have one of the original DealignAI GGUF files listed above? Put it in the `models` folder inside your installation directory. The installer will verify the file and reuse it if it matches.
 
-![Model settings in the setup wizard](setup-model-v1.4.0.png)
+![Model settings in the setup wizard](setup-model-v1.5.0.png)
 
 ### 2. Pick your add-ons
 
-![Optional tools in the setup wizard](setup-tools-v1.4.0.png)
+![Optional tools in the setup wizard](setup-tools-v1.5.0.png)
 
 **What goes online?** Web searches need an internet connection. Context7 sends the library name and a short question to its service. The first time you use Serena with a programming language, it may need to download a language server.
+
+**Optional local image generation**
+
+With Omni installed, ask the local Qwen model to “Draw a blue teapot” or attach a single image and describe an edit. Use `/draw` followed by a space and a prompt for an explicit request. Jan pauses its managed chat model during rendering and restores it afterwards. Images go to `Jan/Data/Omni`.
+
+For manual control, install ComfyUI too. Ask about KSampler before switching, then open ComfyUI from Jan, load Omni, edit the prompt and run it. Images go to `Plugins/Omni/ComfyUI-0.39.0/output`. Save changes and stop ComfyUI from Jan to release GPU memory. Closing the browser tab leaves the service running.
+
+For non-commercial research and evaluation only. The installer downloads [ChatR Labs Omni](https://huggingface.co/chatrlabs/Qwen-Image-2.1-Uncensored-Omni-Quantized) and related weights under the [Qwen Research License](https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE). The model has no added content filter. Recommended hardware includes 16 GB VRAM, 32 GB RAM and at least 30 GB of extra free disk space.
 
 ### 3. Start chatting
 

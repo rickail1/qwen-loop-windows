@@ -415,5 +415,31 @@
     "bytes": 902822208,
     "sha256": "3b6819118ca85176938c9ef68422de0018379ba24db240fc05e6c36989742cbe",
     "url": "https://huggingface.co/dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF/resolve/0f8c3565aecedec3d233f20a5bd5ffb1f7b4fa1a/mmproj-Qwen4-35B-A3B-BF16.gguf"
-  }
+  },
+  "omni": [
+    {
+      "url": "https://github.com/Comfy-Org/ComfyUI/archive/refs/tags/v0.39.0.zip",
+      "file": "comfy.zip",
+      "sha256": "ad5c671992384d1690c4e7f8f6a54997e78648ad045cc3fb34c31e3175807282",
+      "bytes": 13251220
+    },
+    {
+      "url": "https://huggingface.co/chatrlabs/Qwen-Image-2.1-Uncensored-Omni-Quantized/resolve/79d823a994650dd1d9ba3222f2950a4cc088570a/qwen-image-2.1-step90000-FP8-comfy.safetensors",
+      "file": "ComfyUI-0.39.0/models/diffusion_models/qwen-image-2.1-step90000-FP8-comfy.safetensors",
+      "sha256": "ff341f9485d8f8e57ea4dbb4817eac5f8fddfd3c95299b20b66e691732cd698e",
+      "bytes": 7116789419
+    },
+    {
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+      "file": "ComfyUI-0.39.0/models/text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+      "sha256": "8bfd0f6e12abf2d2d697ecc888e5e90b0d6741d6708f05799f53afa560452e8f",
+      "bytes": 9350798360
+    },
+    {
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/vae/qwen_image_2.1_vae_bf16.safetensors",
+      "file": "ComfyUI-0.39.0/models/vae/qwen_image_2.1_vae_bf16.safetensors",
+      "sha256": "bb21f7473051e1ac368515dd3f2e15cd44d7a11748ee8823e1ddca3e4876b7c9",
+      "bytes": 675509688
+    }
+  ]
 }

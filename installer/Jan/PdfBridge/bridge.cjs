@@ -60,6 +60,10 @@ async function body(req, limit = 20 * 1024 ** 2) {
   return Buffer.concat(chunks);
 }
 
+const omniDir=path.join(root,"Plugins/Omni");
+const omni=require(path.join(omniDir,"omni.cjs"))({root,modelStatus,requestModel});
+const docs=path.join(omniDir,"env/Lib/site-packages/comfyui_embedded_docs/docs");
+const omniUi=["chat.js","panel.js"].map(f=>fs.readFileSync(path.join(omniDir,f),"utf8")).join("\n");
 const server = http.createServer(async (req,res) => {
   if (req.headers.origin !== origin || req.socket.remoteAddress !== "127.0.0.1") {
     return json(res,403,{error:"仅限 Jan 本机附件入口。"});
@@ -75,10 +79,29 @@ const server = http.createServer(async (req,res) => {
   if (req.headers["x-jan-pdf-key"] !== key) return json(res,403,{error:"本机 PDF 接口会话已失效。"});
   try {
     if (req.url === "/qwen/status" && req.method === "GET") {
-      return json(res,200,await modelStatus());
+      return json(res,200,{...await modelStatus(),omni:omni.enabled(),advanced:omni.advanced()&&fs.existsSync(docs),drawing:omni.busy(),web:omni.web()});
+    }
+    if(req.url.startsWith("/omni/")){
+      if(process.argv.includes("--attach")) throw Error("请通过正常启动入口使用绘图。");
+      const img=/^\/omni\/image\/([a-f0-9-]{36}\.png)$/.exec(req.url);
+      if(img && req.method==="GET")return json(res,200,{image:omni.image(img[1])});
+      const help=/^\/omni\/help\/(KSampler|CLIPLoader|VAELoader|UNETLoader|SaveImage|LoadImage|TextEncodeQwenImage21)$/.exec(req.url);
+      if(help && req.method==="GET"){
+        const base=path.join(docs,help[1]);
+        const file=["zh.md","en.md"].map(f=>path.join(base,f)).find(f=>fs.existsSync(f));
+        const graph=JSON.parse(fs.readFileSync(path.join(omniDir,"Omni.json"),"utf8"));
+        const sampler=Object.values(graph).find(n=>n.class_type==="KSampler").inputs;
+        const defaults="随附的 Omni 工作流使用 "+sampler.steps+" 步、CFG "+sampler.cfg+"、采样器 "+sampler.sampler_name+"、调度器 "+sampler.scheduler+"。";
+        return json(res,200,{defaults,text:file?fs.readFileSync(file,"utf8").slice(0,1800):""});
+      }
+      if(req.method!=="POST")throw Error("仅支持本地绘图请求。");
+      if(req.url==="/omni/cancel"){omni.cancel();return json(res,200,{});}
+      if(req.url==="/omni/run")return json(res,200,await omni.run(JSON.parse((await body(req)).toString("utf8"))));
+      if(req.url==="/omni/web"){await omni.run({prompt:"web",size:"square"},true);return json(res,200,{});}
     }
     if (["/qwen/start","/qwen/stop"].includes(req.url) && req.method === "POST") {
       if (process.argv.includes("--attach")) return json(res,409,{error:"请通过 Jan 快捷方式打开应用。"});
+      if(omni.busy())throw Error("请先结束绘图。");
       requestModel(req.url.slice("/qwen/".length));
       return json(res,202,await modelStatus());
     }
@@ -211,6 +234,7 @@ function finish(error) {
   if (shutdown) return shutdown;
   shutdown = (async()=>{
     if (error) report(error);
+    omni.close();
     server.close();
     server.closeAllConnections();
     await Promise.allSettled([
@@ -268,7 +292,7 @@ async function main() {
         .replace("__JAN_PDF_ENDPOINT__",endpoint).replace("__JAN_PDF_KEY__",key)
         .replace("__USE_PDF_BRIDGE__", String(installOptions.pdf))
           .replace('"__JAN_DOCUMENT_TYPES__"', JSON.stringify(documentTypes));
-      source=renderer+"\n"+source;
+      source=renderer.replace("/*OMNI_UI*/",()=>omniUi)+"\n"+source;
       await route.fulfill({body:source,contentType:"text/javascript; charset=utf-8"});
     } catch(error) {
       console.error(error.message);

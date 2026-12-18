@@ -37,6 +37,12 @@ function patchProvider(source,filename,replaceOne) {
       `case${quote(provider)}:if(n===${quote(model)}&&a.base_url===${quote(endpoint)})return this.createOpenAIModel(n,{...a,api_key:a.api_key||"local-qwen"},i);return this.createOpenAICompatibleModel(n,a,i);`);
   }
   if (filename === transport) {
+    const marker='this.lastUserMessage=ai(t.messages);';
+    source=replaceOne(source,marker,marker+
+      `if(a===${quote(provider)}&&i===${quote(model)}&&u.base_url===${quote(endpoint)}&&window.__omniChat){
+        const stream=await window.__omniChat(t,()=>{if(O.getState().currentStreamThreadId===s)O.getState().setCurrentStreamThreadId(void 0)});
+        if(stream)return stream;
+      }`);
     source = replaceOne(source,'if(e==="openai"){const r=o?Na[o]',
       `if(e==="openai"||(e===${quote(provider)}&&t?.id===${quote(model)})){const r=o?Na[o]`);
     source = replaceOne(source,'m=await fa(u,f,i,a,l);',

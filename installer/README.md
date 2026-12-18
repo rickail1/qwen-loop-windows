@@ -2,6 +2,14 @@
 
 全部解压到打算长期存放的位置。双击 Install.cmd，在第一页同时从 SC117 三档和 DealignAI 四档中选一档，并设置 KV 缓存、初始上下文和 Loop。第二页可选 PDF、OCR、图片理解、物体检测、计数和 CloakBrowser。全部跳过也能本地聊天。点击开始安装才会下载。下载中断后在原目录重开 Install.cmd。Jan 打开后等待“Qwen 运行中”即可发消息，以后双击 Start-Jan.cmd。
 
+**本地绘图（可选）**
+
+选装 Omni 后，在本地 Qwen 聊天框输入“帮我画一张蓝色茶壶的照片”。接着说“把上图的茶壶改成红色”，也可以上传一张图片说明修改要求。指令没有被识别时，用 `/draw` 加空格和描述，或点顶栏“绘图”。图片保存在 `Jan/Data/Omni`。绘图会暂停当前 Jan 管理的 Qwen，完成后恢复原来的运行状态，请等加载完成再聊天。
+
+需要手动调参时，再选装 ComfyUI。先在聊天里问“KSampler 怎么用”，然后点顶栏 ComfyUI，打开工作流 Omni，修改提示词并点运行。结果保存在 `Plugins/Omni/ComfyUI-0.39.0/output`。保存工作流后回到 Jan 点“停止 ComfyUI”释放显存，关网页不会停止服务。
+
+仅限非商业研究与评估。安装器从上游下载 [ChatR Labs Omni](https://huggingface.co/chatrlabs/Qwen-Image-2.1-Uncensored-Omni-Quantized) 及配套权重，遵循 [Qwen 研究许可](https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE)。模型不附加内容过滤。建议 16 GB 显存、32 GB 内存，另留至少 30 GB 磁盘空间。
+
 装好后双击 `Plugins/Start-Plugin-Manager.cmd` 管理插件。Jan 关闭时也能使用。
 
 Open `Plugins/Start-Plugin-Manager.cmd` to manage installed tools, even with Jan closed.

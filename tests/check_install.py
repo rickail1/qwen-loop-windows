@@ -71,6 +71,11 @@ catalog = read("Plugins/tool-catalog.json")["tools"]
 rules = json.loads((repo / "components.json").read_text())
 selected = args.components or ["jan"] + [t["id"] for t in catalog]
 todo = set().union(*(rules[k] for k in selected))
+if plan.get("omni"):
+    run(root / "Plugins/QwenWeb/runtime/node.exe", tests / "omni.cjs")
+    if plan.get("advanced"):
+        check((root / "Plugins/Omni/env/Lib/site-packages/comfyui_embedded_docs/docs/KSampler/zh.md").is_file(), "缺少节点帮助")
+        check((root / "Plugins/Omni/ComfyUI-0.39.0/user/default/workflows/Omni.json").is_file(), "缺少工作流")
 for t in catalog:
     for f in t.get("requiresFiles", []):
         check((root / f).exists(), f)

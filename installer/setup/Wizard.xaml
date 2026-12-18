@@ -222,6 +222,16 @@
   <TextBlock Style="{StaticResource Help}" Margin="0,2,0,0">定位并标注物体，支持参考图匹配。</TextBlock>
 </StackPanel></CheckBox>
 <Border Style="{StaticResource Rule}"/>
+<CheckBox Name="omni" AutomationProperties.Name="Omni 本地绘图"><StackPanel>
+  <TextBlock FontWeight="SemiBold">Omni 聊天绘图与改图</TextBlock>
+  <TextBlock Style="{StaticResource Help}" Margin="0,2,0,0">约 19 GB，建议 16 GB 显存。仅限非商业研究和评估。</TextBlock>
+</StackPanel></CheckBox>
+<Border Style="{StaticResource Rule}"/>
+<CheckBox Name="advanced" AutomationProperties.Name="ComfyUI 高级绘图"><StackPanel>
+  <TextBlock FontWeight="SemiBold">ComfyUI 高级绘图</TextBlock>
+  <TextBlock Style="{StaticResource Help}" Margin="0,2,0,0">包含本机网页、工作流与离线节点帮助。需要 Omni。</TextBlock>
+</StackPanel></CheckBox>
+<Border Style="{StaticResource Rule}"/>
 <CheckBox Name="dave" AutomationProperties.Name="DAVE 重复物体计数"><StackPanel>
   <TextBlock FontWeight="SemiBold">DAVE 重复物体计数</TextBlock>
   <TextBlock Style="{StaticResource Help}" Margin="0,2,0,0">为相似物体计数和编号，同时安装 YOLOE 物体检测。</TextBlock>

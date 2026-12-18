@@ -210,7 +210,8 @@ try {
         Write-Utf8 "$PSScriptRoot/model-tier.txt" $plan.tier
         $features = @{PDF=$plan.pdf;PaddleOCR=$plan.ocr;YOLOE=$plan.yolo;DAVE=$plan.dave;Crawl4AI=$plan.crawl}
         $assets = @(Get-ModelAssets $manifest $plan.tier $plan.loop $plan.vision)
-        $needed = 0L
+        if ($plan.advanced -and !$plan.omni) {throw 'ComfyUI requires Omni'}
+        $needed = if ($plan.omni) { 26GB } else { 0L }
         foreach ($asset in $assets) {
             $target = Join-Path "$root\models" $asset.file
             if (-not (Test-Path -LiteralPath $target)) {
@@ -235,6 +236,12 @@ try {
         Install-ProfileFiles
         if ($manifest.jan) { Install-Jan }
         Install-ToolDependencies
+        if ($plan.omni) {
+            $omniArgs = @()
+            if ($plan.advanced) { $omniArgs += '--web' }
+            & $python -X utf8 "$root/Plugins/Omni/install.py" @omniArgs
+            if ($LASTEXITCODE) {throw 'Omni installation failed'}
+        }
         & "$PSScriptRoot/Install-DeveloperTools.ps1" $root $python $plan $public
         if ($plan.dave) {Install-DaveWeights}
         if ($plan.ocr) {

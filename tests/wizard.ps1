@@ -24,6 +24,10 @@ try {
   }
   if($seen -ne @($spec.tiers.psobject.Properties).Count){throw '模型数量不一致'}
   $uiocr.IsChecked=$true
+  $uiadvanced.IsChecked=$true
+  if(!$uiomni.IsChecked -or $uiomni.IsEnabled){throw 'ComfyUI dependency missing'}
+  $uiadvanced.IsChecked=$false
+  if(!$uiomni.IsEnabled){throw 'Omni option locked'}
   $uidave.IsChecked=$true
   $uicrawl.IsChecked=$true
   if(!$uipdf.IsChecked -or !$uiyolo.IsChecked -or !$uicloak.IsChecked){throw 'Dependency selection failed'}

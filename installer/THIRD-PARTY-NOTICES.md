@@ -29,3 +29,7 @@
 - [Crawl4AI 0.9.6](https://pypi.org/project/Crawl4AI/0.9.6/) · [Apache-2.0](https://github.com/unclecode/crawl4ai/blob/main/LICENSE). Optional PyPI wheels retain their own license files.
 
 - Optional developer tools: [Context7 hosted MCP](https://github.com/upstash/context7), [Serena 2.1.0](https://pypi.org/project/serena-agent/2.1.0/), [JADX Headless MCP v0.8.2](https://github.com/1013503897/jadx-headless-mcp/releases/tag/v0.8.2), and [Eclipse Temurin 21](https://adoptium.net/temurin/). Their distributions retain their upstream notices.
+
+## Omni
+
+选装组件由安装器直接从上游下载，包括 [ComfyUI 0.39.0](https://github.com/Comfy-Org/ComfyUI/tree/v0.39.0)、[Omni](https://huggingface.co/chatrlabs/Qwen-Image-2.1-Uncensored-Omni-Quantized) 和 [配套权重](https://huggingface.co/Comfy-Org/Qwen-Image-2.1)。模型遵循 [Qwen Research License](https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE)，仅限非商业研究和评估。Built with Qwen.

@@ -57,6 +57,9 @@
   detail.style.cssText = "position:absolute;top:100%;right:0;color:var(--foreground);background:var(--background);border-radius:8px;padding:6px 8px;box-shadow:0 1px 5px #0003;z-index:10;white-space:normal;width:max-content;max-width:240px";
   detail.hidden = true;
   control.append(state,action,detail);
+  /*OMNI_UI*/
+  installOmniChat(call);
+  const paintOmni=mountOmni(control,action,call);
   let model = {phase:"checking"};
   let revision = 0;
   let polling = false;
@@ -75,7 +78,8 @@
     const canStart = next.phase === "stopped";
     const canStop = ["running","unavailable"].includes(next.phase);
     action.disabled = !canStart && !canStop;
-    action.hidden = action.disabled;
+    paintOmni(next);
+    action.hidden = action.disabled || !!next.drawing;
     const caption = canStop ? "停止 Qwen" : "启动 Qwen";
     if (action.textContent !== caption) action.textContent = caption;
     const error = next.failure || "";
