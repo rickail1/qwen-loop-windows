@@ -1,0 +1,265 @@
+{
+  "schema": 1,
+  "baseRelease": "1.3.0",
+  "baseline": "77b0bc5704b2833f93b295281e0fd17c2c7665aa",
+  "node": {
+    "file": "node-v24.24.0-win-x64.zip",
+    "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip",
+    "bytes": 37858374,
+    "sha256": "97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc",
+    "root": "node-v24.24.0-win-x64"
+  },
+  "jadxJar": {
+    "file": "jadx-headless-mcp-0.8.2-all.jar",
+    "url": "https://github.com/1013503897/jadx-headless-mcp/releases/download/v0.8.2/jadx-headless-mcp-0.8.2-all.jar",
+    "bytes": 41678529,
+    "sha256": "3ad6db5bcdf0ea9db394d32b3ac67ca5bbc1b2d903aa69aca47898717f55b015"
+  },
+  "profiles": {
+    "SC117": {
+      "release": "0.2.29",
+      "control": {
+        "file": "strata-control-0.1.78-windows-x86_64.zip",
+        "bytes": 63667055,
+        "sha256": "012ab7bbba0b38a5f1fec7d7a5bf902e6d3828bca35d6c20148a8f5cfc59ec0d",
+        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.29/strata-control-0.1.78-windows-x86_64.zip"
+      },
+      "engine": {
+        "file": "strata-q4-lite-0.1.77-windows-x86_64-cuda-cuda13.tar.gz",
+        "bytes": 694765674,
+        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.29/strata-q4-lite-0.1.77-windows-x86_64-cuda-cuda13.tar.gz",
+        "sha256": "01fadbf3d2e33d00c9a1be936c80a99563525a59e82b1d6fd6141341fc52b808",
+        "files": [
+          {
+            "path": "strata.exe",
+            "sha256": "b0d4e9bca17a823753905d8aa49218fdb7f7fcad15318150362c542c8d4816f3",
+            "bytes": 243638272
+          },
+          {
+            "path": "BUILD.json",
+            "sha256": "f5a2a3a9a2759daca606c2ac61ffb55fe2db9ae7e667b70e1f5ffbec337b9d79",
+            "bytes": 262
+          },
+          {
+            "path": "strata-q4-lite.exe",
+            "sha256": "7016d4bb7d0a38fd2f7f5debaf2d1a35c41adf48a1e8034bbea2d0531115d63c",
+            "bytes": 387279872
+          },
+          {
+            "path": "strata-vision.exe",
+            "sha256": "d268ba43633c6f8c9708e567f55c85fcc70caa32d7424d91bcee701b030be27d",
+            "bytes": 1271808
+          },
+          {
+            "path": "cublas64_13.dll",
+            "sha256": "b5846446f2a151ca24b74b8113d4ca32c52105ad89d4c2f1bc56a4ccffa9ea61",
+            "bytes": 51776624
+          },
+          {
+            "path": "cublasLt64_13.dll",
+            "sha256": "680561bdc5d8a8c921e9ae974e6b60a6608c9d9fca8c0fd125e9da08c5c33ff1",
+            "bytes": 478140016
+          },
+          {
+            "path": "MSVCP140.dll",
+            "sha256": "20076bc0e3fcb1842cab77dfe8ef816bc099b887c25329847a83e71c98765639",
+            "bytes": 557496
+          },
+          {
+            "path": "VCRUNTIME140.dll",
+            "sha256": "b23a5c9ee132fbb72d970165de052f332209992eb4568616b7802052edc4f398",
+            "bytes": 124272
+          },
+          {
+            "path": "VCRUNTIME140_1.dll",
+            "sha256": "c3feb5700b1cbe6ace93e64e286b6394970e52d36b3b643d8243a1771077d210",
+            "bytes": 49592
+          },
+          {
+            "path": "licenses/microsoft-vc-runtime.txt",
+            "sha256": "e02e451759799a067911e6212514f734ed00f4a9b42d6808614f6b836b732725",
+            "bytes": 1270
+          },
+          {
+            "path": "licenses/nvidia-cuda-runtime.txt",
+            "sha256": "119821dbcfec261b8874373d9110615e93c0409aab5526fecdda0b0078289d9e",
+            "bytes": 137241
+          },
+          {
+            "path": "licenses/strata-static-components.txt",
+            "sha256": "f97bbda06aaa8aac6160b93afbbf02f92b7982e02f837d5dcea71d8481e88107",
+            "bytes": 4867
+          }
+        ]
+      }
+    },
+    "DealignAI": {
+      "release": "0.2.34",
+      "control": {
+        "file": "strata-control-0.1.84-windows-x86_64.zip",
+        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.34/strata-control-0.1.84-windows-x86_64.zip",
+        "bytes": 63855273,
+        "sha256": "f3e80c9286b5d9af1a75a136d7ce0e29d2d913447e06875acd6c6c782b18e826"
+      },
+      "engine": {
+        "file": "strata-q4-lite-0.1.84-windows-x86_64-cuda-cuda13.tar.gz",
+        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.34/strata-q4-lite-0.1.84-windows-x86_64-cuda-cuda13.tar.gz",
+        "bytes": 539093894,
+        "sha256": "6c7802119c9f179e1c1a39e6c15e55c02df3763a0066ac831d59217e5281b795",
+        "files": [
+          {
+            "path": "BUILD.json",
+            "bytes": 262,
+            "sha256": "83fc7f3b14df34f8795a901df73c102b06312c04fd54b15b2f722d13effc85d9"
+          },
+          {
+            "path": "cublas64_13.dll",
+            "bytes": 51776624,
+            "sha256": "b5846446f2a151ca24b74b8113d4ca32c52105ad89d4c2f1bc56a4ccffa9ea61"
+          },
+          {
+            "path": "cublasLt64_13.dll",
+            "bytes": 478140016,
+            "sha256": "680561bdc5d8a8c921e9ae974e6b60a6608c9d9fca8c0fd125e9da08c5c33ff1"
+          },
+          {
+            "path": "engine-component.json",
+            "bytes": 1759,
+            "sha256": "aa481142b493b1bf2520549edece54b110320acb5c0e7d70b2d6c89339355671"
+          },
+          {
+            "path": "licenses/nvidia-cuda-runtime.txt",
+            "bytes": 137241,
+            "sha256": "119821dbcfec261b8874373d9110615e93c0409aab5526fecdda0b0078289d9e"
+          },
+          {
+            "path": "licenses/strata-static-components.txt",
+            "bytes": 4867,
+            "sha256": "f97bbda06aaa8aac6160b93afbbf02f92b7982e02f837d5dcea71d8481e88107"
+          },
+          {
+            "path": "strata-vision.exe",
+            "bytes": 1271808,
+            "sha256": "197c0adc49b9b53135fd0287ada7d00457d807a699abfa727fbe6eabf76077a8"
+          },
+          {
+            "path": "strata.exe",
+            "bytes": 281276416,
+            "sha256": "b6fbe2e44c80c2b28be9595b6bfc3db6f8c1b83df78c30d022189690604d4a03"
+          }
+        ]
+      }
+    }
+  },
+  "wheels": {
+    "paddleocr": {
+      "group": "PaddleOCR",
+      "version": "3.8.0",
+      "file": "paddleocr-3.8.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/72/73/3a8e166001abce9463426f6bff79d31398ad5a6a6f78eed3e471b0a76b9a/paddleocr-3.8.0-py3-none-any.whl",
+      "bytes": 147595,
+      "sha256": "50d4411047876b10f082ab8e65c0401535fb9f85120b6b435587236421c58010"
+    },
+    "paddlex": {
+      "group": "PaddleOCR",
+      "version": "3.8.0",
+      "file": "paddlex-3.8.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/24/9b/8282f6d1258494bd1df5d09e68f5659d96234c87f2fdfea8382d721e2bd7/paddlex-3.8.0-py3-none-any.whl",
+      "bytes": 2602306,
+      "sha256": "5320c0fa6a60eb70a2e50478ebc173162e9fa8158777858a6d6a2d79ed03e350"
+    },
+    "python-docx": {
+      "group": "PaddleOCR",
+      "version": "1.2.0",
+      "file": "python_docx-1.2.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/d0/00/1e03a4989fa5795da308cd774f05b704ace555a70f9bf9d3be057b680bcf/python_docx-1.2.0-py3-none-any.whl",
+      "bytes": 252987,
+      "sha256": "3fd478f3250fbbbfd3b94fe1e985955737c145627498896a8a6bf81f4baf66c7"
+    },
+    "sentencepiece": {
+      "group": "PaddleOCR",
+      "version": "0.2.2",
+      "file": "sentencepiece-0.2.2-cp312-cp312-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/8d/11/753fca2e6b109be3ab7867abf357dfe48677fe726ae5a5363d0b54ca9450/sentencepiece-0.2.2-cp312-cp312-win_amd64.whl",
+      "bytes": 1248030,
+      "sha256": "7c6e7bf684dc12145bfa685d3060beaea55139134ba848289bee514ed42e7383"
+    },
+    "ultralytics": {
+      "group": "YOLOE",
+      "version": "8.4.246",
+      "file": "ultralytics-8.4.246-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/df/a1/a8f1a6a869b3c60ebb325955543762c7362e2f4606afab0b1002ebd64ed6/ultralytics-8.4.246-py3-none-any.whl",
+      "bytes": 1515583,
+      "sha256": "e44c5c6e535ee8042cd97c59ed55df65e1c234f9af1867e4f96f05c0b151d53b"
+    },
+    "ultralytics-platform": {
+      "group": "YOLOE",
+      "version": "0.2.11",
+      "file": "ultralytics_platform-0.2.11-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/6b/29/53cb9540185064aa75c9cbb56501a5ad9adbcf70926dc31fb168194ebba3/ultralytics_platform-0.2.11-py3-none-any.whl",
+      "bytes": 109126,
+      "sha256": "2f56a093262dbbe86637a146cde49976fc61aed45551bc019995cf6a7c806647"
+    },
+    "ultralytics-thop": {
+      "group": "YOLOE",
+      "version": "2.2.6",
+      "file": "ultralytics_thop-2.2.6-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/77/0d/1818698786bae513949efa1730c834a96051faf686aab8ee72e1cc2a98ef/ultralytics_thop-2.2.6-py3-none-any.whl",
+      "bytes": 32335,
+      "sha256": "9e7c803a2b6bdc764b4ff9568afc7c0f88344e79dfa81dcfbb72e9c8ef77f10b"
+    },
+    "httpx2": {
+      "group": "YOLOE",
+      "version": "2.18.1",
+      "file": "httpx2-2.18.1-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/ec/bc/be583006efe6a5bd50d64d3bbbea90d2bd42a5541868eda4d13359e17d18/httpx2-2.18.1-py3-none-any.whl",
+      "bytes": 99428,
+      "sha256": "72412b3d2491b60287ed0d261b197e3b1b884212a2054925cc486a8f3d878372"
+    },
+    "httpcore2": {
+      "group": "YOLOE",
+      "version": "2.18.1",
+      "file": "httpcore2-2.18.1-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/3a/99/f09b0debe5548a1c72bda118309d664b281d463670d7afc54094e21784ab/httpcore2-2.18.1-py3-none-any.whl",
+      "bytes": 87299,
+      "sha256": "7efa2a2bb6ee1c499859276252e65083b7ac434f9781a96c9a6d7178b9eec252"
+    },
+    "truststore": {
+      "group": "YOLOE",
+      "version": "0.10.5",
+      "file": "truststore-0.10.5-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/51/e9/3a7820be2bb0fe53b6bc9c3be26d3d1158004e4c3ab953aa6840b955b1e9/truststore-0.10.5-py3-none-any.whl",
+      "bytes": 19017,
+      "sha256": "9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c"
+    },
+    "cloakbrowser": {
+      "group": "browser",
+      "version": "0.8.1",
+      "file": "cloakbrowser-0.8.1-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/d4/9b/9715af8ea932d3ca9960e6da7c15ea0d54e4b2a42c9ab00f632b392fad16/cloakbrowser-0.8.1-py3-none-any.whl",
+      "bytes": 141685,
+      "sha256": "b17aa19ed3ac99f0071ae19878422d21888f4617892bcd3b81169fc98ebcc383"
+    },
+    "playwright": {
+      "group": "browser",
+      "version": "1.65.3",
+      "file": "playwright-1.65.3-py3-none-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/f1/20/903370e136597096197c6a1516a51da837667f73e3a138514178cd85e62d/playwright-1.65.3-py3-none-win_amd64.whl",
+      "bytes": 42583562,
+      "sha256": "679ef01e2b5af0d46338945614abb1d9243bba6c89a541ea1683140f25582cb4"
+    }
+  },
+  "chromium": "159.0.8154.58.1",
+  "candidate": "1.4.0",
+  "baseArchive": {
+    "file": "Qwen-Loop-Windows-preview.2.zip",
+    "sha256": "70e81c9a5583ccb11419a0b13ab69efcfe3e0d5f6ace7737445d5df7603db9f2",
+    "url": "https://github.com/rickail1/qwen-loop-windows/releases/download/v0.1.0-preview.2/Qwen-Loop-Windows-x64-preview.2.zip"
+  },
+  "cleanTemplates": {
+    "installer/Jan/Data/mcp_config.json": "d8e397af03b5b032f21d0aa967086f0c78b33c87b76f2e9898ae0a144df7de02",
+    "installer/Jan/Data/settings.json": "50d37d1e30862f82a00d286b726e2010e36844fb754e3c142ebb3ebf21e1d533",
+    "installer/Jan/Data/store.json": "92658191431a2acdc028d3d46d8d2351b9e3c0d1242fb18f8f9844fc9798db5c",
+    "installer/Jan/Data/assistants/qwen-loop/assistant.json": "0bce94969a3a318f29ddbce79fcc8292183c9bd59f27e428d05658fe0a202e8b"
+  }
+}

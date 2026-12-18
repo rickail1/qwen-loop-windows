@@ -1,6 +1,6 @@
 # Qwen4 · Windows x64 / NVIDIA
 
-全部解压到打算长期存放的位置。双击 Install.cmd，在第一页同时从 SC117 三档和 DealignAI 四档中选一档，并设置、KV 缓存、初始上下文和 Loop。第二页可选 PDF、OCR、图片理解、物体检测、计数和 CloakBrowser。全部跳过也能本地聊天。点击开始安装才会下载。下载中断后在原目录重开 Install.cmd。Jan 打开后等待“Qwen 运行中”即可发消息，以后双击 Start-Jan.cmd。
+全部解压到打算长期存放的位置。双击 Install.cmd，在第一页同时从 SC117 三档和 DealignAI 四档中选一档，并设置 KV 缓存、初始上下文和 Loop。第二页可选 PDF、OCR、图片理解、物体检测、计数和 CloakBrowser。全部跳过也能本地聊天。点击开始安装才会下载。下载中断后在原目录重开 Install.cmd。Jan 打开后等待“Qwen 运行中”即可发消息，以后双击 Start-Jan.cmd。
 
 装好后双击 `Plugins/Start-Plugin-Manager.cmd` 管理插件。Jan 关闭时也能使用。
 

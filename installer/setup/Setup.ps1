@@ -1,11 +1,31 @@
-﻿param([switch]$ConfigureOnly)
+﻿param([switch]$ConfigureOnly, [string]$PresetPath)
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $utf8 = [Text.UTF8Encoding]::new($false)
 $manifest = Get-Content -LiteralPath "$PSScriptRoot\downloads.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 $public = Get-Content -LiteralPath "$PSScriptRoot\public-dependencies.json" -Raw -Encoding UTF8 | ConvertFrom-Json
-$python = Join-Path $root 'strata\control-0.2.29\python\python.exe'
+$matrix = Get-Content -Raw -Encoding UTF8 -LiteralPath "$PSScriptRoot/profiles.json" | ConvertFrom-Json
+function Select-Profile($tier) {
+    $author = $manifest.tiers.$tier.author
+    if ($author -notin @('SC117','DealignAI')) { throw 'Unknown model family' }
+    $target = $matrix.$author
+    $public.control = $target.control
+    $manifest.engine = $target.engine
+    $script:controlRoot = Join-Path $root "strata/control-$($target.release)"
+    $script:python = Join-Path $controlRoot 'python/python.exe'
+    $script:enginePath = Join-Path $root "strata/engine-$($target.engineVersion)"
+    $script:variant = Join-Path $PSScriptRoot "variants/$author"
+}
+function Install-ProfileFiles {
+    foreach ($item in Get-ChildItem -LiteralPath "$variant/files" -File -Recurse) {
+        $rel = $item.FullName.Substring("$variant/files".Length + 1)
+        $dest = Join-Path $root $rel
+        if (Test-Path -LiteralPath $dest -PathType Leaf) {
+            Copy-Item -LiteralPath $item.FullName -Destination $dest -Force
+        }
+    }
+}
 
 . "$PSScriptRoot/ModelAssets.ps1"
 
@@ -56,11 +76,14 @@ function Install-CoreDependencies {
         Write-Host '正在解压 Strata 控制层...'
         Expand-Archive -LiteralPath $archive -DestinationPath $stage
         Copy-Item -Path "$PSScriptRoot\control-overlay\*" -Destination $stage -Recurse -Force
+        if (Test-Path -LiteralPath "$variant/overlay") {
+            Copy-Item -Path "$variant/overlay/*" -Destination $stage -Recurse -Force
+        }
         if (-not (Test-Path -LiteralPath "$stage\python\python.exe")) {
             throw '官方 Strata 控制层中缺少 Python。'
         }
         New-Item -ItemType Directory -Path "$root\strata" -Force | Out-Null
-        Move-Item -LiteralPath $stage -Destination "$root\strata\control-0.2.29"
+        Move-Item -LiteralPath $stage -Destination $controlRoot
         Remove-Item -LiteralPath $archive
     }
 
@@ -111,7 +134,7 @@ function Install-ToolDependencies {
         $done = Join-Path $PSScriptRoot "$tool-wheels.ready"
         if (-not (Test-Path -LiteralPath $lock)) { continue }
         $destination = if ($tool -eq 'Crawl4AI') { "$root\Plugins\Crawl4AI\lib" } elseif ($tool -eq 'DAVE') { "$root\Plugins\DAVE\deps" } else {
-            if ($tool -eq 'PDF') { "$root\strata\control-0.2.29\serve\server_parts\pdf-deps" }
+            if ($tool -eq 'PDF') { "$controlRoot\serve\server_parts\pdf-deps" }
             else { "$root\Plugins\$tool\runtime\Lib\site-packages" }
         }
         $probe = @{PaddleOCR='paddleocr'; YOLOE='ultralytics'; Crawl4AI='crawl4ai'; PDF='pymupdf'; DAVE='cloudpickle'}[$tool]
@@ -163,8 +186,22 @@ try {
             $previous.context = $current.context
             $previous.kv = $current.kv
         }
-        $plan = & "$PSScriptRoot/Wizard.ps1" $manifest $public $previous
+        if ($PresetPath) {
+            $plan = Get-Content -Raw -Encoding UTF8 -LiteralPath $PresetPath | ConvertFrom-Json
+            foreach ($k in 'loop','pdf','ocr','vision','yolo','dave','cloak','crawl','context7','serena','jadx') {
+                if ($plan.$k -isnot [bool]) { throw "Invalid option: $k" }
+            }
+            if (($plan.dave -and !$plan.yolo) -or ($plan.ocr -and !$plan.pdf) -or ($plan.crawl -and !$plan.cloak)) { throw 'Missing dependency' }
+        } else {
+            $plan = & "$PSScriptRoot/Wizard.ps1" $manifest $public $previous
+        }
         if (-not $plan) {exit 20}
+        foreach ($key in 'vramMiB','ramMiB') {
+            if (($plan.$key -isnot [int] -and $plan.$key -isnot [long]) -or $plan.$key -lt 0 -or $plan.$key -gt 2147483647) {
+                throw "请重新选择预留显存和系统内存。无效参数 $key"
+            }
+        }
+        Select-Profile $plan.tier
         $janExe = Join-Path $root 'Jan/App/Jan-Desktop.exe'
         if (Get-Process -Name Jan-Desktop -ErrorAction SilentlyContinue | Where-Object {$_.Path -eq $janExe}) {throw '请从托盘退出这个安装目录的 Jan，再运行安装器。'}
         if (Test-Path -LiteralPath "$PSScriptRoot/ready") {Remove-Item -LiteralPath "$PSScriptRoot/ready"}
@@ -195,6 +232,7 @@ try {
                 if ($LASTEXITCODE) {throw "无法解压 $part 组件。"}
             }
         }
+        Install-ProfileFiles
         if ($manifest.jan) { Install-Jan }
         Install-ToolDependencies
         & "$PSScriptRoot/Install-DeveloperTools.ps1" $root $python $plan $public
@@ -204,7 +242,7 @@ try {
         if ($LASTEXITCODE) { throw '无法为 PaddleOCR 准备 Windows 路径兼容。' }
         }
         foreach ($asset in $assets) { Get-VerifiedFile $asset (Join-Path "$root\models" $asset.file) }
-        $enginePath = Join-Path $root 'strata\engine-0.1.77'
+
         if (-not (Test-Path -LiteralPath $enginePath)) {
             $asset = $manifest.engine
             $archive = Join-Path $PSScriptRoot $asset.file
@@ -222,6 +260,7 @@ try {
 
     }
 
+    if ($ConfigureOnly) { Select-Profile ((Get-Content "$PSScriptRoot/model-tier.txt" -Raw).Trim()) }
     $configArgs = @()
     if (-not $ConfigureOnly) { $configArgs = @('--context', $plan.context, '--kv', $plan.kv) }
     & $python -B "$PSScriptRoot\configure.py" @configArgs

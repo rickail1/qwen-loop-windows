@@ -1,0 +1,156 @@
+{
+  "installer/Jan/PdfBridge/assets/ProvidersAvatar-BwEQmga7.js": {
+    "mode": "common",
+    "source": "a8bccc53d31e1a4325a37748092321edb756e3ef59ef04c78543300e4d1c8d52"
+  },
+  "installer/Jan/PdfBridge/bridge.cjs": {
+    "mode": "adapter",
+    "host": "3341fd26132bf7842b44739934cc7e73b87ef212e9dac7b34a4b2d3904cd5bf2",
+    "source": "5288b5ece77f6f8f6c75239ba0188d5ab04ab56ab5cb88262c33de77390d96b3"
+  },
+  "installer/Jan/PdfBridge/check-ui-build.cjs": {
+    "mode": "common",
+    "source": "5cc4b881b88e7121cc042dbe4228006c5ebb2cfec8f1e43a411023d5a56367fb"
+  },
+  "installer/Jan/PdfBridge/qwen-provider.cjs": {
+    "mode": "adapter",
+    "host": "1b3aa425fac3ddda60a33796ff11a6c19c49be8e60a98c73ca4759fd31ba0c38",
+    "source": "06368ca00254ba26bc7843ac36494462493c4f0ea1d3cc6267145a1a73f99bce"
+  },
+  "installer/Jan/PdfBridge/renderer.js": {
+    "mode": "adapter",
+    "host": "9651bfb4fb181feff81d9c0e45a19ace1d2de6dcbabaf62434e398daf00ea336",
+    "source": "1d45a2071c944ce61bb6dbe2686c074cd37cf42d0d3cd09c604c750629abc4bf"
+  },
+  "installer/Jan/PdfBridge/session.cjs": {
+    "mode": "adapter",
+    "host": "e22040742f61697123e66496db2c959547a99ca8bdb3696d1f8987d3a769b63c",
+    "source": "e7e1fcb25b7817860c8ecc23c39dc0561aabdc61988c472038469e1a17251d25"
+  },
+  "installer/Jan/PdfBridge/show-jan.py": {
+    "mode": "common",
+    "source": "c8d866e0d22305cff842302af1daeab1320aad6864c85d3d1b8ec0a3906039cd"
+  },
+  "installer/Jan/PdfBridge/tool-inventory.cjs": {
+    "mode": "adapter",
+    "host": "94bb58b13ef63bdb17f6069be42af50bbbe98b4fe486509528da4b85e4755cc0",
+    "source": "80fc52fb7d535b74fd0f53e99e1df4c7b6549ede79244dc2bc607d0314d622fb"
+  },
+  "installer/Jan/PdfBridge/worker.py": {
+    "mode": "adapter",
+    "host": "38240938ab25e0594555a3eee315cd49f4658ee7dd38d282292ad2537063cdc5",
+    "source": "72df85935262a143cbdd55ad79702fa080535690e7467704ff453cda5fd647f9"
+  },
+  "installer/Jan/Start-Jan.cmd": {
+    "mode": "adapter",
+    "host": "c5b0df63011dd8dd1955aabbde98132db01fca0205253c7f67d609dcb63f2ecc",
+    "source": "ca3754c90b9a7a7c00882c884c871e4bdb1e5fa7ec1b9aa51652515d489cc30b"
+  },
+  "installer/Plugins/Crawl4AI/article_reader.py": {
+    "mode": "common",
+    "source": "bd9893f640d2866f6dd4c60474f8f29c91a19dc6d87cc945560cb015aca616fd"
+  },
+  "installer/Plugins/Crawl4AI/extract.py": {
+    "mode": "adapter",
+    "host": "560e2b8f7134fc654e5e8aaa0747262e23614e67693b90cbff464f905e64e5b1",
+    "source": "fd4bdba50fdc47ef64d6d9ea4aea97f7807704bf150ba1440bb1c5c1c93f3536"
+  },
+  "installer/Plugins/DAVE/count.py": {
+    "mode": "common",
+    "source": "d128fb61c2710e372f97ef50a6684085b00acf1e97fb4027a8a57d348ecfffa5"
+  },
+  "installer/Plugins/JanDevTools/server.py": {
+    "mode": "adapter",
+    "host": "15a271ff28f93eeeccb0dd43b0f42918258affa374f4888c375fe048e6340fd0",
+    "source": "5370783aea0e797506f1402783e390f8d663d6c71a270d28ae4bf645c24d8c1e"
+  },
+  "installer/Plugins/Manage-Plugins.ps1": {
+    "mode": "common",
+    "source": "a2ef7d172520d1c9cf8c076f798259bdfe3d247e8a41fa8af7cb36b417b2fe83"
+  },
+  "installer/Plugins/Manager/Manager.xaml": {
+    "mode": "common",
+    "source": "b2163f8f11d851d82903d8b680d82340f4df7af9e0dde522ddbdb488f7c6c793"
+  },
+  "installer/Plugins/Manager/Plugin-Operations.ps1": {
+    "mode": "adapter",
+    "host": "d6987e55fb6d8ee224c904adb96d972b24d7dd3392da0a9acc5a4ba7bec1397b",
+    "source": "f3cf43f892f024ad508d2f91f9ab1f02714de43cb28c3db28865eb632ec8ba43"
+  },
+  "installer/Plugins/Manager/Window.ps1": {
+    "mode": "common",
+    "source": "937ddac4c638ef19a47a2d8cac228353ab0f1473bd8bad786d76d3ecc31380f8"
+  },
+  "installer/Plugins/PaddleOCR/paddle_v6_pages.py": {
+    "mode": "common",
+    "source": "080639b24857a0fe5d695b41b10b8e4a6452c199fdc946e88fe59c4ff1a4c53f"
+  },
+  "installer/Plugins/PaddleOCR/photo_text.py": {
+    "mode": "common",
+    "source": "72b48fcd276eaf6c436b9116f50d301c2c9bfb60ef90f9789bb3f049c450dabe"
+  },
+  "installer/Plugins/QwenWeb/browser_session.py": {
+    "mode": "adapter",
+    "host": "e67cb079c5c1fb9228bd23a96bf7d919595e5095f9d862674b648e4a4b10721b",
+    "source": "ccda93514862abefdedcf543c5f4151bac65b695e23ac56c75e63daeb10e4fe1"
+  },
+  "installer/Plugins/QwenWeb/safe_browser.py": {
+    "mode": "adapter",
+    "host": "d8aaa7b837ada2d3cf087b34ce1ff595579add39dc2afa7d50bb086a5895c6cb",
+    "source": "83ed23a2a311a88546a73395d7e3df24c5662c008a56b152c4b7a16f20883bda"
+  },
+  "installer/Plugins/Start-Plugin-Manager.cmd": {
+    "mode": "common",
+    "source": "80c88f063a5bf692896ceeabead3c15099d293557f1d7edaa009be5a89219d0e"
+  },
+  "installer/Plugins/YOLOE/detect.py": {
+    "mode": "common",
+    "source": "c00a4ac886d42227d852c6438d7c9511c60b67673716f230b71f296dce2c35aa"
+  },
+  "installer/Start-Jan.cmd": {
+    "mode": "adapter",
+    "host": "5c103ee9a1c2a039467810ca6f3526fdf7be5ca147fec353b9f419cbc4604845",
+    "source": "6b6de8edc384b1fa97263f5849a00f902a62a07080d80af0cea1b7f1d6510432"
+  },
+  "installer/models/Start-Strata-Loop.cmd": {
+    "mode": "adapter",
+    "host": "f27423297689949a4475553dc667ceb4b3dbd20c5857ff36cd6477f4ab3f0f39",
+    "source": "5201dec732352775c817f05725a5be67c25e56f5c38e1cae164ee1109bc39e6e"
+  },
+  "installer/setup/control-overlay/serve/jan_pictures.py": {
+    "mode": "common",
+    "source": "77671ba6bb2c06beadc486e430d8697b5f00fc0a8b935d5af55e1293b7a0612c"
+  },
+  "installer/setup/control-overlay/serve/responses.py": {
+    "mode": "common",
+    "source": "1c328fb5c224763b4aad1a66e9f7ac3f2e6efb98ad0c27abab2bcf2f1673fb96"
+  },
+  "overlays/DealignAI/serve/server.py": {
+    "mode": "common",
+    "source": "b3bc438c6889cf961103115eaa3cf7121b97b3cb003348a030917c874a33bad7"
+  },
+  "installer/setup/control-overlay/serve/server_parts/local_pdf.py": {
+    "mode": "common",
+    "source": "e47f38be60aae0e6841214531afc08f60a07760a48700031d7cd2e6b018cc976"
+  },
+  "installer/setup/control-overlay/serve/tool_policy.py": {
+    "mode": "common",
+    "source": "ad0db90b7a9524b02f83491a2ff42dc05e7438df826411462aa6947bc4411477"
+  },
+  "installer/setup/control-overlay/serve/web/app.css": {
+    "mode": "common",
+    "source": "3b22e5c390e51c7e7a42a5c62f88c0e07e467b0401954fc0eb65adf094e93ce6"
+  },
+  "overlays/DealignAI/serve/web/app.js": {
+    "mode": "common",
+    "source": "67fe2fd17eb66f8a3bd5a722c79576294397256b1ab724c03939acdcca0e98f7"
+  },
+  "installer/setup/control-overlay/serve/web/index.html": {
+    "mode": "common",
+    "source": "d9ccbf181f0ffd8fe5c06d0b1e5de33f38183d69600ba7076146ad75296cd566"
+  },
+  "installer/setup/control-overlay/serve/web/visual.js": {
+    "mode": "common",
+    "source": "56b444a7950ffd26bec5ceea19fdc90c905378a1207b37a7c4eddfcda1c8fef1"
+  }
+}

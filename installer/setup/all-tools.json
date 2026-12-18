@@ -39,7 +39,8 @@
       },
       "installRequires": [
         "yoloe"
-      ]
+      ],
+      "feature": "dave"
     },
     {
       "id": "paddleocr",
@@ -78,7 +79,8 @@
         "keep": [
           "原始附件与聊天记录"
         ]
-      }
+      },
+      "feature": "ocr"
     },
     {
       "id": "pp-structure",
@@ -119,7 +121,8 @@
         "keep": [
           "PaddleOCR 运行环境、识字权重及可共享的缓存"
         ]
-      }
+      },
+      "feature": "ocr"
     },
     {
       "id": "yoloe",
@@ -159,7 +162,8 @@
         "keep": [
           "DAVE 共用的 PyTorch 运行环境"
         ]
-      }
+      },
+      "feature": "yolo"
     },
     {
       "id": "cloak",
@@ -198,7 +202,8 @@
           "Jan 使用的 Node 与 playwright-core",
           "Crawl4AI 文件"
         ]
-      }
+      },
+      "feature": "cloak"
     },
     {
       "id": "strata",
@@ -225,7 +230,8 @@
       "update": "按 Plugins/README.md 的核心运行时流程在独立目录和端口验收。控制层缺少 Jan 原生路径时参考 Plugins/strata-jan-native.patch。通过后再切换启动器与运行配置，并同步本条版本及路径。换其他推理后端按整套本机服务迁移。",
       "verify": "核对 /health 的模型和上下文与安装选择一致，再验证连续问答、附件和工具调用。",
       "troubleshooting": "确认 8091 的监听者、独立 Strata 和托管 Strata 是否冲突；看 strata/runtime/jan-qwen-loop.server.log。",
-      "installedVersion": "控制层 0.2.29 · 推理引擎 0.1.77"
+      "installedVersion": "控制层 0.2.29 · 推理引擎 0.1.77",
+      "feature": null
     },
     {
       "id": "vision",
@@ -249,7 +255,8 @@
       "update": "随对应 Strata 引擎一起升级，核对运行配置的视觉可执行文件和视觉模型路径。",
       "verify": "用真实图片提问，检查引擎编码记录。独立视觉编码器可在加载后测试释放。",
       "troubleshooting": "主模型健康不代表视觉编码器已加载。先查配置、视觉模型与引擎日志；图片工具的候选结果不能代替原图核对。",
-      "installedVersion": "Strata 视觉编码器 0.1.77"
+      "installedVersion": "Strata 视觉编码器 0.1.77",
+      "feature": "vision"
     },
     {
       "id": "exa",
@@ -267,7 +274,8 @@
       "update": "在使用的前端管理 Exa 接入或密钥。换前端时用它原生的 Exa 配置。",
       "verify": "通过该前端请求公共网页检索，核对返回的来源和链接。",
       "troubleshooting": "在前端检查联网开关、供应商配置和授权；密钥留在前端自己的密钥存储。",
-      "installedVersion": "Jan 内置联网服务"
+      "installedVersion": "Jan 内置联网服务",
+      "feature": null
     },
     {
       "id": "crawl4ai",
@@ -304,7 +312,8 @@
       },
       "installRequires": [
         "cloak"
-      ]
+      ],
+      "feature": "crawl"
     },
     {
       "url": "https://github.com/upstash/context7",
@@ -322,7 +331,8 @@
       "id": "context7",
       "name": "Context7",
       "description": "版本相关 API 文档检索",
-      "verify": "查询 FastAPI POST 201 并核对官方来源。"
+      "verify": "查询 FastAPI POST 201 并核对官方来源。",
+      "feature": "context7"
     },
     {
       "url": "https://github.com/oraios/serena",
@@ -354,7 +364,8 @@
         "keep": [
           "Serena 配置和项目、Context7 与 JADX 共用的 Python 和 MCP 依赖"
         ]
-      }
+      },
+      "feature": "serena"
     },
     {
       "url": "https://github.com/1013503897/jadx-headless-mcp",
@@ -382,7 +393,8 @@
         "keep": [
           "共享 MCP 环境、用户的 APK 和系统 Java"
         ]
-      }
+      },
+      "feature": "jadx"
     }
   ],
   "installation": {

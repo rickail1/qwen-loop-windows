@@ -1,0 +1,16 @@
+{
+  "jan": ["startup", "chat", "ref", "tool", "pdf", "pic", "browser", "devtools"],
+  "node": ["startup", "browser", "chat"],
+  "strata": ["startup", "chat", "ref", "tool", "pic", "pdf", "layout", "browser"],
+  "vision": ["pic"],
+  "paddleocr": ["photo", "layout", "scan"],
+  "pp-structure": ["layout", "scan"],
+  "yoloe": ["automatic", "labels", "reference", "dave", "count"],
+  "dave": ["dave", "count"],
+  "cloak": ["browser", "crawl"],
+  "crawl4ai": ["crawl"],
+  "exa": ["startup"],
+  "context7": ["devtools"],
+  "serena": ["devtools", "serena"],
+  "jadx": ["devtools", "jadx"]
+}

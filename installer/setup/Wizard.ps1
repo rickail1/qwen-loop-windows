@@ -3,7 +3,7 @@
 Add-Type -AssemblyName PresentationFramework
 [xml]$layout = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Wizard.xaml'))
 $win=[Windows.Markup.XamlReader]::Load([Xml.XmlNodeReader]::new($layout))
-foreach($name in 'first','second','scroll','next','back','total','source','tier','dealignTier','dealignSource','kv','ctx','loop','pdf','ocr','vision','yolo','dave','cloak','crawl','context7','serena','jadx'){Set-Variable -Name "ui$name" -Value $win.FindName($name)}
+foreach($name in 'vram','ram','first','second','scroll','next','back','total','source','tier','dealignTier','dealignSource','kv','ctx','loop','pdf','ocr','vision','yolo','dave','cloak','crawl','context7','serena','jadx'){Set-Variable -Name "ui$name" -Value $win.FindName($name)}
 $win.MaxHeight = [Windows.SystemParameters]::WorkArea.Height
 $win.MaxWidth = [Windows.SystemParameters]::WorkArea.Width
 function Update-Columns {
@@ -85,10 +85,68 @@ $labels = @{}
 foreach ($entry in $Manifest.tiers.psobject.Properties) {
  $labels[$entry.Name] = '{0:N2} GB' -f ($entry.Value.bytes / 1e9)
 }
-Add-Choices $uitier @('Compact','Balanced','Ultra') $labels
-Add-Choices $uidealignTier @('IQ2_XXS','Q4_K_M','Q6_K','Q8_0') $labels
+Add-Choices $uitier @($Manifest.tiers.psobject.Properties | Where-Object {$_.Value.author -eq 'SC117'} | ForEach-Object Name) $labels
+Add-Choices $uidealignTier @($Manifest.tiers.psobject.Properties | Where-Object {$_.Value.author -eq 'DealignAI'} | ForEach-Object Name) $labels
 Add-Choices $uikv @('INT8','FP16','FP8','K8V4','Q4_0') $null
 Add-Choices $uictx @($sizeMap.Keys) $null
+
+# Read capacity for display and validation only. Never select a reserve from it.
+function Get-VideoMiB {
+ $exe=Join-Path $env:SystemRoot 'System32/nvidia-smi.exe'
+ if(!(Test-Path -LiteralPath $exe)){return}
+ $p=New-Object Diagnostics.Process
+ $p.StartInfo.FileName=$exe
+ $p.StartInfo.Arguments='--id=0 --query-gpu=memory.total --format=csv,noheader,nounits'
+ $p.StartInfo.UseShellExecute=$false
+ $p.StartInfo.CreateNoWindow=$true
+ $p.StartInfo.RedirectStandardOutput=$true
+ try {
+  [void]$p.Start()
+  if(!$p.WaitForExit(4000)){$p.Kill();return}
+  $value=$p.StandardOutput.ReadToEnd().Trim()
+  if($p.ExitCode -eq 0 -and $value -match '^[0-9]+$'){return [int]$value}
+ } catch {return} finally {$p.Dispose()}
+}
+function Initialize-Reserve($box,$total,$key,$capacity){
+ $box.Tag=$capacity
+ $total.Text=if($capacity -gt 0){'共 {0:0.##} GiB' -f ($capacity/1024)}else{'容量未知'}
+ foreach($n in 0,0.5,1,1.5,2,3,4,6,8,10,12,16,24,32,48,64){
+  if(!$capacity -or $n*1024 -lt $capacity){[void]$box.Items.Add([string]$n)}
+ }
+ if($Previous -and $null -ne $Previous.$key){$box.Text=[string]($Previous.$key/1024)}
+}
+function Read-Reserve($box,$label){
+ $value=$box.Text.Trim().Replace(',','.')
+ if($value -notmatch '^[0-9]{1,7}(\.[0-9]{1,10})?$'){throw "请填写$label（GiB），可输入 0 或正数。"}
+ $mib=[math]::Round(([decimal]$value * 1024),0,[MidpointRounding]::AwayFromZero)
+ if($mib -gt 2147483647 -or ($mib -eq 0 -and [decimal]$value -gt 0)){throw "$label 超出范围，请按 MiB 或更大的单位换算为 GiB。"}
+ if($box.Tag -gt 0 -and $mib -ge $box.Tag){throw "$label 必须小于总容量。"}
+ return [int]$mib
+}
+function Confirm-Reserves {
+ $errorLabel=$win.FindName('reserveError')
+ $errorLabel.Visibility='Collapsed'
+ try {
+  $box=$uivram
+  $box.DataContext=Read-Reserve $box '预留显存'
+  $box=$uiram
+  $box.DataContext=Read-Reserve $box '预留系统内存'
+  return $true
+ } catch {
+  $errorLabel.Text=$_.Exception.Message
+  $errorLabel.Visibility='Visible'
+  [void]$box.Focus()
+  $errorLabel.BringIntoView()
+  return $false
+ }
+}
+$physical=$null
+try {
+ $physical=(Get-CimInstance Win32_PhysicalMemory -OperationTimeoutSec 4 -ErrorAction Stop | Measure-Object Capacity -Sum).Sum / 1MB
+} catch {}
+Initialize-Reserve $uivram ($win.FindName('vramTotal')) 'vramMiB' (Get-VideoMiB)
+Initialize-Reserve $uiram ($win.FindName('ramTotal')) 'ramMiB' $physical
+
 $uiloop.IsChecked=$true
 $uipdf.IsChecked=$true
 if($Previous){
@@ -99,9 +157,13 @@ if($Previous){
 }
 $uisource.Add_Click({Start-Process 'https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata'})
 $uidealignSource.Add_Click({Start-Process 'https://huggingface.co/dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF'})
+$profilesForSize=Get-Content -Raw -Encoding UTF8 -LiteralPath "$PSScriptRoot/profiles.json"|ConvertFrom-Json
 $wheels=Get-Content -LiteralPath "$PSScriptRoot/wheel-sizes.json" -Raw -Encoding UTF8|ConvertFrom-Json
 function Show-Total {
- $n=[long]$Manifest.jan.bytes + $Manifest.engine.bytes + $Public.node.bytes + $Public.control.bytes
+ $tierName=Get-Choice $uitier
+ $familyName=$Manifest.tiers.$tierName.author
+ $choice=$profilesForSize.$familyName
+ $n=[long]$Manifest.jan.bytes + $choice.engine.bytes + $Public.node.bytes + $choice.control.bytes
  foreach($asset in (Get-ModelAssets $Manifest (Get-Choice $uitier) $uiloop.IsChecked $uivision.IsChecked)){
   $n += $asset.bytes
  }
@@ -131,13 +193,13 @@ foreach($box in $uiloop,$uipdf,$uiocr,$uivision,$uiyolo,$uidave,$uicrawl,$uicont
 foreach($option in (Get-Options $uitier)){$option.Add_Checked({Show-Total})}
 $uiback.Add_Click({Show-Page $false})
 $uinext.Add_Click({
- if ($uifirst.Visibility -eq 'Visible') {Show-Page $true}
+ if ($uifirst.Visibility -eq 'Visible') {if(Confirm-Reserves){Show-Page $true}}
  else {$win.DialogResult=$true}
 })
 Show-Page $false
 Show-Total
 if($win.ShowDialog() -eq $true){
- $result=[ordered]@{tier=(Get-Choice $uitier);context=$sizeMap[(Get-Choice $uictx)];kv=(Get-Choice $uikv).ToLowerInvariant()}
+ $result=[ordered]@{vramMiB=$uivram.DataContext;ramMiB=$uiram.DataContext;tier=(Get-Choice $uitier);context=$sizeMap[(Get-Choice $uictx)];kv=(Get-Choice $uikv).ToLowerInvariant()}
  foreach($name in 'loop','pdf','ocr','vision','yolo','dave','cloak','crawl','context7','serena','jadx'){$result[$name]=[bool](Get-Variable "ui$name" -ValueOnly).IsChecked}
  [pscustomobject]$result
 }

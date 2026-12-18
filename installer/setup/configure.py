@@ -5,7 +5,6 @@ import json
 import os
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 CONTEXTS = (8192, 16384, 32768, 65536, 131072, 262144, 393216, 524288, 786432, 1048576)
 KV_FORMATS = ("fp16", "int8", "fp8", "k8v4", "q4_0")
@@ -40,6 +39,27 @@ def portable(value):
     return value
 
 
+def apply_reserves(engine, author, plan):
+    args = engine["args"]
+    vram, ram = plan.get("vramMiB"), plan.get("ramMiB")
+    if any(type(v) is not int or not 0 <= v <= 2147483647 for v in (vram, ram)):
+        raise ValueError("请重新运行 Install.cmd，选择预留显存和系统内存。")
+    if author == "SC117":
+        flags = {"--vram-reserve": vram, "--ram-reserve-mib": ram}
+    elif author == "DealignAI":
+        flags = {"--vram-reserve-mib": vram, "--ram-keep-gib": ram / 1024,
+                 "--conversation-cache-min-free-mib": ram}
+    else:
+        raise ValueError(author)
+    # Strata otherwise treats 512 MiB as its own Windows default and raises it.
+    engine["user_args"] = [item for k, v in flags.items() for item in (k, str(v))]
+    for flag, value in flags.items():
+        if flag in args:
+            args[args.index(flag) + 1] = str(value)
+        else:
+            args.extend([flag, str(value)])
+
+
 def apply(selection):
     context, kv, cloak = (selection[name] for name in DEFAULTS)
     tier = (ROOT / "setup/model-tier.txt").read_text(encoding="utf-8-sig").strip()
@@ -48,7 +68,8 @@ def apply(selection):
     template = (ROOT / "setup/qwen-config.json").read_text(encoding="utf-8-sig")
     engine = portable(json.loads(template.replace("@TIER@", tier).replace("@tier@", tier.lower())))
     from sc117_vision import prepare_picture_requests
-    prepare_picture_requests(ROOT)
+    if author == "SC117":
+        prepare_picture_requests(ROOT)
     plan = read_json(ROOT / "setup/install-options.json")
     if author == "DealignAI":
         from dealign_gguf import configure_gguf
@@ -87,6 +108,7 @@ def apply(selection):
             shutil.copytree(ROOT / "strata/engine-0.1.77", staged, copy_function=link_or_copy)
             staged.rename(component)
     args = engine["args"]
+    apply_reserves(engine, author, plan)
     if not plan["loop"]:
         engine.pop("qwen4_loop", None)
     if author == "SC117" and not plan["vision"]:
@@ -144,20 +166,16 @@ def apply(selection):
         }
     else:
         servers.pop(developer_name, None)
-    feature_for = {"cloak":"cloak","paddleocr":"ocr","pp-structure":"ocr","vision":"vision","yoloe":"yolo","dave":"dave","crawl4ai":"crawl","context7":"context7","serena":"serena","jadx":"jadx"}
     catalog = read_json(ROOT / "setup/all-tools.json")
     catalog["installation"]["modelId"] = engine["model_name"]
     catalog["tools"] = [tool for tool in catalog["tools"]
-                        if tool["id"] not in feature_for or plan.get(feature_for[tool["id"]], False)]
+                        if not tool.get("feature") or plan.get(tool["feature"], False)]
     if author == "DealignAI":
         for tool in catalog["tools"]:
             if tool["id"] == "vision":
                 tool["caller"] = "DealignAI 的独立视觉编码器会在发图时加载，可从此处释放。"
                 tool["requiresFiles"] = ["Plugins/QwenWeb/sc117.json", "strata/engine-0.1.77/strata-vision.exe",
                                          "models/mmproj-Qwen4-35B-A3B-BF16.gguf"]
-            if tool["id"] == "strata":
-                tool["requiresFiles"] = [name.replace("strata-q4-lite.exe", "strata.exe")
-                                         for name in tool["requiresFiles"]]
     write_json(ROOT / "Plugins/tool-catalog.json",catalog)
     write_json(Path(profile["source_config"]), engine)
     write_json(ROOT / "strata/profiles/jan-qwen-loop.json", profile)

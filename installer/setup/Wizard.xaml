@@ -99,6 +99,40 @@
         </ControlTemplate.Triggers></ControlTemplate>
       </Setter.Value></Setter>
     </Style>
+    <Style x:Key="Reserve" TargetType="ComboBox">
+      <Setter Property="IsEditable" Value="True"/>
+      <Setter Property="IsTextSearchEnabled" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Border Name="frame" BorderBrush="#CCCBC8" BorderThickness="1" CornerRadius="6" Background="White">
+              <Grid>
+                <ToggleButton Focusable="False" HorizontalAlignment="Right" Width="74"
+                    IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                  <ToggleButton.Template>
+                    <ControlTemplate TargetType="ToggleButton">
+                      <Border Background="Transparent" Padding="8"><TextBlock Foreground="#55534F">GiB　⌄</TextBlock></Border>
+                    </ControlTemplate>
+                  </ToggleButton.Template>
+                </ToggleButton>
+                <TextBox Name="PART_EditableTextBox" Margin="9,8,76,8" BorderThickness="0" Background="Transparent"/>
+                <TextBlock Name="hint" IsHitTestVisible="False" Margin="11,8,76,8" Foreground="#797672" Visibility="Collapsed">选择或输入数值</TextBlock>
+                <Popup Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}">
+                  <Border Background="White" BorderBrush="#CCCBC8" BorderThickness="1" Padding="4"
+                          MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                    <ScrollViewer MaxHeight="205"><ItemsPresenter/></ScrollViewer>
+                  </Border>
+                </Popup>
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="Text" Value=""><Setter TargetName="hint" Property="Visibility" Value="Visible"/></Trigger>
+              <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="frame" Property="BorderBrush" Value="#B15B41"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
   </Window.Resources>
   <DockPanel Background="{Binding Background, RelativeSource={RelativeSource AncestorType=Window}}">
     <Border DockPanel.Dock="Top" Background="White" Padding="24,12" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
@@ -135,6 +169,27 @@
             </StackPanel><Border Style="{StaticResource Rule}"/>
             <StackPanel Margin="16,10,16,9"><TextBlock Style="{StaticResource Label}">初始上下文</TextBlock>
               <WrapPanel Name="ctx" Margin="0,6,0,0"/><TextBlock Style="{StaticResource Help}">一轮能参考的聊天记录、附件和网页总量。窗口越长，通常越占内存。安装后可从托盘退出 Jan，在 Qwen Settings.cmd 中调整。</TextBlock>
+            </StackPanel><Border Style="{StaticResource Rule}"/>
+            <StackPanel Margin="16,12,16,12">
+            <TextBlock Style="{StaticResource Label}">为系统和其他应用预留空间</TextBlock>
+            <TextBlock Style="{StaticResource Help}" Margin="0,3,0,10">预留越多，其他应用可用的空间越大，模型可用的空间越少。两项都需要填写，填 0 表示不额外预留。</TextBlock>
+            <UniformGrid Columns="2" Margin="0,0,-16,0">
+                            <StackPanel Margin="0,0,16,0">
+                              <DockPanel Margin="0,0,0,6">
+                                <TextBlock Name="vramTotal" DockPanel.Dock="Right" Style="{StaticResource Help}"/>
+                                <TextBlock FontWeight="SemiBold">预留显存</TextBlock>
+                              </DockPanel>
+                              <ComboBox Name="vram" AutomationProperties.Name="预留显存（GiB）" Style="{StaticResource Reserve}"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,16,0">
+                              <DockPanel Margin="0,0,0,6">
+                                <TextBlock Name="ramTotal" DockPanel.Dock="Right" Style="{StaticResource Help}"/>
+                                <TextBlock FontWeight="SemiBold">预留系统内存</TextBlock>
+                              </DockPanel>
+                              <ComboBox Name="ram" AutomationProperties.Name="预留系统内存（GiB）" Style="{StaticResource Reserve}"/>
+                            </StackPanel>
+                          </UniformGrid>
+              <TextBlock Name="reserveError" Visibility="Collapsed" Foreground="#A83219" Margin="0,6,0,0" AutomationProperties.LiveSetting="Assertive"/>
             </StackPanel><Border Style="{StaticResource Rule}"/>
             <CheckBox Name="loop" AutomationProperties.Name="启用 Loop 推理"><StackPanel><TextBlock Style="{StaticResource Label}">Loop 推理（建议开启）</TextBlock>
               <TextBlock Style="{StaticResource Help}" Margin="0,2,0,0">重复部分推理计算，复杂问题可能受益，出字可能慢一些。额外下载约 147 MB。</TextBlock></StackPanel></CheckBox>

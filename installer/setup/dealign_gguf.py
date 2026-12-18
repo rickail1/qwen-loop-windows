@@ -1,9 +1,9 @@
 """Prepare each GGUF independently using the converters shipped with Strata."""
-from pathlib import Path
 import os
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 
 def configure_gguf(root, engine, spec, tier, context, kv, vision):
@@ -46,7 +46,7 @@ def configure_gguf(root, engine, spec, tier, context, kv, vision):
                   tokenizer=str(pack / "tokenizer"), log=str(root / "logs/dealignai-engine.log"),
                   env={"STRATA_UNBUFFERED_LOAD": "1"})
     if vision:
-        engine["vision"] = dict(exe=str(root / "strata/engine-0.1.77/strata-vision.exe"),
-                                mmproj=str(root / "models/mmproj-Qwen4-35B-A3B-BF16.gguf"),
-                                model=str(trunk), gpu=False, max_tokens=1024, threads=8,
-                                elastic=True, elastic_idle_s=30)
+        engine["vision"] = {"exe": str(root / "strata/engine-0.1.77/strata-vision.exe"),
+                                "mmproj": str(root / "models/mmproj-Qwen4-35B-A3B-BF16.gguf"),
+                                "model": str(trunk), "gpu": False, "max_tokens": 1024, "threads": 8,
+                                "elastic": True, "elastic_idle_s": 30}
