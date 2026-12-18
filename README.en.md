@@ -27,14 +27,6 @@ Already have one of the original DealignAI GGUF files listed above? Put it in th
 
 **What goes online?** Web searches need an internet connection. Context7 sends the library name and a short question to its service. The first time you use Serena with a programming language, it may need to download a language server.
 
-**Optional local image generation**
-
-With Omni installed, ask the local Qwen model to “Draw a blue teapot” or attach a single image and describe an edit. Use `/draw` followed by a space and a prompt for an explicit request. Jan pauses its managed chat model during rendering and restores it afterwards. Images go to `Jan/Data/Omni`.
-
-For manual control, install ComfyUI too. Ask about KSampler before switching, then open ComfyUI from Jan, load Omni, edit the prompt and run it. Images go to `Plugins/Omni/ComfyUI-0.39.0/output`. Save changes and stop ComfyUI from Jan to release GPU memory. Closing the browser tab leaves the service running.
-
-For non-commercial research and evaluation only. The installer downloads [ChatR Labs Omni](https://huggingface.co/chatrlabs/Qwen-Image-2.1-Uncensored-Omni-Quantized) and related weights under the [Qwen Research License](https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE). The model has no added content filter. Recommended hardware includes 16 GB VRAM, 32 GB RAM and at least 30 GB of extra free disk space.
-
 ### 3. Start chatting
 
 Click **开始安装** (Start installation). If a download stops partway through, run `Install.cmd` again to resume it.
