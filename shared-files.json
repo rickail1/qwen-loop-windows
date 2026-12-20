@@ -3,10 +3,14 @@
     "mode": "common",
     "source": "a8bccc53d31e1a4325a37748092321edb756e3ef59ef04c78543300e4d1c8d52"
   },
+  "installer/Jan/PdfBridge/attachment-session.cjs": {
+    "mode": "common",
+    "source": "736cc83842d8f564bd6345a6111609103d07c78f56c92b950b08d7a2be937a50"
+  },
   "installer/Jan/PdfBridge/bridge.cjs": {
     "mode": "adapter",
-    "host": "5c4c2ae0355498a752667e680c39ac68a9f27bf9bb7f380be6b740c6bc07cdae",
-    "source": "a1cd0727c1b659480667670ba658f03baaebbb6b00d16abeefafcec79be3d592"
+    "host": "219b782c8f1907102552910be2015fcad9c666bdf10071a5cdc931398705c986",
+    "source": "b1d69930831f5308fb95d7d83a44f55aab0cdaad023a3dfe5a27d2e9c0f9304b"
   },
   "installer/Jan/PdfBridge/check-ui-build.cjs": {
     "mode": "common",
@@ -14,18 +18,18 @@
   },
   "installer/Jan/PdfBridge/qwen-provider.cjs": {
     "mode": "adapter",
-    "host": "29362e6863cc3378c56b8c8da9d2a1818cbfe8b28b91ba5c542d37498de7d5ab",
-    "source": "eb407713b3e65119d0cdea9026b2856922e64a6e6e0596e97724740b86cba0c8"
+    "host": "f2e12e26b855f008331622ec1e1d59990fadbac61634bd97840d61ebf102917f",
+    "source": "690f6fed18fe4eb52c42706122230a6e1f8a52dcaea44de9e8c923cb60eedfdc"
   },
   "installer/Jan/PdfBridge/renderer.js": {
     "mode": "adapter",
-    "host": "ebfad6facb5537b76d66049ec48093d7f312e03ec0810479a3c2c08de5d9db92",
-    "source": "e7f844dfe2c1d72537f909818f39cfabb0e60d5e13bf257bba8bebd3c9999d00"
+    "host": "0f9db8fc5e00ca1144712c2fc57c6b7e22e9f5b86a256d3f1c61e8d402f142aa",
+    "source": "5cc76869da065cce02a8ea4dbe45f0cf37405ded57a1899c97834d6889965eb5"
   },
   "installer/Jan/PdfBridge/session.cjs": {
     "mode": "adapter",
-    "host": "e22040742f61697123e66496db2c959547a99ca8bdb3696d1f8987d3a769b63c",
-    "source": "e7e1fcb25b7817860c8ecc23c39dc0561aabdc61988c472038469e1a17251d25"
+    "host": "41a7a641d5fdb348cd8065aec1c3a43d5c5e1860142620887b4e810fccfb325e",
+    "source": "d36f611cb3d82d24e83d33286192bb14eac6afd8249ef1189a34a63495079cda"
   },
   "installer/Jan/PdfBridge/show-jan.py": {
     "mode": "common",
@@ -57,7 +61,7 @@
   },
   "installer/Plugins/DAVE/count.py": {
     "mode": "common",
-    "source": "d128fb61c2710e372f97ef50a6684085b00acf1e97fb4027a8a57d348ecfffa5"
+    "source": "a9a17bca2f2c5f3e2c3ff81070bd889bd5600fe520fafde41c7d6b0e08fa8ffe"
   },
   "installer/Plugins/JanDevTools/server.py": {
     "mode": "adapter",
@@ -80,6 +84,30 @@
   "installer/Plugins/Manager/Window.ps1": {
     "mode": "common",
     "source": "937ddac4c638ef19a47a2d8cac228353ab0f1473bd8bad786d76d3ecc31380f8"
+  },
+  "installer/Plugins/Omni/advanced.cjs": {
+    "mode": "common",
+    "source": "34cbdce9f2f47dacfd3e7876f2af4ec7f53a56c92aa63df5e51a3fde99421d00"
+  },
+  "installer/Plugins/Omni/chat.js": {
+    "mode": "common",
+    "source": "547ba318f75f978de2d7c44f698b2cf34a309bf4b7a419964c2e640df23e6360"
+  },
+  "installer/Plugins/Omni/draw.py": {
+    "mode": "common",
+    "source": "f8377780252c0c34c49d2c8414a678bb392764d45da61865271dc85410d5993c"
+  },
+  "installer/Plugins/Omni/install.py": {
+    "mode": "common",
+    "source": "adda1abe5066c67b32812918297d96285a99a3a2f5585e01fd4741fb4d333855"
+  },
+  "installer/Plugins/Omni/omni.cjs": {
+    "mode": "common",
+    "source": "df68974ce067ce889e2e772d74d97f6d164c13bc4bc855b9e570b6ff91c51dda"
+  },
+  "installer/Plugins/Omni/panel.js": {
+    "mode": "common",
+    "source": "d071a4222f08b08ce9c257d80aad738f2c00d8fd0432e7866d0d8603c515f1a9"
   },
   "installer/Plugins/PaddleOCR/paddle_v6_pages.py": {
     "mode": "common",
@@ -117,17 +145,17 @@
     "host": "f27423297689949a4475553dc667ceb4b3dbd20c5857ff36cd6477f4ab3f0f39",
     "source": "5201dec732352775c817f05725a5be67c25e56f5c38e1cae164ee1109bc39e6e"
   },
+  "installer/setup/control-overlay/serve/jan_manga.py": {
+    "mode": "common",
+    "source": "e89bff82c2b6a861f83f43301f01b184f420ca19cf8ffd2471fe375100170bf8"
+  },
   "installer/setup/control-overlay/serve/jan_pictures.py": {
     "mode": "common",
-    "source": "77671ba6bb2c06beadc486e430d8697b5f00fc0a8b935d5af55e1293b7a0612c"
+    "source": "e68139d7551b8897e2d2b8681db0c358d717ad7a00ce1f544ef6ce783ff31209"
   },
   "installer/setup/control-overlay/serve/responses.py": {
     "mode": "common",
     "source": "1c328fb5c224763b4aad1a66e9f7ac3f2e6efb98ad0c27abab2bcf2f1673fb96"
-  },
-  "overlays/DealignAI/serve/server.py": {
-    "mode": "common",
-    "source": "b3bc438c6889cf961103115eaa3cf7121b97b3cb003348a030917c874a33bad7"
   },
   "installer/setup/control-overlay/serve/server_parts/local_pdf.py": {
     "mode": "common",
@@ -135,15 +163,11 @@
   },
   "installer/setup/control-overlay/serve/tool_policy.py": {
     "mode": "common",
-    "source": "ad0db90b7a9524b02f83491a2ff42dc05e7438df826411462aa6947bc4411477"
+    "source": "877ea2203d9759e54a884a17cd74fe150f53a8d17e0650be3a5729d8b553f319"
   },
   "installer/setup/control-overlay/serve/web/app.css": {
     "mode": "common",
     "source": "3b22e5c390e51c7e7a42a5c62f88c0e07e467b0401954fc0eb65adf094e93ce6"
-  },
-  "overlays/DealignAI/serve/web/app.js": {
-    "mode": "common",
-    "source": "67fe2fd17eb66f8a3bd5a722c79576294397256b1ab724c03939acdcca0e98f7"
   },
   "installer/setup/control-overlay/serve/web/index.html": {
     "mode": "common",
@@ -153,28 +177,12 @@
     "mode": "common",
     "source": "56b444a7950ffd26bec5ceea19fdc90c905378a1207b37a7c4eddfcda1c8fef1"
   },
-  "installer/Plugins/Omni/draw.py": {
+  "overlays/DealignAI/serve/server.py": {
     "mode": "common",
-    "source": "f8377780252c0c34c49d2c8414a678bb392764d45da61865271dc85410d5993c"
+    "source": "a5e3118400b6978b114b39db7fba772c5dbc528bb83f1d690a9177e54cd1b02a"
   },
-  "installer/Plugins/Omni/install.py": {
+  "overlays/DealignAI/serve/web/app.js": {
     "mode": "common",
-    "source": "adda1abe5066c67b32812918297d96285a99a3a2f5585e01fd4741fb4d333855"
-  },
-  "installer/Plugins/Omni/chat.js": {
-    "mode": "common",
-    "source": "a524523796df31345e062275f820c1490051b12e7daf4dbd7aef0b34e016e329"
-  },
-  "installer/Plugins/Omni/panel.js": {
-    "mode": "common",
-    "source": "d071a4222f08b08ce9c257d80aad738f2c00d8fd0432e7866d0d8603c515f1a9"
-  },
-  "installer/Plugins/Omni/omni.cjs": {
-    "mode": "common",
-    "source": "2c1325a04ec2c624e63261546d90fa775ac378fd57d961a64b317c9584ec9880"
-  },
-  "installer/Plugins/Omni/advanced.cjs": {
-    "mode": "common",
-    "source": "34cbdce9f2f47dacfd3e7876f2af4ec7f53a56c92aa63df5e51a3fde99421d00"
+    "source": "67fe2fd17eb66f8a3bd5a722c79576294397256b1ab724c03939acdcca0e98f7"
   }
 }

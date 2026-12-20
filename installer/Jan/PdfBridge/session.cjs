@@ -15,6 +15,26 @@ const profile = "jan-qwen-loop";
 let owner;
 let operation;
 let phase = "stopped";
+let startedAt = 0;
+const runtimeLog = path.join(root,"strata","runtime",profile+".server.log");
+let startOffset = 0;
+function startupStatus(){
+  let stage="正在启动 Qwen";
+  let fd;
+  try {
+    fd=fs.openSync(runtimeLog,"r");
+    const size=fs.fstatSync(fd).size;
+    const pos=Math.max(size<startOffset?0:startOffset,size-8192);
+    const buf=Buffer.alloc(size-pos);
+    fs.readSync(fd,buf,0,buf.length,pos);
+    const text=buf.toString();
+    if(text.includes("almost ready")) stage="正在初始化本地服务";
+    else if(text.includes("expert cache")) stage="正在加载显存缓存";
+    else if(text.includes("experts into RAM")) stage="正在将模型载入内存";
+    else if(text.includes("reading the model")) stage="正在读取模型权重";
+  }catch{}finally{if(fd!==undefined)fs.closeSync(fd)}
+  return stage+" · "+Math.floor((Date.now()-startedAt)/1000)+" 秒";
+}
 let failure = "";
 let closing = false;
 
@@ -85,6 +105,7 @@ function showJan(pid) {
 }
 
 async function modelStatus() {
+  if (phase==="starting") return {phase,failure,startup:startupStatus()};
   if (operation || !owner) return {phase,failure};
   const current = owner;
   const health = await fetch(healthUrl,{signal:AbortSignal.timeout(1000)})
@@ -100,6 +121,10 @@ async function modelStatus() {
 function requestModel(action) {
   if (closing || operation || (action === "start" ? owner : !owner)) return;
   const start = action === "start";
+  if(start){
+    startedAt=Date.now();
+    startOffset=fs.statSync(runtimeLog,{throwIfNoEntry:false})?.size||0;
+  }
   phase = start ? "starting" : "stopping";
   failure = "";
   operation = (start ? startStrata() : stopStrata().then(closeCloak))

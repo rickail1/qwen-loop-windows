@@ -63,15 +63,101 @@
   let model = {phase:"checking"};
   let revision = 0;
   let polling = false;
+  // Only preview generated local assets. Do not persist base64 in chat history.
+  function loadLocalImages(){
+    for(const img of document.querySelectorAll('img[src^="http://127.0.0.1:8091/jan/visual/"]:not([data-local-preview])')){
+      const file=img.src.match(/^http:\/\/127\.0\.0\.1:8091\/jan\/visual\/([a-f0-9]{32}\.png)$/)?.[1];
+      if(!file) continue;
+      img.dataset.localPreview="pending";
+      const src=img.src;
+      call("/visual/"+file).then(({image})=>{
+        if(img.src===src && image) {img.src="data:image/png;base64,"+image;img.dataset.localPreview="ready";}
+      }).catch(()=>{
+        if(img.src!==src) return;
+        if(model.phase!=="running"){img.dataset.localPreview="waiting";return;}
+        fetch(src,{cache:"no-store"}).then(r=>{
+          if(!r.ok) throw Error("local preview unavailable");
+          return r.blob();
+        }).then(blob=>{
+          const reader=new FileReader();
+          reader.onload=()=>{if(img.src===src){img.src=reader.result;img.dataset.localPreview="ready";}};
+          reader.readAsDataURL(blob);
+        }).catch(()=>{img.dataset.localPreview="waiting"});
+
+      });
+    }
+  }
+  new MutationObserver(loadLocalImages).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["src"]});
+  loadLocalImages();
+
+  const originalChat=window.__omniChat;
+  let generation=0;
+  window.__omniChat=async (t,done,isActive)=>{
+    const id=++generation;
+    const result=await originalChat(t,done);
+    if(result || id!==generation || t.messages.at(-1)?.role!=="user") return result;
+    const started=Date.now(), route=location.pathname;
+    document.getElementById("jan-work-progress")?.remove();
+    const box=document.createElement("div");
+    box.id="jan-work-progress";
+    box.setAttribute("role","status");
+    box.style.cssText="position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:60;padding:6px 14px;font:13px system-ui;background:var(--background,#222);color:var(--foreground,#eee);border:1px solid #8885;border-radius:12px;box-shadow:0 2px 6px #0001;max-width:85vw;pointer-events:none";
+    document.body.append(box);
+    let seen=false,phase="",last="";
+    const draw=()=>{
+      const seconds=Math.floor((Date.now()-started)/1000);
+      const msg=model.phase==="starting"?"正在加载 Qwen 模型":model.phase==="stopped"?"等待启动 Qwen":phase||"正在准备本轮请求";
+      const line=msg+" · 已用 "+seconds+" 秒";
+      if(line!==last){box.textContent=line;last=line;}
+    };
+    async function tick(){
+      const busy=!document.querySelector('[data-testid="send-message-button"]');
+      seen ||= busy;
+      if(id!==generation||t.abortSignal?.aborted||!control.isConnected||
+         (isActive?!isActive():(seen&&!busy||Date.now()-started>4000&&!seen))||
+         (route.startsWith('/threads/')&&route!==location.pathname)){
+        box.remove();return;
+      }
+      draw();
+      if(model.phase==="running"){
+        try{
+          const r=await fetch("http://127.0.0.1:8091/jan/progress",{cache:"no-store",signal:AbortSignal.timeout(1800)});
+          if(r.ok){
+            const s=await r.json();
+            const count=s.generated>0?" · 已生成 "+s.generated+" tokens":"";
+            if(s.stage) phase=s.stage+(s.stage.includes("整页翻译")?count:"");
+            else if(s.phase==="reading") phase="正在读取上下文"+(s.read?" · "+s.read.join(" / ")+" tokens":"");
+            else if(s.phase==="thinking") phase="正在思考"+count;
+            else if(s.phase && s.phase!=="idle") phase="正在生成回复"+count;
+            else phase="等待本地模型处理";
+            draw();
+          }
+        }catch{}
+      }
+      setTimeout(tick,900);
+    }
+    void tick();
+  };
+
 
   function paint(next) {
+    if(next.phase==="running" && model.phase!=="running"){
+      for(const img of document.querySelectorAll('img[data-local-preview="waiting"]')) delete img.dataset.localPreview;
+      queueMicrotask(loadLocalImages);
+    }
     model = next;
     const labels = {
-      checking:"正在检查 Qwen",stopped:"Qwen 已停止",starting:"正在加载 Qwen…",
+      checking:"正在检查 Qwen",stopped:"Qwen 已停止",starting:next.startup||"正在加载 Qwen…",
       running:"Qwen 运行中",stopping:"正在停止 Qwen…",unavailable:"Qwen 状态异常",
       disconnected:"Qwen 控件未连接",
     };
-    const text = labels[next.phase];
+    const jobs=next.work?.attachment_jobs||[];
+    const batch=jobs.find(job=>job.total_pages>0);
+    const activity=batch?"漫画已保存 "+batch.saved_pages+"/"+batch.total_pages:
+      jobs.length?"正在处理附件 · "+jobs.length+" 项":labels[next.phase];
+    const queue=next.work?.queued;
+    const text = [activity,
+      queue?"本机等待 "+queue:""].filter(Boolean).join(" · ");
     if (label.textContent !== text) label.textContent = text;
     dot.style.background = next.phase === "running" ? "#24a269"
       : ["starting","stopping"].includes(next.phase) ? "#c68821" : "#8c939e";
@@ -87,12 +173,20 @@
     detail.hidden = !error;
   }
 
+  async function readWork(){
+    try {
+      const r=await fetch("http://127.0.0.1:8091/jan/workload",{cache:"no-store",signal:AbortSignal.timeout(1200)});
+      if(r.ok)return await r.json();
+    }catch{}
+  }
+
   async function refreshModel() {
     if (polling || !control.isConnected || document.hidden) return;
     polling = true;
     const previous = revision;
     try {
       const status = await call("/qwen/status",{signal:AbortSignal.timeout(2500)});
+      if(status.phase==="running")status.work=await readWork();
       if (revision === previous) paint(status);
     } catch {
       if (revision === previous) paint({phase:"disconnected"});
@@ -104,6 +198,11 @@
   action.onclick = async () => {
     const stop = ["running","unavailable"].includes(model.phase);
     if (!stop && model.phase !== "stopped") return;
+    if(stop && model.phase==="running"){
+      const work=await readWork()||model.work;
+      if(work?.attachment_jobs?.length &&
+         !window.confirm("停止 Qwen 会中断本机正在处理的附件。批量漫画已保存的页面会保留，可用相同来源续译。确定停止吗？"))return;
+    }
     ++revision;
     paint({phase:stop ? "stopping" : "starting"});
     try {

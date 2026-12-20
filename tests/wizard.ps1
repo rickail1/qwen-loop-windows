@@ -23,6 +23,11 @@ try {
     $seen++
   }
   if($seen -ne @($spec.tiers.psobject.Properties).Count){throw '模型数量不一致'}
+  $uimanga.IsChecked=$true
+  $expectedSize='{0:N2}' -f (($deps.manga | Measure-Object bytes -Sum).Sum/1e9)
+  if(!$uivision.IsChecked -or $uivision.IsEnabled -or $win.FindName('mangaSize').Text -ne $expectedSize){throw 'Manga vision dependency or download size mismatch'}
+  $uimanga.IsChecked=$false
+  if(!$uivision.IsEnabled){throw 'Vision option locked'}
   $uiocr.IsChecked=$true
   $uiadvanced.IsChecked=$true
   if(!$uiomni.IsChecked -or $uiomni.IsEnabled){throw 'ComfyUI dependency missing'}

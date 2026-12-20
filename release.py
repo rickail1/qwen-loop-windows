@@ -33,7 +33,7 @@ def version(base, impact):
     nums = list(map(int, base.split(".")))
     if impact == "internal":
         return base
-    k = ["breaking", "feature", "fix"].index(impact)
+    k = {"major": 0, "breaking": 0, "feature": 1, "fix": 2}[impact]
     nums[k] += 1
     return ".".join(map(str, nums[: k + 1] + [0] * (2 - k)))
 

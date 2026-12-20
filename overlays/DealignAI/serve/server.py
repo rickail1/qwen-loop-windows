@@ -358,7 +358,7 @@ from serve.frontend import (CALL_END, CALL_START, FUNC_END, FUNC_START, THINK_EN
 from serve.mcp import McpCancelled, hub_from_config, resolve_image_results  # noqa: E402
 from serve import appendlog  # noqa: E402
 from serve.hy4_flash_pictures import Hy4FlashPictures
-from serve.tool_policy import ATTACHMENT_TOOL, attachment_command, disabled_tools, tool_activity
+from serve.tool_policy import ATTACHMENT_TOOL, attachment_command, disabled_tools, tool_activity, workload_note, workload_snapshot
 from serve import runconfig  # noqa: E402
 from serve import expert_heat  # noqa: E402
 from serve import commit_limit  # noqa: E402
@@ -7707,7 +7707,8 @@ def body_limit() -> int:
 
 def make_handler(svc: Service):
     jan_items = responses_api.LocalResponsesItems()
-    jan_pictures = JanPictures(Path(__file__).resolve().parents[3] / "Jan" / "VisualResults")
+    jan_media = Path(__file__).resolve().parents[3] / "Jan" / "VisualResults"
+    jan_active = {}  # guarded by svc.status_lock; never share a request's routing state
 
     class Handler(BaseHTTPRequestHandler):
         timeout = PEER_STALL_S
@@ -8007,6 +8008,31 @@ def make_handler(svc: Service):
             path = self.path.split("?")[0].rstrip("/")
             if path == "/jan/v1/models":
                 path = "/v1/models"
+            if path in ("/jan/progress","/jan/workload"):
+                origin = self.headers.get("Origin")
+                if self.client_address[0] not in ("127.0.0.1","::1") or origin != "http://tauri.localhost":
+                    return self._json(403, {})
+                if not self._authorized():
+                    return
+                if path == "/jan/workload":
+                    return self._json(200, workload_snapshot(svc),
+                        {"Access-Control-Allow-Origin":origin,"Cache-Control":"no-store","Vary":"Origin"})
+                with svc.status_lock:
+                    multiple = len(jan_active)>1
+                    stage = "正在处理多个请求" if multiple else next((r.stage for r in jan_active.values()),"")
+                    state = dict(svc.status)
+                    if svc.live_reqs:
+                        state.update(list(svc.live_reqs.values())[-1][0])
+                queued = state.get("queued",0)
+                if queued:
+                    stage = f"本机推理队列中有 {queued} 个请求等待"
+                busy = not multiple and not queued and state.get("busy")
+                prefill = busy and state.get("first_token") is None
+                return self._json(200, {"stage":stage,
+                    "phase":("reading" if prefill else state.get("phase") if busy else "idle"),
+                    "read":getattr(svc.engine,"progress",None) if prefill else None,
+                    "generated":state.get("generated",0) if busy else 0},
+                    {"Access-Control-Allow-Origin":origin,"Cache-Control":"no-store","Vary":"Origin"})
             if path.startswith("/jan/visual/"):
                 name = path.removeprefix("/jan/visual/")
                 if self.client_address[0] not in ("127.0.0.1", "::1") or not JAN_PICTURE_ASSET.fullmatch(name):
@@ -8014,14 +8040,16 @@ def make_handler(svc: Service):
                 if not self._authorized():
                     return
                 try:
-                    body = (jan_pictures.media / name).read_bytes()
+                    body = (jan_media / name).read_bytes()
                 except OSError:
                     return self._json(404, {"error": {"message": "not found"}})
                 self.send_response(200)
-                self.send_header("Content-Type", "image/jpeg")
+                self.send_header("Content-Type", "image/png" if name.endswith(".png") else "image/jpeg")
                 self.send_header("Content-Length", str(len(body)))
                 self.send_header("X-Content-Type-Options", "nosniff")
                 self.send_header("Cache-Control", "private, no-store")
+                if self.headers.get("Origin") == "http://tauri.localhost":
+                    self.send_header("Access-Control-Allow-Origin","http://tauri.localhost")
                 self.send_header("Cross-Origin-Resource-Policy", "same-origin")
                 self.end_headers()
                 self.wfile.write(body)
@@ -8525,6 +8553,26 @@ def make_handler(svc: Service):
                 return
             reserved = False
             try:
+                if path == "/jan/attachment":
+                    origin = self.headers.get("Origin")
+                    if self.client_address[0] not in ("127.0.0.1","::1") or origin!="http://tauri.localhost":
+                        return self._json(403,{})
+                    headers = {"Access-Control-Allow-Origin":origin,"Cache-Control":"no-store","Vary":"Origin"}
+                    try:
+                        payload = json.loads(self._body())
+                        if not isinstance(payload,dict):
+                            raise ValueError()
+                        cancel = threading.Event()
+                        self._watch_client(cancel)
+                        pictures = JanPictures(jan_media,vision=svc.has_vision())
+                        with svc.status_lock:
+                            jan_active[cancel] = pictures
+                        base = f"http://127.0.0.1:{self.server.server_address[1]}"
+                        result = pictures.execute_attachment(payload,base,self.headers.get("Authorization"),
+                                                             svc.model_for({}),cancel.is_set)
+                    except (OSError,ValueError,KeyError,TypeError,RecursionError):
+                        return self._json(422,{"error":"本机处理失败，未取得可用结果"},headers)
+                    return self._json(200,result,headers)
                 if path in ("/completion", "/v1/chat/completions", "/v1/messages", "/v1/responses"):
                     reserved = svc.reserve_inference()
                     if reserved is None:
@@ -8689,6 +8737,7 @@ def make_handler(svc: Service):
                     self.watch_done.set()
                 if self.cancel_event is not None:
                     with svc.status_lock:
+                        jan_active.pop(self.cancel_event,None)
                         svc.active_cancels.discard(self.cancel_event)
                 record = self.record
                 if record is not None:
@@ -8827,9 +8876,28 @@ def make_handler(svc: Service):
                 payload = self._body()
                 command = [sys.executable,str(local_pdf)] if is_pdf else attachment_command(kind,local_pdf)
                 with tool_activity(ATTACHMENT_TOOL.get(kind)):
-                    result = subprocess.run(command, input=payload, capture_output=True, timeout=85,
-                                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), check=True)
-                attachment = json.loads(result.stdout)
+                    cancel = threading.Event()
+                    self._watch_client(cancel)
+                    with subprocess.Popen(command,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+                                          creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0)) as child:
+                        deadline = time.monotonic()+85
+                        try:
+                            while not cancel.is_set():
+                                try:
+                                    stdout,_ = child.communicate(payload,timeout=0.5)
+                                    break
+                                except subprocess.TimeoutExpired:
+                                    if time.monotonic() >= deadline:
+                                        raise
+                                    payload = None
+                            else:
+                                return
+                        finally:
+                            if child.poll() is None:
+                                child.kill()
+                        if child.returncode:
+                            raise ValueError("attachment worker failed")
+                attachment = json.loads(stdout)
             except subprocess.TimeoutExpired:
                 detail = "PDF 处理超时，请拆分成较小的文件再试。" if is_pdf else "图片识别超时，请缩小图片后重试。"
                 self._json(422, {"error": detail})
@@ -8838,6 +8906,10 @@ def make_handler(svc: Service):
                 self._json(422, {"error": f"{label}读取失败，请检查文件后重试。"})
                 return
             finally:
+                if self.watch_done is not None:
+                    self.watch_done.set()
+                    with svc.status_lock:
+                        svc.active_cancels.discard(self.cancel_event)
                 self.attachment_extract_slot.release()
             self._json(422 if attachment.get("error") else 200, attachment)
 
@@ -9203,9 +9275,28 @@ def make_handler(svc: Service):
             try:
                 if jan_client:
                     base = f"http://127.0.0.1:{self.server.server_address[1]}"
+                    jan_pictures = JanPictures(jan_media, vision=svc.has_vision())
+                    with svc.status_lock:
+                        jan_active[cancel] = jan_pictures
+                    # Jan can refresh on demand. Avoid replaying an obsolete pre-queue
+                    # snapshot next to the result of that query.
+                    live_tool = isinstance(req.get("tools"),list) and any(isinstance(t,dict) and t.get("type")=="function"
+                                    and t.get("name")=="local_workload" for t in req["tools"])
+                    note = "" if live_tool else workload_note(workload_snapshot(svc))
+                    if note and isinstance(req.get("instructions") or "",str):
+                        req = {**req,"instructions":"\n\n".join(filter(None,(req.get("instructions"),note)))}
+                    jan_pictures.stage = "正在读取消息和附件"
                     req, photo_steps, photo_links = jan_pictures.prepare(
                         req, base, self.headers.get("Authorization"), svc.model_for(req), cancel.is_set)
-                ids, thinking, tools, max_new, asm, validator, req, force = self._responses_prepare(req, cancel, show_reasoning=jan_client)
+                if cancel.is_set():
+                    raise ClientGone()
+                if photo_links is None:  # the attachment worker supplies the final answer
+                    responses_api.check_request(req)
+                    asm = responses_api.Assembler(req, svc.model_for(req), 0, {}, False)
+                else:
+                    if jan_client:
+                        jan_pictures.stage = "正在编码图片与上下文" if photo_steps else "正在准备对话上下文"
+                    ids, thinking, tools, max_new, asm, validator, req, force = self._responses_prepare(req, cancel, show_reasoning=jan_client)
             except ClientGone:
                 self._note(outcome="disconnected")
                 return
@@ -9218,11 +9309,38 @@ def make_handler(svc: Service):
                 return self._json(503, responses_error_body(str(e), "server_error", code="server_error"),
                                   headers={"Retry-After": int(ra)} if ra else None)
 
+            finally:
+                if jan_client:
+                    jan_pictures.stage = ""
+
             def check(text, finish):
                 return validated_json(text, validator, finish)
 
             def events():
                 yield from asm.start()
+                if photo_links is None:
+                    jan_pictures.stage = "正在处理附件请求"
+                    try:
+                        yield from asm.attachment_steps(jan_pictures.stage)
+                        while True:
+                            try:
+                                step = next(photo_steps)
+                            except StopIteration as result:
+                                message = result.value
+                                break
+                            if step:
+                                jan_pictures.stage = step
+                                yield from asm.attachment_steps(step)
+                            else:
+                                yield None
+                    finally:
+                        photo_steps.close()
+                        jan_pictures.stage = ""
+                    if cancel.is_set():
+                        raise ClientGone()
+                    yield from asm.feed(Event("content", text=message))
+                    yield from asm.finish({"finish": "stop"})
+                    return
                 if photo_steps:
                     yield from asm.attachment_steps("本机图片处理\n\n" + "\n\n".join(photo_steps))
                 done = None

@@ -232,6 +232,11 @@
   <TextBlock Style="{StaticResource Help}" Margin="0,2,0,0">包含本机网页、工作流与离线节点帮助。需要 Omni。</TextBlock>
 </StackPanel></CheckBox>
 <Border Style="{StaticResource Rule}"/>
+<CheckBox Name="manga" AutomationProperties.Name="漫画翻译"><StackPanel>
+  <TextBlock FontWeight="SemiBold">漫画翻译</TextBlock>
+  <TextBlock Style="{StaticResource Help}" Margin="0,2,0,0" TextWrapping="Wrap">日英漫画嵌字汉化，可发多图或选文件夹，支持续译。含图片理解，漫画组件约 <Run x:Name="mangaSize"/> GB。</TextBlock>
+</StackPanel></CheckBox>
+<Border Style="{StaticResource Rule}"/>
 <CheckBox Name="dave" AutomationProperties.Name="DAVE 重复物体计数"><StackPanel>
   <TextBlock FontWeight="SemiBold">DAVE 重复物体计数</TextBlock>
   <TextBlock Style="{StaticResource Help}" Margin="0,2,0,0">为相似物体计数和编号，同时安装 YOLOE 物体检测。</TextBlock>

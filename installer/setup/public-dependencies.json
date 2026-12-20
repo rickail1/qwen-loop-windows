@@ -1,4 +1,52 @@
 {
+  "manga": [
+    {
+      "file": "manga-translator-cpu-v3.0.4.7z.001",
+      "url": "https://github.com/hgmzhn/manga-translator-ui/releases/download/v3.0.4/manga-translator-cpu-v3.0.4.7z.001",
+      "bytes": 1412901459,
+      "sha256": "d31bd4d2c2eb19be44d04b8603c55eef8dab0cd55453d1af955fc96ee5faabc1"
+    },
+    {
+      "file": "models/inpainting/lama_large_512px.ckpt",
+      "url": "https://huggingface.co/dreMaz/AnimeMangaInpainting/resolve/main/lama_large_512px.ckpt",
+      "bytes": 204544673,
+      "sha256": "11d30fbb3000fb2eceae318b75d9ced9229d99ae990a7f8b3ac35c8d31f2c935"
+    },
+    {
+      "file": "models/detection/mangalens.pt",
+      "url": "https://www.modelscope.cn/models/hgmzhn/manga-translator-ui/resolve/master/mangalens.pt",
+      "bytes": 12003405,
+      "sha256": "4028152940f7c910f40192f46ede3b3f6c7129e5c76849c324d3564f8ac50198"
+    },
+    {
+      "file": "coarse_electra_small_20220616_012050.zip",
+      "url": "https://www.modelscope.cn/models/hgmzhn/manga-translator-ui/resolve/master/coarse_electra_small_20220616_012050.zip",
+      "bytes": 45660741,
+      "sha256": "017db1fa7ecf6ba84ee6772a922260e872ca2a1da5142ec646cbc2621b8ee44e",
+      "unpack": "."
+    },
+    {
+      "file": "ctb9_con_electra_small_20220215_230116.zip",
+      "url": "https://www.modelscope.cn/models/hgmzhn/manga-translator-ui/resolve/master/ctb9_con_electra_small_20220215_230116.zip",
+      "bytes": 57480465,
+      "sha256": "e5787b1ab741362988723b5bd02ebf3b10c597f82318d304ebac61f1f6e801d5",
+      "unpack": "."
+    },
+    {
+      "file": "char_table_20210602_202632.json.zip",
+      "url": "https://download.hanlp.com/utils/char_table_20210602_202632.json.zip",
+      "bytes": 27323,
+      "sha256": "1576a870ee9e43056485677edf82f615e68df66fb1afc6f06964cd6ac35f52d6",
+      "unpack": "utils"
+    },
+    {
+      "file": "electra_zh_small_20210706_125427.zip",
+      "url": "https://download.hanlp.com/transformers/electra_zh_small_20210706_125427.zip",
+      "bytes": 42215,
+      "sha256": "0ba4fef7aaa3354986fe7a6865c85875e4dad6dd5b2de32f94a4c9553dc7c617",
+      "unpack": "transformers"
+    }
+  ],
   "node": {
     "file": "node-v24.22.3-win-x64.zip",
     "root": "node-v24.22.3-win-x64",

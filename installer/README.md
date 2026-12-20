@@ -1,6 +1,15 @@
 # Qwen4 · Windows x64 / NVIDIA
 
-全部解压到打算长期存放的位置。双击 Install.cmd，在第一页同时从 SC117 三档和 DealignAI 四档中选一档，并设置 KV 缓存、初始上下文和 Loop。第二页可选 PDF、OCR、图片理解、物体检测、计数和 CloakBrowser。全部跳过也能本地聊天。点击开始安装才会下载。下载中断后在原目录重开 Install.cmd。Jan 打开后等待“Qwen 运行中”即可发消息，以后双击 Start-Jan.cmd。
+全部解压到打算长期存放的位置。双击 Install.cmd，在第一页同时从 SC117 三档和 DealignAI 四档中选一档，并设置 KV 缓存、初始上下文和 Loop。第二页可选 PDF、OCR、图片理解、物体检测、计数、漫画翻译、绘图和 CloakBrowser。全部跳过也能本地聊天。点击开始安装才会下载。下载中断后在原目录重开 Install.cmd。Jan 打开后等待“Qwen 运行中”即可发消息，以后双击 Start-Jan.cmd。
+
+**漫画翻译（可选）**
+
+选装漫画翻译会同时启用图片理解。先发一张日文或英文漫画，告诉 Qwen 想看嵌字试译。满意后，可一次发多页，或说“帮我把一整个文件夹的漫画汉化，按文件名顺序嵌回去”。Jan 请求授权时可以只允许一次，然后在系统窗口里选目录。请先解压压缩包。
+
+- 直接发图按上传顺序处理。批量成品在 `Jan/Data/Manga` 下本次任务的 `图片_中文` 目录。同一聊天里只发新页并说明要接着上批翻，追加后请打开最新回复里的目录。
+- 文件夹只处理第一层 PNG、JPEG、WebP 图片，按文件名中的数字排序。成品放在原目录旁的同名 `_中文` 目录。保留原件，遇到同名但内容不同的文件会报告冲突。
+- 中断后用相同来源和顺序续译，文件夹任务请重新选择原目录。程序会核对已有成品。批次资料、原图快照和术语记录保存在本机，删除这些资料会影响续译。
+- 可以另开聊天，推理请求重叠时可能排队。顶栏显示保存进度。批量嵌字优先使用本地中文分词来换行，缺少排版资源时使用普通换行。请对照原图检查人名、标题、小字和排版。术语核对只覆盖已记录的译名。
 
 **本地绘图（可选）**
 
@@ -15,6 +24,14 @@
 Open `Plugins/Start-Plugin-Manager.cmd` to manage installed tools, even with Jan closed.
 
 换模型或添加功能可在退出 Jan 后重新运行安装器，已校验的模型保留。改上下文或缓存可用 Qwen Settings.cmd。Exa 搜索已集成在 Jan，CloakBrowser 需要自己的授权。可选的 Crawl4AI 整理 Cloak 已打开的网页，支持按章节续读。
+
+**Optional manga translation**
+
+Select manga translation to enable vision as well. Try one English or Japanese page first. For Simplified Chinese lettering, send several pages in order or ask Jan to open the folder picker. You can approve a single call. Extract archives first.
+
+Uploaded batches go under `Jan/Data/Manga` in a per-job `图片_中文` folder. To append pages, send the new images in the same chat and ask to continue the batch. Use the latest output path. Folder jobs read top-level PNG, JPEG and WebP files in natural filename order and save to a sibling folder ending in `_中文`. Originals are preserved. Check any conflicts before renaming files.
+
+To resume, keep the same input and order or select the same folder again. Jan keeps local snapshots and translation records for this purpose. Chat requests can queue during translation. Review titles, small print and layout even when all pages were saved.
 
 Extract to a permanent folder and open Install.cmd. Choose one of three SC117 or four DealignAI models, then set the KV cache format, context window and optional Loop on the same page. Pick any additional features on page two and start the download. Select Crawl4AI to extract articles from pages opened in Cloak and read them by section. Cloak requires your own authorization. Use Start-Jan.cmd for future sessions.
 

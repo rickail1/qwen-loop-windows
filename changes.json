@@ -1,7 +1,10 @@
 {
-  "impact": "feature",
+  "impact": "major",
   "components": [
     "jan",
+    "strata",
+    "manga",
+    "dave",
     "omni"
   ]
 }

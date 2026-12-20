@@ -2,6 +2,27 @@
   "schemaVersion": 1,
   "tools": [
     {
+      "id": "manga",
+      "name": "Manga Translator UI",
+      "kind": "漫画翻译",
+      "description": "日英漫画嵌字汉化。支持单页试译、多图和目录批量翻译，逐页保存，可续译。",
+      "directory": "Plugins/MangaTranslator",
+      "url": "https://github.com/hgmzhn/manga-translator-ui",
+      "runtime": "job",
+      "toggle": true,
+      "caller": "在 Jan 发图或请它打开漫画目录选择器。续译时沿用原图和顺序。",
+      "requiresFiles": [
+        "Plugins/MangaTranslator/packaging/python/python.exe",
+        "Plugins/MangaTranslator/manga_translator/__main__.py",
+        "Plugins/MangaTranslator/models/inpainting/lama_large_512px.ckpt",
+        "Plugins/MangaTranslator/models/detection/mangalens.pt"
+      ],
+      "updateSources": [
+        "https://github.com/hgmzhn/manga-translator-ui/releases"
+      ],
+      "feature": "manga"
+    },
+    {
       "id": "dave",
       "name": "DAVE",
       "kind": "图片计数",

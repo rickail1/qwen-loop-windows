@@ -32,6 +32,10 @@ def count(photo, examples=None):
     from models import dave
     from utils.arg_parser import get_argparser
 
+    # Pinned DAVE reshapes every in1d result to the input shape. NumPy 2.4
+    # removed in1d. This process runs one job and exits.
+    if not hasattr(dave.np, "in1d"):
+        dave.np.in1d = dave.np.isin
     torch.set_num_threads(4)
     torch.set_num_interop_threads(1)
     mode = ["--use_query_pos_emb","--pre_norm"] if examples else ["--zero_shot"]

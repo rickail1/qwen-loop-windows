@@ -23,6 +23,43 @@ const exaPolicy = [
   "If Exa reports a rate limit, stop calling Exa for this turn and say which facts could not be verified. For broader research or additional lookups, use Cloak if the user has enabled it and the request permits it.",
 ].join(" ");
 
+const attachmentSession = require("./attachment-session.cjs");
+
+// Jan owns approval, cancellation and persistence. The SDK sees schemas only.
+// Bind the handler to the actual event, never to a model-supplied name or ID alone.
+function clientTools(native,local) {
+  const tools={...native}, handlers=new Map();
+  for(const [name,{execute,...schema}] of Object.entries(local)){
+    if(Object.hasOwn(native,name))continue;
+    handlers.set(name,execute);
+    tools[name]=schema;
+  }
+  return {tools,bind(stream){
+    return stream.pipeThrough(new TransformStream({transform(event,out){
+      if(event.type==="tool-input-available"&&!event.providerExecuted&&handlers.has(event.toolName)){
+        event={...event};
+        Object.defineProperty(event,Symbol.for("jan.qwen.execute"),{value:handlers.get(event.toolName)});
+      }
+      out.enqueue(event);
+    }}));
+  }};
+}
+
+const thread="_threadId-BBUM6HYW.js";
+async function loadThread(page,replaceOne){
+  const source=await page.evaluate(async name=>{
+    const response=await fetch("/assets/"+name);
+    if(!response.ok)throw Error("Jan thread unavailable");
+    return response.text();
+  },thread);
+  if(require("node:crypto").createHash("sha256").update(source).digest("hex")!=="4cce669742c4c75245430af2497f49dd65ed45eba59723ca222a37200cc3f7cc")
+    throw Error("Jan thread build mismatch");
+  const marker="if(Bs.has(I))return await to(I,p.input,";
+  return replaceOne(source,marker,`const runLocal=p[Symbol.for("jan.qwen.execute")];
+    if(runLocal)return {content:await runLocal(p.input,{toolCallId:p.toolCallId,abortSignal:AbortSignal.any([K,w])})};
+    `+marker);
+}
+
 function patchProvider(source,filename,replaceOne) {
   if (filename === avatar) {
     const logo = "data:image/png;base64,"+readFileSync(join(__dirname,"assets/qwen-local.png")).toString("base64");
@@ -40,9 +77,34 @@ function patchProvider(source,filename,replaceOne) {
     const marker='this.lastUserMessage=ai(t.messages);';
     source=replaceOne(source,marker,marker+
       `if(a===${quote(provider)}&&i===${quote(model)}&&u.base_url===${quote(endpoint)}&&window.__omniChat){
-        const stream=await window.__omniChat(t,()=>{if(O.getState().currentStreamThreadId===s)O.getState().setCurrentStreamThreadId(void 0)});
+        const stream=await window.__omniChat(t,()=>{if(O.getState().currentStreamThreadId===s)O.getState().setCurrentStreamThreadId(void 0)},()=>O.getState().currentStreamThreadId===s);
         if(stream)return stream;
       }`);
+    // A local model restart discards its Responses item cache. Let Jan serialize
+    // its existing history, including client tool calls, on every managed send.
+    source = replaceOne(source,'...Y?{providerOptions:Y}:{},experimental_repairToolCall:',
+      `...managedLocal?{providerOptions:{...Y,openai:{...Y?.openai,store:false,include:["reasoning.encrypted_content"]}}}:Y?{providerOptions:Y}:{},experimental_repairToolCall:`);
+    // Scope local tools to one send. Leave Jan's shared MCP registry alone.
+    source = replaceOne(source,'return ja(fe,S=>vt.has(S)', 'return ja(clients?clients.bind(attachment.deliver(fe)):fe,S=>vt.has(S)');
+    source = replaceOne(source,'tools:te?this.tools:void 0,toolChoice:',
+      `tools:te?localTools:void 0,toolChoice:`);
+    source = replaceOne(source,'L=Object.keys(this.tools).length>0,',
+      `managedLocal=a===${quote(provider)}&&i===${quote(model)}&&u.base_url===${quote(endpoint)},
+        attachment=managedLocal?(${attachmentSession.toString()})(t,be,this.serviceHub):undefined,
+        drawing=managedLocal?await window.__omniTools?.(t,be):undefined,
+        clients=managedLocal?(${clientTools.toString()})(this.tools,
+        {...drawing,...attachment.tools,local_workload:{
+          description:"查询本机推理负载和活动附件任务类型。仅在需要了解当前状态时查询。全机运行数可能包含发起查询的推理，不能判定具体会话、完成情况或保证后续不中断。",
+          inputSchema:be({type:"object",properties:{},additionalProperties:false}),
+          execute:async()=>{
+            try{
+              const response=await fetch("http://127.0.0.1:8091/jan/workload",{cache:"no-store",signal:AbortSignal.timeout(1800)});
+              if(response.ok)return {...await response.json(),
+                scope:"瞬时计数可能含本次查询。槽位按推理请求分配，整批漫画不独占。聊天可在页间或非推理阶段穿插，同时请求才可能排队。绘图需另行释放模型。不能推断其他会话或保证后续不中断。"};
+            }catch{}
+            return {error:"当前负载未知"};
+          }
+        }}):null,localTools=clients?.tools??this.tools,L=Object.keys(localTools).length>0,`);
     source = replaceOne(source,'if(e==="openai"){const r=o?Na[o]',
       `if(e==="openai"||(e===${quote(provider)}&&t?.id===${quote(model)})){const r=o?Na[o]`);
     source = replaceOne(source,'m=await fa(u,f,i,a,l);',
@@ -64,4 +126,4 @@ function patchProvider(source,filename,replaceOne) {
   return source;
 }
 
-module.exports = {assets,patchProvider};
+module.exports = {assets,patchProvider,thread,loadThread,clientTools};

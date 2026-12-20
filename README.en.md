@@ -2,7 +2,7 @@
 
 **Run Qwen4-35B-A3B on your own GPU in Windows.** Choose a model and the tools you want. The installer downloads the files, sets up the inference engine, and opens Jan so you can start chatting. Once setup is complete, you can chat offline and use the optional tools to read PDFs and ask questions about images.
 
-[Download for Windows x64](https://github.com/rickail1/qwen-loop-windows/releases/download/v1.5.0/Qwen-Loop-Windows-v1.5.0-windows-x64.zip) · [What’s new in v1.5.0](RELEASE-v1.5.0.en.md) · [简体中文](README.md)
+[Download for Windows x64](https://github.com/rickail1/qwen-loop-windows/releases/download/v2.0.0/Qwen-Loop-Windows-v2.0.0-windows-x64.zip) · [What’s new in v2.0.0](RELEASE-v2.0.0.en.md) · [简体中文](README.md)
 
 **System requirements** — 64-bit Windows (x64), an NVIDIA GPU with a driver that supports CUDA 13, and WebView2.
 
@@ -19,13 +19,21 @@ Extract the entire ZIP file to the folder where you want to keep Qwen Loop. Doub
 
 Already have one of the original DealignAI GGUF files listed above? Put it in the `models` folder inside your installation directory. The installer will verify the file and reuse it if it matches.
 
-![Model settings in the setup wizard](setup-model-v1.5.0.png)
+![Model settings in the setup wizard](setup-model-v2.0.0.png)
 
 ### 2. Pick your add-ons
 
-![Optional tools in the setup wizard](setup-tools-v1.5.0.png)
+![Optional tools in the setup wizard](setup-tools-v2.0.0.png)
 
 **What goes online?** Web searches need an internet connection. Context7 sends the library name and a short question to its service. The first time you use Serena with a programming language, it may need to download a language server.
+
+**Optional manga translation**
+
+Select manga translation to enable vision as well. Try one English or Japanese page first. For Simplified Chinese lettering, send several pages in order or ask Jan to open the folder picker. You can approve a single call. Extract archives first.
+
+Uploaded batches go under `Jan/Data/Manga` in a per-job `图片_中文` folder. To append pages, send the new images in the same chat and ask to continue the batch. Use the latest output path. Folder jobs read top-level PNG, JPEG and WebP files in natural filename order and save to a sibling folder ending in `_中文`. Originals are preserved. Check any conflicts before renaming files.
+
+To resume, keep the same input and order or select the same folder again. Jan keeps local snapshots and translation records for this purpose. Chat requests can queue during translation. Batch lettering uses local Chinese word segmentation when available and falls back to standard wrapping. Check names, titles, small print and layout against the originals. The glossary check only covers recorded terms.
 
 ### 3. Start chatting
 

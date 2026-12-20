@@ -71,6 +71,7 @@ catalog = read("Plugins/tool-catalog.json")["tools"]
 rules = json.loads((repo / "components.json").read_text())
 selected = args.components or ["jan"] + [t["id"] for t in catalog]
 todo = set().union(*(rules[k] for k in selected))
+run(node,tests / "attachment-session.cjs")
 if plan.get("omni"):
     run(root / "Plugins/QwenWeb/runtime/node.exe", tests / "omni.cjs")
     if plan.get("advanced"):

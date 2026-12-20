@@ -7,7 +7,7 @@ const crypto = require("node:crypto");
 const {spawn} = require("node:child_process");
 const readline = require("node:readline");
 const {modelStatus, requestModel, closeSession, showJan, report} = require("./session.cjs");
-const {assets:providerAssets, patchProvider} = require("./qwen-provider.cjs");
+const {assets:providerAssets, patchProvider, thread, loadThread} = require("./qwen-provider.cjs");
 const {pdfMode} = require("./tool-inventory.cjs");
 const {checkUiBuild} = require("./check-ui-build.cjs");
 
@@ -78,6 +78,11 @@ const server = http.createServer(async (req,res) => {
   }
   if (req.headers["x-jan-pdf-key"] !== key) return json(res,403,{error:"本机 PDF 接口会话已失效。"});
   try {
+    const visual=/^\/visual\/([a-f0-9]{32}\.png)$/.exec(req.url);
+    if(visual && req.method==="GET"){
+      const bytes=await fsp.readFile(path.join(jan,"VisualResults",visual[1]));
+      return json(res,200,{image:bytes.toString("base64")});
+    }
     if (req.url === "/qwen/status" && req.method === "GET") {
       return json(res,200,{...await modelStatus(),omni:omni.enabled(),advanced:omni.advanced()&&fs.existsSync(docs),drawing:omni.busy(),web:omni.web()});
     }
@@ -191,7 +196,7 @@ function replaceOne(text, needle, replacement) {
 }
 
 async function connect() {
-  if (!process.argv.includes("--attach")) {
+  if (!app && !process.argv.includes("--attach")) {
     app = spawn(path.join(jan,"App/Jan-Desktop.exe"),[],{
       windowsHide:true,detached:true,stdio:"ignore",cwd:jan,
       env:{...process.env,JAN_DATA_ROOT:path.join(jan,"State"),JAN_DATA_FOLDER:path.join(jan,"Data"),WEBVIEW2_USER_DATA_FOLDER:path.join(jan,"WebView"),
@@ -257,6 +262,10 @@ async function main() {
   }
   await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
   const endpoint=`http://127.0.0.1:${server.address().port}`;
+  await bindWebView(endpoint);
+}
+
+async function bindWebView(endpoint, retry=true) {
   const b=await connect();
   const ctx=b.contexts()[0];
   if(!ctx) throw new Error("Jan WebView context unavailable.");
@@ -265,10 +274,18 @@ async function main() {
     localStorage.setItem("default-assistant-id", "qwen-loop");
     localStorage.setItem("qwen-package-profile-v1", "1");
   });
-  if (uiCompatible) await ctx.route(url=>url.origin===origin && (providerAssets.has(path.posix.basename(url.pathname)) || parsers.has(path.posix.basename(url.pathname))),async route=>{
+  const page=ctx.pages().find(x=>x.url().startsWith(origin)) || ctx.pages()[0] ||
+    await ctx.waitForEvent("page",{timeout:60000});
+  await page.waitForURL(url=>url.origin===origin,{timeout:60000});
+  let threadSource;
+  if(uiCompatible){
+    try{threadSource=await loadThread(page,replaceOne);}
+    catch(error){uiCompatible=false;report("Jan UI adapter disabled. "+error.message);}
+  }
+  if (uiCompatible) await ctx.route(url=>url.origin===origin && (url.pathname==="/assets/"+thread || providerAssets.has(path.posix.basename(url.pathname)) || parsers.has(path.posix.basename(url.pathname))),async route=>{
     const filename=path.posix.basename(new URL(route.request().url()).pathname);
     try {
-      let source=await fsp.readFile(path.join(__dirname,"assets",filename),"utf8");
+      let source=filename===thread?threadSource:await fsp.readFile(path.join(__dirname,"assets",filename),"utf8");
       if (providerAssets.has(filename)) source=patchProvider(source,filename,replaceOne);
       if (filename!==attachments && !parsers.has(filename)) {
         await route.fulfill({body:source,contentType:"text/javascript; charset=utf-8"});
@@ -299,9 +316,20 @@ async function main() {
       await route.abort().catch(()=>{});
     }
   });
-  const page=ctx.pages().find(x=>x.url().startsWith(origin)) || ctx.pages()[0] ||
-    await ctx.waitForEvent("page",{timeout:60000});
-  await page.waitForURL(url=>url.origin===origin,{timeout:60000});
+  // A live CDP connection can miss WebView interception during cold start.
+  // Verify the actual module before reloading, while the user has no chat to replay.
+  if (uiCompatible) {
+    const patched=await page.evaluate(async name=>{
+      const r=await fetch("/assets/"+name,{cache:"no-store"});
+      return r.ok && (await r.text()).includes("window.__janPdfParse");
+    },attachments);
+    if (!patched) {
+      if (!retry) throw Error("Jan WebView did not receive the checked UI adapter.");
+      report("Jan UI adapter missing before reload. Reconnecting to the same WebView.");
+      await b.close(); // Disconnect Playwright from the externally owned Jan process.
+      return bindWebView(endpoint,false);
+    }
+  }
   await page.reload({waitUntil:"domcontentloaded"});
   if (uiCompatible) {
     await page.waitForFunction(()=>typeof window.__janPdfParse==="function",undefined,{timeout:20000});

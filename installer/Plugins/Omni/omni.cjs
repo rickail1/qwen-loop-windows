@@ -34,8 +34,11 @@ module.exports = function createOmni({root,modelStatus,requestModel}) {
       if(phase==="stopped" && await fetch("http://127.0.0.1:8091/health",{signal:AbortSignal.timeout(1500)}).then(()=>true).catch(()=>false))
         throw Error("请先停止独立运行的 Strata。");
       if (phase==="running") {
-        const status = await fetch("http://127.0.0.1:8091/status",{signal:AbortSignal.timeout(2500)}).then(r=>r.json());
-        if (status.busy!==false || status.queued!==0) throw Error("请等待对话完成后再绘图。");
+        const status=await fetch("http://127.0.0.1:8091/jan/workload",{
+          headers:{Origin:"http://tauri.localhost"},signal:AbortSignal.timeout(2500)
+        }).then(r=>r.json());
+        if(status.running!==0||status.queued!==0||status.attachment_jobs?.length!==0)
+          throw Error("绘图会暂停聊天模型，请等当前对话或附件任务完成后再绘图。");
         if (closing || task.cancel) throw Error("已取消。");
         requestModel("stop");
         resume = true;

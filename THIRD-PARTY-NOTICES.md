@@ -33,3 +33,7 @@
 ## Omni
 
 选装组件由安装器直接从上游下载，包括 [ComfyUI 0.39.0](https://github.com/Comfy-Org/ComfyUI/tree/v0.39.0)、[Omni](https://huggingface.co/chatrlabs/Qwen-Image-2.1-Uncensored-Omni-Quantized) 和 [配套权重](https://huggingface.co/Comfy-Org/Qwen-Image-2.1)。模型遵循 [Qwen Research License](https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE)，仅限非商业研究和评估。Built with Qwen.
+
+## 漫画翻译
+
+选装时下载 [Manga Translator UI 3.0.4](https://github.com/hgmzhn/manga-translator-ui/releases/tag/v3.0.4)、[检测和断行模型](https://www.modelscope.cn/models/hgmzhn/manga-translator-ui)、[背景修复权重](https://huggingface.co/dreMaz/AnimeMangaInpainting) 与 [HanLP](https://github.com/hankcs/HanLP) 字符表和配置。各资源的来源和校验值见 [依赖清单](installer/setup/public-dependencies.json)。

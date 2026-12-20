@@ -1,6 +1,7 @@
 """Per-installation attachment tool settings shared by Strata and Jan."""
 
 import json
+from threading import Lock
 import os
 import time
 from contextlib import contextmanager
@@ -50,25 +51,71 @@ def attachment_command(kind,local_pdf):
     return [str(item) for item in paths]
 
 
+# Only expose tool IDs owned by this service, never paths, prompts or other chat data.
+_jobs = {}
+_job_lock = Lock()
+
+
+def workload_snapshot(svc):
+    with _job_lock:
+        jobs = [dict(job) for job in _jobs.values()]
+    with svc.status_lock:
+        return dict(sampled_at=time.strftime("%Y-%m-%d %H:%M:%S %z"),
+                    attachment_jobs=jobs, running=len(svc.live_reqs) or int(bool(svc.status.get("busy"))),
+                    queued=svc.status.get("queued",0), slots=max(1,int(getattr(svc.engine,"batch",0) or 0)))
+
+
+def workload_note(snapshot):
+    running, queued, slots = (snapshot[k] for k in ("running","queued","slots"))
+    jobs = snapshot["attachment_jobs"]
+    if not (running or queued or jobs):
+        return ""
+    capacity = ("当时没有空闲推理槽，新请求需要等槽位释放。" if running>=slots else "")
+    tasks = ("本服务当时正在实际执行的附件任务："+"、".join(j["name"] for j in jobs)+"。" if jobs else "")
+    return (f"历史采样 {snapshot['sampled_at']}（本请求入队前，回答时已过期）：{tasks}"
+            f"总推理槽位 {slots}，其他推理请求正在运行 {running}，排队 {queued}。{capacity}"
+            "本机请求共享推理资源，共用槽位可能增加等待时间或拖慢后续步骤。"
+            "任务跨步骤可能暂不使用模型。仅在相关时用日常语言解释对用户的影响，"
+            "当前状态须重新查询，无法保证任务持续执行或互不影响，也不推测归属、完成情况、暂停能力或剩余时间。")
+
+
+
 @contextmanager
-def tool_activity(tool):
+def tool_activity(tool, *, inference=None):
     entry = next((item for item in catalog() if item["id"] == tool and item.get("runtime") == "job"),None)
     if not entry:
-        yield
+        yield lambda *args: None
         return
     activity = STATE.parent / "activity"
     marker = activity / (uuid4().hex + ".json")
     temporary = marker.with_suffix(".tmp")
+    job = {"name":entry.get("name") or tool}
+    if inference:
+        job["与聊天共享推理槽的步骤"] = inference
+    next_update = 0
+    def refresh(saved=None,total=None):
+        nonlocal next_update
+        if saved is not None:
+            with _job_lock:
+                job.update(saved_pages=int(saved),total_pages=int(total))
+        if time.monotonic()<next_update:
+            return
+        next_update = time.monotonic()+60
+        try:
+            activity.mkdir(parents=True,exist_ok=True)
+            tools = [tool,*entry.get("requires",[])]
+            temporary.write_text(json.dumps({"pid":os.getpid(),"tools":tools,"expires":int(time.time())+180}),encoding="utf-8")
+            temporary.replace(marker)
+        except OSError:
+            pass
+    refresh()
+    with _job_lock:
+        _jobs[marker] = job
     try:
-        activity.mkdir(parents=True,exist_ok=True)
-        tools = [tool,*entry.get("requires",[])]
-        temporary.write_text(json.dumps({"pid":os.getpid(),"tools":tools,"expires":int(time.time())+180}),encoding="utf-8")
-        temporary.replace(marker)
-    except OSError:
-        pass
-    try:
-        yield
+        yield refresh
     finally:
+        with _job_lock:
+            _jobs.pop(marker,None)
         for path in (marker,temporary):
             try:
                 path.unlink(missing_ok=True)
@@ -95,6 +142,31 @@ def disabled_tools():
         if len(disabled) == before:
             break
     return frozenset(disabled)
+
+
+def attachment_status():
+    disabled = disabled_tools()
+    entries = {item["id"]:item for item in catalog()}
+    root = STATE.parent.parent.resolve()
+    def installed(path):
+        target = (root / path).resolve()
+        return target.is_relative_to(root) and target.is_file()
+
+    states = {}
+    for name in (*ATTACHMENT_TOOL.values(), "manga", "omni"):
+        entry = entries.get(name)
+        if not entry:
+            status = "未安装"
+        elif name in disabled:
+            status = "已停用"
+        elif any(not installed(path) for path in entry.get("requiresFiles", [])):
+            status = "缺少文件"
+        else:
+            status = "可用"
+        states[name] = status
+    if states["paddleocr"] != "可用" and states["pp-structure"] == "可用":
+        states["pp-structure"] = "依赖不可用"
+    return states
 
 
 def picture_plan(plan, disabled):

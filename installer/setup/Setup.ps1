@@ -107,6 +107,45 @@ function Install-CoreDependencies {
     }
 }
 
+function Install-Manga {
+    $app = Join-Path $root 'Plugins/MangaTranslator'
+    $spec = $public.manga[0]
+    if (!(Test-Path -LiteralPath $app)) {
+        $archive = Join-Path $PSScriptRoot $spec.file
+        Get-VerifiedFile $spec $archive
+        $stage = Join-Path $PSScriptRoot ("manga-" + [guid]::NewGuid())
+        & "$PSScriptRoot\7zip\7z.exe" x $archive "-o$stage" -y -bso0 -bsp0
+        if ($LASTEXITCODE -or !(Test-Path -LiteralPath "$stage/packaging/python/python.exe")) {throw '漫画组件解压失败。'}
+        Move-Item -LiteralPath $stage -Destination $app
+        Remove-Item -LiteralPath $archive
+    }
+    if (!(Test-Path -LiteralPath "$app/packaging/python/python.exe") -or
+        (Get-Content -LiteralPath "$app/packaging/VERSION" -Raw).Trim().TrimStart('v') -ne '3.0.4') {
+        throw '漫画插件目录已有不兼容的安装，已保留原文件。'
+    }
+    foreach ($asset in ($public.manga | Select-Object -Skip 1 | Where-Object { !$_.unpack })) {
+        Get-VerifiedFile $asset (Join-Path $app $asset.file)
+    }
+    # MTU loads its bundled segmenter offline. Keep existing model trees untouched.
+    $target = Join-Path $app 'models/rendering/hanlp'
+    if (Test-Path -LiteralPath $target) { return }
+    try {
+        $stage = Join-Path $PSScriptRoot ("linebreak-" + [guid]::NewGuid())
+        foreach ($asset in ($public.manga | Where-Object { $_.unpack })) {
+            $archive = Join-Path $PSScriptRoot $asset.file
+            Get-VerifiedFile $asset $archive
+            $out = Join-Path $stage $asset.unpack
+            & "$PSScriptRoot/7zip/7z.exe" x $archive "-o$out" -y -bso0 -bsp0
+            if ($LASTEXITCODE) { throw "无法解压 $($asset.file)" }
+        }
+        New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
+        Write-Utf8 "$stage/linebreak.ready" '1'
+        Move-Item -LiteralPath $stage -Destination $target
+    } catch {
+        Write-Warning "中文语义断行未安装，保留普通换行。$($_.Exception.Message)"
+    }
+}
+
 function Install-DaveWeights {
     $destination = Join-Path $root 'Plugins\DAVE\weights'
     $missing = @($public.dave.weights | Where-Object {
@@ -196,6 +235,7 @@ try {
             $plan = & "$PSScriptRoot/Wizard.ps1" $manifest $public $previous
         }
         if (-not $plan) {exit 20}
+        if ($plan.manga -and !$plan.vision) {throw '漫画翻译需要 Qwen 图片理解。'}
         foreach ($key in 'vramMiB','ramMiB') {
             if (($plan.$key -isnot [int] -and $plan.$key -isnot [long]) -or $plan.$key -lt 0 -or $plan.$key -gt 2147483647) {
                 throw "请重新选择预留显存和系统内存。无效参数 $key"
@@ -212,6 +252,7 @@ try {
         $assets = @(Get-ModelAssets $manifest $plan.tier $plan.loop $plan.vision)
         if ($plan.advanced -and !$plan.omni) {throw 'ComfyUI requires Omni'}
         $needed = if ($plan.omni) { 26GB } else { 0L }
+        if ($plan.manga) { $needed += 6GB }
         foreach ($asset in $assets) {
             $target = Join-Path "$root\models" $asset.file
             if (-not (Test-Path -LiteralPath $target)) {
@@ -243,6 +284,7 @@ try {
             if ($LASTEXITCODE) {throw 'Omni installation failed'}
         }
         & "$PSScriptRoot/Install-DeveloperTools.ps1" $root $python $plan $public
+        if ($plan.manga) {Install-Manga}
         if ($plan.dave) {Install-DaveWeights}
         if ($plan.ocr) {
         & $python -B "$PSScriptRoot\patch_paddle_paths.py"

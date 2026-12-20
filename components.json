@@ -24,6 +24,10 @@
     "layout",
     "browser"
   ],
+  "manga": [
+    "pic",
+    "chat"
+  ],
   "vision": [
     "pic"
   ],

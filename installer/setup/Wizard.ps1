@@ -3,7 +3,9 @@
 Add-Type -AssemblyName PresentationFramework
 [xml]$layout = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Wizard.xaml'))
 $win=[Windows.Markup.XamlReader]::Load([Xml.XmlNodeReader]::new($layout))
-foreach($name in 'vram','ram','first','second','scroll','next','back','total','source','tier','dealignTier','dealignSource','kv','ctx','loop','pdf','ocr','vision','yolo','dave','omni','advanced','cloak','crawl','context7','serena','jadx'){Set-Variable -Name "ui$name" -Value $win.FindName($name)}
+foreach($name in 'vram','ram','first','second','scroll','next','back','total','source','tier','dealignTier','dealignSource','kv','ctx','loop','pdf','ocr','vision','manga','yolo','dave','omni','advanced','cloak','crawl','context7','serena','jadx'){Set-Variable -Name "ui$name" -Value $win.FindName($name)}
+$mangaBytes=($Public.manga | Measure-Object -Property bytes -Sum).Sum
+$win.FindName('mangaSize').Text='{0:N2}' -f ($mangaBytes/1e9)
 $win.MaxHeight = [Windows.SystemParameters]::WorkArea.Height
 $win.MaxWidth = [Windows.SystemParameters]::WorkArea.Width
 function Update-Columns {
@@ -153,7 +155,7 @@ if($Previous){
  Set-Choice $uitier $Previous.tier
  Set-Choice $uikv $Previous.kv.ToUpperInvariant()
  Set-Choice $uictx (@($sizeMap.Keys|Where-Object {$sizeMap[$_] -eq $Previous.context})[0])
- foreach($name in 'loop','pdf','ocr','vision','yolo','dave','omni','advanced','cloak','crawl','context7','serena','jadx'){(Get-Variable "ui$name" -ValueOnly).IsChecked=[bool]$Previous.$name}
+ foreach($name in 'loop','pdf','ocr','vision','manga','yolo','dave','omni','advanced','cloak','crawl','context7','serena','jadx'){(Get-Variable "ui$name" -ValueOnly).IsChecked=[bool]$Previous.$name}
 }
 $uisource.Add_Click({Start-Process 'https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata'})
 $uidealignSource.Add_Click({Start-Process 'https://huggingface.co/dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF'})
@@ -176,6 +178,7 @@ function Show-Total {
  if($uijadx.IsChecked){$n+=$Public.jadxJar.bytes+$Public.jadxJava.bytes}
  foreach($v in $unique.Values){$n+=$v}
  foreach($a in $Manifest.tools){if(($uiocr.IsChecked -and $a.file -like 'Plugins/PaddleOCR/*') -or ($uiyolo.IsChecked -and $a.file -like 'Plugins/YOLOE/*')){$n+=$a.bytes}}
+ if($uimanga.IsChecked){$n+=$mangaBytes}
  if($uiomni.IsChecked){$n+=19300000000}
  if($uiadvanced.IsChecked){$n+=560000000}
  if($uidave.IsChecked){$n+=$Public.dave.bytes+$Public.daveVerification.bytes}
@@ -186,6 +189,9 @@ $uiocr.Add_Unchecked({$uipdf.IsEnabled=$true})
 $uiadvanced.Add_Checked({$uiomni.IsChecked=$true;$uiomni.IsEnabled=$false})
 $uiadvanced.Add_Unchecked({$uiomni.IsEnabled=$true})
 $uiomni.IsEnabled=!$uiadvanced.IsChecked
+$uimanga.Add_Checked({$uivision.IsChecked=$true;$uivision.IsEnabled=$false})
+$uimanga.Add_Unchecked({$uivision.IsEnabled=$true})
+if($uimanga.IsChecked){$uivision.IsChecked=$true;$uivision.IsEnabled=$false}
 $uidave.Add_Checked({$uiyolo.IsChecked=$true;$uiyolo.IsEnabled=$false})
 $uidave.Add_Unchecked({$uiyolo.IsEnabled=$true})
 $uicrawl.Add_Checked({$uicloak.IsChecked=$true;$uicloak.IsEnabled=$false})
@@ -194,7 +200,7 @@ if($uicrawl.IsChecked){$uicloak.IsChecked=$true}
 $uicloak.IsEnabled=!$uicrawl.IsChecked
 $uipdf.IsEnabled=!$uiocr.IsChecked
 $uiyolo.IsEnabled=!$uidave.IsChecked
-foreach($box in $uiloop,$uipdf,$uiocr,$uivision,$uiyolo,$uidave,$uiomni,$uiadvanced,$uicrawl,$uicontext7,$uiserena,$uijadx){$box.Add_Checked({Show-Total});$box.Add_Unchecked({Show-Total})}
+foreach($box in $uiloop,$uipdf,$uiocr,$uivision,$uimanga,$uiyolo,$uidave,$uiomni,$uiadvanced,$uicrawl,$uicontext7,$uiserena,$uijadx){$box.Add_Checked({Show-Total});$box.Add_Unchecked({Show-Total})}
 foreach($option in (Get-Options $uitier)){$option.Add_Checked({Show-Total})}
 $uiback.Add_Click({Show-Page $false})
 $uinext.Add_Click({
@@ -205,6 +211,6 @@ Show-Page $false
 Show-Total
 if($win.ShowDialog() -eq $true){
  $result=[ordered]@{vramMiB=$uivram.DataContext;ramMiB=$uiram.DataContext;tier=(Get-Choice $uitier);context=$sizeMap[(Get-Choice $uictx)];kv=(Get-Choice $uikv).ToLowerInvariant()}
- foreach($name in 'loop','pdf','ocr','vision','yolo','dave','omni','advanced','cloak','crawl','context7','serena','jadx'){$result[$name]=[bool](Get-Variable "ui$name" -ValueOnly).IsChecked}
+ foreach($name in 'loop','pdf','ocr','vision','manga','yolo','dave','omni','advanced','cloak','crawl','context7','serena','jadx'){$result[$name]=[bool](Get-Variable "ui$name" -ValueOnly).IsChecked}
  [pscustomobject]$result
 }
