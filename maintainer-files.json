@@ -5,6 +5,8 @@
   "README.md",
   "RELEASE-v2.0.0.en.md",
   "RELEASE-v2.0.0.md",
+  "RELEASE-v2.1.0.en.md",
+  "RELEASE-v2.1.0.md",
   "THIRD-PARTY-NOTICES.md",
   "build_installer.py",
   "changes.json",
@@ -23,6 +25,7 @@
   "tests/count.py",
   "tests/developer.py",
   "tests/omni.cjs",
+  "tests/test_execution.py",
   "tests/test_release.py",
   "tests/wizard.ps1",
   "versions.lock.json"

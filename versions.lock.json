@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "baseRelease": "1.5.0",
-  "baseline": "077f1a6e2c6ff80ce5d392cad32159c938d0281f",
+  "baseRelease": "2.0.0",
+  "baseline": "4ee5ab082b0b9acb58eee0a2142a1bae919a3b0c",
   "node": {
     "file": "node-v24.24.0-win-x64.zip",
     "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip",
@@ -250,7 +250,7 @@
     }
   },
   "chromium": "159.0.8154.58.1",
-  "candidate": "2.0.0",
+  "candidate": "2.1.0",
   "baseArchive": {
     "file": "Qwen-Loop-Windows-preview.2.zip",
     "sha256": "70e81c9a5583ccb11419a0b13ab69efcfe3e0d5f6ace7737445d5df7603db9f2",
@@ -258,7 +258,7 @@
   },
   "cleanTemplates": {
     "installer/Jan/Data/mcp_config.json": "d8e397af03b5b032f21d0aa967086f0c78b33c87b76f2e9898ae0a144df7de02",
-    "installer/Jan/Data/settings.json": "50d37d1e30862f82a00d286b726e2010e36844fb754e3c142ebb3ebf21e1d533",
+    "installer/Jan/Data/settings.json": "aac781ea490a208ff8a454f0e8ab0d68d78021211d2a4957e37d50a5ff0b5b4d",
     "installer/Jan/Data/store.json": "92658191431a2acdc028d3d46d8d2351b9e3c0d1242fb18f8f9844fc9798db5c",
     "installer/Jan/Data/assistants/qwen-loop/assistant.json": "0bce94969a3a318f29ddbce79fcc8292183c9bd59f27e428d05658fe0a202e8b"
   }

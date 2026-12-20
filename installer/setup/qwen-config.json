@@ -1,4 +1,5 @@
 {
+  "reasoning_loop_recovery": "stop",
   "exe": "@QWEN_ROOT@\\strata\\engine-0.1.77\\strata-q4-lite.exe",
   "args": [
     "--model",

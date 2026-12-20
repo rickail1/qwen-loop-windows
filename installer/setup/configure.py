@@ -121,6 +121,7 @@ def apply(selection):
     profile = portable(read_json(ROOT / "setup/strata-profile.json"))
     settings_path = ROOT / "Jan/Data/settings.json"
     settings = read_json(settings_path)
+    settings.setdefault("setting-chat-shell", json.dumps({"state": {"shellEnabled": True}, "version": 0}))
     store = json.loads(settings["model-provider"])
     state = store["state"]
 

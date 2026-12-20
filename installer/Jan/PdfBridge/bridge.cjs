@@ -78,6 +78,42 @@ const server = http.createServer(async (req,res) => {
   }
   if (req.headers["x-jan-pdf-key"] !== key) return json(res,403,{error:"本机 PDF 接口会话已失效。"});
   try {
+    if(req.url==="/prepare-python" && req.method==="POST"){
+      const id=(await body(req,64)).toString();
+      if(!/^[0-9a-f-]{36}$/.test(id))throw Error("无法识别当前会话");
+      const dir=path.join(jan,"Data","agent-workspace","threads",id);
+      if((await fsp.realpath(dir)).toLowerCase()!==dir.toLowerCase())throw Error("工作目录已改变");
+      const runtime=path.join(dir,".jan-python");
+      if(!fs.existsSync(runtime)){
+        // Never install through paths writable by the sandbox. Publish atomically.
+        const stage=await fsp.mkdtemp(path.join(__dirname,"python-stage-"));
+        try{
+          const dest=path.join(stage,"runtime");
+          await require("node:util").promisify(require("node:child_process").execFile)(
+            python,["-I",path.join(__dirname,"sandbox_python.py"),dest],{windowsHide:true,timeout:60000});
+          if(res.destroyed)return;
+          await fsp.rename(dest,runtime);
+        } finally {await fsp.rm(stage,{recursive:true,force:true})}
+      }
+      return json(res,200,{ready:true});
+    }
+    if(req.url==="/public-files" && req.method==="POST"){
+      const input=await body(req,512*1024);
+      if(res.destroyed)return;
+      const child=spawn(python,["-I",path.join(__dirname,"public_files.py")],
+        {windowsHide:true,timeout:300000,stdio:["pipe","pipe","ignore"]});
+      res.writeHead(200,{"Content-Type":"application/x-ndjson","Cache-Control":"no-store"});
+      child.stdout.pipe(res,{end:false});
+      const finish=code=>{
+        if(!res.writableEnded)res.end(code===0?"":JSON.stringify({error:"文件处理已停止或超时"})+"\n");
+      };
+      child.once("error",()=>finish(1));
+      child.once("close",finish);
+      res.once("close",()=>{if(child.exitCode===null)child.kill()});
+      child.stdin.on("error",()=>finish(1));
+      child.stdin.end(input);
+      return;
+    }
     const visual=/^\/visual\/([a-f0-9]{32}\.png)$/.exec(req.url);
     if(visual && req.method==="GET"){
       const bytes=await fsp.readFile(path.join(jan,"VisualResults",visual[1]));

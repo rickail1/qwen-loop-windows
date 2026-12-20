@@ -98,7 +98,10 @@ class ReleaseTests(unittest.TestCase):
                         "Plugins/tool-state.json":{"schemaVersion":1,"disabled":["manga"]}}
                 for name,data in keep.items():
                     cfg.write_json(root/name,data)
-                for enabled,vision in ((False,True),(True,False),(False,False)):
+                key = "setting-chat-shell"
+                template = cfg.read_json(ROOT/"installer/Jan/Data/settings.json")
+                self.assertIs(json.loads(template[key])["state"]["shellEnabled"], True)
+                for enabled, vision, expected_shell in ((False, True, True), (True, False, False), (False, False, False)):
                     cfg.write_json(root/"setup/install-options.json",dict(
                         vision=vision,loop=True,cloak=False,manga=enabled,ocr=enabled,pdf=enabled,
                         yolo=enabled,dave=enabled,omni=enabled,vramMiB=512,ramMiB=1024))
@@ -109,7 +112,12 @@ class ReleaseTests(unittest.TestCase):
                         self.assertEqual(name in tools,enabled)
                     for name,data in keep.items():
                         self.assertEqual(cfg.read_json(root/name),data)
-                    state = json.loads(cfg.read_json(settings)["model-provider"])["state"]
+                    saved = cfg.read_json(settings)
+                    self.assertIs(json.loads(saved[key])["state"]["shellEnabled"], expected_shell)
+                    if expected_shell:
+                        saved[key] = json.dumps({"state":{"shellEnabled":False},"version":0})
+                        cfg.write_json(settings, saved)
+                    state = json.loads(saved["model-provider"])["state"]
                     self.assertEqual(state["providers"][1],providers[1])
                     compile(server.read_bytes(),str(server),"exec")
 

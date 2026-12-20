@@ -34,10 +34,42 @@
       ...options, cache: "no-store",
       headers: {"X-Jan-Pdf-Key": key, ...(options?.headers ?? {})},
     });
+    if(response.headers.get("content-type")==="application/x-ndjson"){
+      const reader=response.body.pipeThrough(new TextDecoderStream()).getReader();
+      const status=document.createElement("aside");
+      status.setAttribute("role","status");
+      status.style.cssText="position:fixed;top:94px;right:24px;z-index:60;background:var(--background);color:var(--foreground);border:1px solid #8885;border-radius:10px;padding:8px 12px;font-size:13px";
+      status.textContent="正在准备文件…";
+      document.body.append(status);
+      let pending="",result;
+      try{
+        for(;;){
+          const {value,done}=await reader.read();
+          if(done)break;
+          const lines=(pending+value).split("\n");
+          pending=lines.pop();
+          for(const line of lines){
+            const info=JSON.parse(line);
+            if(info.error)throw Error(info.error);
+            if(info.total)status.textContent="已保存并校验 "+info.savedCount+" / "+info.total+" · 失败 "+info.failedCount;
+            else result=info;
+          }
+        }
+        if(!result)throw Error("未收到文件核对结果");
+        return result;
+      }finally{status.remove();reader.releaseLock()}
+    }
     const packet = await response.json();
     if (!response.ok || packet.error) throw new Error(packet.error || "Jan 本机接口暂不可用。");
     return packet;
   }
+
+  window.__qwenPreparePython=(thread,signal)=>call("/prepare-python",{
+    method:"POST",signal,body:thread
+  });
+  window.__qwenPublicFiles=(input,signal)=>call("/public-files",{
+    method:"POST",signal,headers:{"Content-Type":"application/json"},body:JSON.stringify(input)
+  });
 
   const control = document.createElement("div");
   control.id = "jan-qwen-service";

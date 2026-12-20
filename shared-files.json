@@ -9,22 +9,34 @@
   },
   "installer/Jan/PdfBridge/bridge.cjs": {
     "mode": "adapter",
-    "host": "219b782c8f1907102552910be2015fcad9c666bdf10071a5cdc931398705c986",
-    "source": "b1d69930831f5308fb95d7d83a44f55aab0cdaad023a3dfe5a27d2e9c0f9304b"
+    "host": "83c5dce7666e4a6b942a0e4479f5cc23b8dcd6488cceae47f925d273e4b76a26",
+    "source": "cd5bc87fa257c4aae403f7b4c6436225602afd2eddd99403f90c795403db867d"
   },
   "installer/Jan/PdfBridge/check-ui-build.cjs": {
     "mode": "common",
     "source": "5cc4b881b88e7121cc042dbe4228006c5ebb2cfec8f1e43a411023d5a56367fb"
   },
+  "installer/Jan/PdfBridge/execution.cjs": {
+    "mode": "common",
+    "source": "b049e71fce2ac04f21c3a170640b2b9a3809abfe8d4d4ec67e60768a5c104771"
+  },
+  "installer/Jan/PdfBridge/public_files.py": {
+    "mode": "common",
+    "source": "e100f69f517383aef53a2fcff6d31554a1f3c6590a2369c9f7ca51beaddc8649"
+  },
   "installer/Jan/PdfBridge/qwen-provider.cjs": {
     "mode": "adapter",
-    "host": "f2e12e26b855f008331622ec1e1d59990fadbac61634bd97840d61ebf102917f",
-    "source": "690f6fed18fe4eb52c42706122230a6e1f8a52dcaea44de9e8c923cb60eedfdc"
+    "host": "6d9a9ff061aba80b7b5356501fafce37bd123dceb5a3d830017da9b40be9c42c",
+    "source": "92bf0fd6dfd8333ee91c61b4f5bdee059f7cda4c2646b93fb58307f00226159c"
   },
   "installer/Jan/PdfBridge/renderer.js": {
     "mode": "adapter",
-    "host": "0f9db8fc5e00ca1144712c2fc57c6b7e22e9f5b86a256d3f1c61e8d402f142aa",
-    "source": "5cc76869da065cce02a8ea4dbe45f0cf37405ded57a1899c97834d6889965eb5"
+    "host": "d01699ead32e657adf035f0903b383d06d5c3a817fcfd70d44f5ba26e8e2a9d8",
+    "source": "d7c7d69a2ad45a7644a8195df2882de1e7187fc0e3093cceb40137adcce63e1b"
+  },
+  "installer/Jan/PdfBridge/sandbox_python.py": {
+    "mode": "common",
+    "source": "9d23fab564fbcf9933cf5ccba5ecdaa572833456245a61d18b8d5e1579230777"
   },
   "installer/Jan/PdfBridge/session.cjs": {
     "mode": "adapter",
