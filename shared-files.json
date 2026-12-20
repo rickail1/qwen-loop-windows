@@ -5,12 +5,12 @@
   },
   "installer/Jan/PdfBridge/attachment-session.cjs": {
     "mode": "common",
-    "source": "736cc83842d8f564bd6345a6111609103d07c78f56c92b950b08d7a2be937a50"
+    "source": "025c327d1549318e0d7763b659c262697c1a0314560caa7a9328ff0d2a2f7346"
   },
   "installer/Jan/PdfBridge/bridge.cjs": {
+    "host": "03bb3b280bc95e781dc773591e368a71accb72ff8f8692d53788bfea7171f0d2",
     "mode": "adapter",
-    "host": "83c5dce7666e4a6b942a0e4479f5cc23b8dcd6488cceae47f925d273e4b76a26",
-    "source": "cd5bc87fa257c4aae403f7b4c6436225602afd2eddd99403f90c795403db867d"
+    "source": "b324c6c1d0d8b4c16ef607f3da581d36fae11de891af6a66aee3152f5e9459e6"
   },
   "installer/Jan/PdfBridge/check-ui-build.cjs": {
     "mode": "common",
@@ -18,48 +18,64 @@
   },
   "installer/Jan/PdfBridge/execution.cjs": {
     "mode": "common",
-    "source": "b049e71fce2ac04f21c3a170640b2b9a3809abfe8d4d4ec67e60768a5c104771"
+    "source": "f92f1e27cd8d51ff7ad79ec38e1bfabfb306633f75d4c44ccd1cc086f7e7784f"
+  },
+  "installer/Jan/PdfBridge/intake-ui.js": {
+    "mode": "common",
+    "source": "d2b9fcf2bbbef0d42a06e090d3e0f421ef3066a8c854465ac5fd2e88fc5406e3"
+  },
+  "installer/Jan/PdfBridge/intake.cjs": {
+    "mode": "common",
+    "source": "a8b4a87a1a0c558849c5d7b5579ff5662a472ed0fd83e347de48394f9e7065a5"
+  },
+  "installer/Jan/PdfBridge/intake.py": {
+    "mode": "common",
+    "source": "0e9a501354018f6a46a2051d568446a0f67840a75c8131502489b20721392b32"
   },
   "installer/Jan/PdfBridge/public_files.py": {
     "mode": "common",
-    "source": "e100f69f517383aef53a2fcff6d31554a1f3c6590a2369c9f7ca51beaddc8649"
+    "source": "b5c4b0a133434ec5d0d501b503fbee450721d44b29e2acdbe65ca5fba720af3f"
   },
   "installer/Jan/PdfBridge/qwen-provider.cjs": {
+    "host": "4c5675bfde98d89c8f34a35c2cfb894504d468219b6fa19e02283c3653d3ecf2",
     "mode": "adapter",
-    "host": "6d9a9ff061aba80b7b5356501fafce37bd123dceb5a3d830017da9b40be9c42c",
-    "source": "92bf0fd6dfd8333ee91c61b4f5bdee059f7cda4c2646b93fb58307f00226159c"
+    "source": "2b2eab283af73f5a24ff0b1d117ed9ec66329f3fd77200b706401149b33f0928"
   },
   "installer/Jan/PdfBridge/renderer.js": {
+    "host": "c3052f3122c14ec9e5f061fe1c49c17f90a6c71769e8be7d53873ba12f1472fe",
     "mode": "adapter",
-    "host": "d01699ead32e657adf035f0903b383d06d5c3a817fcfd70d44f5ba26e8e2a9d8",
-    "source": "d7c7d69a2ad45a7644a8195df2882de1e7187fc0e3093cceb40137adcce63e1b"
+    "source": "67e13aa83a64f8c804d7d3e1277784ad72fa2d79944609ed21caacb1b60839df"
   },
   "installer/Jan/PdfBridge/sandbox_python.py": {
     "mode": "common",
     "source": "9d23fab564fbcf9933cf5ccba5ecdaa572833456245a61d18b8d5e1579230777"
   },
   "installer/Jan/PdfBridge/session.cjs": {
+    "host": "9a96c0d2f2a4271abad828310bd59f069ba0347903d2db36daa9573fb431034e",
     "mode": "adapter",
-    "host": "41a7a641d5fdb348cd8065aec1c3a43d5c5e1860142620887b4e810fccfb325e",
-    "source": "d36f611cb3d82d24e83d33286192bb14eac6afd8249ef1189a34a63495079cda"
+    "source": "d0659169518e8dd6c8b03ce897d632f476120222553261eda878026837e34ba3"
   },
   "installer/Jan/PdfBridge/show-jan.py": {
     "mode": "common",
     "source": "c8d866e0d22305cff842302af1daeab1320aad6864c85d3d1b8ec0a3906039cd"
   },
   "installer/Jan/PdfBridge/tool-inventory.cjs": {
-    "mode": "adapter",
     "host": "94bb58b13ef63bdb17f6069be42af50bbbe98b4fe486509528da4b85e4755cc0",
+    "mode": "adapter",
     "source": "80fc52fb7d535b74fd0f53e99e1df4c7b6549ede79244dc2bc607d0314d622fb"
   },
+  "installer/Jan/PdfBridge/web_material.py": {
+    "mode": "common",
+    "source": "316f933dea08ccaee054a2aeb70d00e0b584651b6b738b335283bc2352e03e63"
+  },
   "installer/Jan/PdfBridge/worker.py": {
-    "mode": "adapter",
     "host": "38240938ab25e0594555a3eee315cd49f4658ee7dd38d282292ad2537063cdc5",
+    "mode": "adapter",
     "source": "72df85935262a143cbdd55ad79702fa080535690e7467704ff453cda5fd647f9"
   },
   "installer/Jan/Start-Jan.cmd": {
-    "mode": "adapter",
     "host": "c5b0df63011dd8dd1955aabbde98132db01fca0205253c7f67d609dcb63f2ecc",
+    "mode": "adapter",
     "source": "ca3754c90b9a7a7c00882c884c871e4bdb1e5fa7ec1b9aa51652515d489cc30b"
   },
   "installer/Plugins/Crawl4AI/article_reader.py": {
@@ -67,8 +83,8 @@
     "source": "bd9893f640d2866f6dd4c60474f8f29c91a19dc6d87cc945560cb015aca616fd"
   },
   "installer/Plugins/Crawl4AI/extract.py": {
-    "mode": "adapter",
     "host": "560e2b8f7134fc654e5e8aaa0747262e23614e67693b90cbff464f905e64e5b1",
+    "mode": "adapter",
     "source": "fd4bdba50fdc47ef64d6d9ea4aea97f7807704bf150ba1440bb1c5c1c93f3536"
   },
   "installer/Plugins/DAVE/count.py": {
@@ -76,8 +92,8 @@
     "source": "a9a17bca2f2c5f3e2c3ff81070bd889bd5600fe520fafde41c7d6b0e08fa8ffe"
   },
   "installer/Plugins/JanDevTools/server.py": {
-    "mode": "adapter",
     "host": "15a271ff28f93eeeccb0dd43b0f42918258affa374f4888c375fe048e6340fd0",
+    "mode": "adapter",
     "source": "5370783aea0e797506f1402783e390f8d663d6c71a270d28ae4bf645c24d8c1e"
   },
   "installer/Plugins/Manage-Plugins.ps1": {
@@ -89,8 +105,8 @@
     "source": "b2163f8f11d851d82903d8b680d82340f4df7af9e0dde522ddbdb488f7c6c793"
   },
   "installer/Plugins/Manager/Plugin-Operations.ps1": {
-    "mode": "adapter",
     "host": "d6987e55fb6d8ee224c904adb96d972b24d7dd3392da0a9acc5a4ba7bec1397b",
+    "mode": "adapter",
     "source": "f3cf43f892f024ad508d2f91f9ab1f02714de43cb28c3db28865eb632ec8ba43"
   },
   "installer/Plugins/Manager/Window.ps1": {
@@ -130,14 +146,14 @@
     "source": "72b48fcd276eaf6c436b9116f50d301c2c9bfb60ef90f9789bb3f049c450dabe"
   },
   "installer/Plugins/QwenWeb/browser_session.py": {
-    "mode": "adapter",
     "host": "e67cb079c5c1fb9228bd23a96bf7d919595e5095f9d862674b648e4a4b10721b",
+    "mode": "adapter",
     "source": "ccda93514862abefdedcf543c5f4151bac65b695e23ac56c75e63daeb10e4fe1"
   },
   "installer/Plugins/QwenWeb/safe_browser.py": {
+    "host": "90232505ffb592b78a06b362086eb0ee953e3aec42dfb1d6d3261afcd0f87fba",
     "mode": "adapter",
-    "host": "d8aaa7b837ada2d3cf087b34ce1ff595579add39dc2afa7d50bb086a5895c6cb",
-    "source": "83ed23a2a311a88546a73395d7e3df24c5662c008a56b152c4b7a16f20883bda"
+    "source": "cf1ac944092fecec8e665f17cfbb47d27067149f65795f15a7a28ada3c549ee2"
   },
   "installer/Plugins/Start-Plugin-Manager.cmd": {
     "mode": "common",
@@ -148,22 +164,22 @@
     "source": "c00a4ac886d42227d852c6438d7c9511c60b67673716f230b71f296dce2c35aa"
   },
   "installer/Start-Jan.cmd": {
-    "mode": "adapter",
     "host": "5c103ee9a1c2a039467810ca6f3526fdf7be5ca147fec353b9f419cbc4604845",
+    "mode": "adapter",
     "source": "6b6de8edc384b1fa97263f5849a00f902a62a07080d80af0cea1b7f1d6510432"
   },
   "installer/models/Start-Strata-Loop.cmd": {
-    "mode": "adapter",
     "host": "f27423297689949a4475553dc667ceb4b3dbd20c5857ff36cd6477f4ab3f0f39",
+    "mode": "adapter",
     "source": "5201dec732352775c817f05725a5be67c25e56f5c38e1cae164ee1109bc39e6e"
   },
   "installer/setup/control-overlay/serve/jan_manga.py": {
     "mode": "common",
-    "source": "e89bff82c2b6a861f83f43301f01b184f420ca19cf8ffd2471fe375100170bf8"
+    "source": "0b6bc3efbb8ff6c93aa31dc0dbfd339549524f0d1dfdea585c9f238cefbf1c35"
   },
   "installer/setup/control-overlay/serve/jan_pictures.py": {
     "mode": "common",
-    "source": "e68139d7551b8897e2d2b8681db0c358d717ad7a00ce1f544ef6ce783ff31209"
+    "source": "51a1eea7f6f6836d8f04418cb1dafe0b84622177db2fc0f73e9e7aee9d4a5111"
   },
   "installer/setup/control-overlay/serve/responses.py": {
     "mode": "common",
@@ -191,7 +207,7 @@
   },
   "overlays/DealignAI/serve/server.py": {
     "mode": "common",
-    "source": "a5e3118400b6978b114b39db7fba772c5dbc528bb83f1d690a9177e54cd1b02a"
+    "source": "dd72fa2b6a4415c62633a8f5278ed7eeb8f2bd0157176657b7756c15612708ca"
   },
   "overlays/DealignAI/serve/web/app.js": {
     "mode": "common",

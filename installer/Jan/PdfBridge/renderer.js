@@ -122,6 +122,18 @@
   new MutationObserver(loadLocalImages).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["src"]});
   loadLocalImages();
 
+  // Schedule against elapsed seconds, independently of status requests.
+  function elapsedClock(start, render) {
+    let timer;
+    function update() {
+      const ms=Math.max(0,Date.now()-start);
+      if(render(Math.floor(ms/1000))!==false)
+        timer=setTimeout(update,1000-ms%1000);
+    }
+    update();
+    return ()=>clearTimeout(timer);
+  }
+  let stopStartupClock,stopMangaClock;
   const originalChat=window.__omniChat;
   let generation=0;
   window.__omniChat=async (t,done,isActive)=>{
@@ -142,20 +154,28 @@
       const line=msg+" · 已用 "+seconds+" 秒";
       if(line!==last){box.textContent=line;last=line;}
     };
-    async function tick(){
+    function active(){
       const busy=!document.querySelector('[data-testid="send-message-button"]');
       seen ||= busy;
       if(id!==generation||t.abortSignal?.aborted||!control.isConnected||
          (isActive?!isActive():(seen&&!busy||Date.now()-started>4000&&!seen))||
          (route.startsWith('/threads/')&&route!==location.pathname)){
-        box.remove();return;
+        box.remove();return false;
       }
+      return true;
+    }
+    const stopClock=elapsedClock(started,()=>{
+      if(!active())return false;
       draw();
+    });
+    async function tick(){
+      if(!active()){stopClock();return;}
       if(model.phase==="running"){
         try{
           const r=await fetch("http://127.0.0.1:8091/jan/progress",{cache:"no-store",signal:AbortSignal.timeout(1800)});
           if(r.ok){
             const s=await r.json();
+            if(!active()){stopClock();return;}
             const count=s.generated>0?" · 已生成 "+s.generated+" tokens":"";
             if(s.stage) phase=s.stage+(s.stage.includes("整页翻译")?count:"");
             else if(s.phase==="reading") phase="正在读取上下文"+(s.read?" · "+s.read.join(" / ")+" tokens":"");
@@ -166,7 +186,8 @@
           }
         }catch{}
       }
-      setTimeout(tick,900);
+      if(active())setTimeout(tick,900);
+      else stopClock();
     }
     void tick();
   };
@@ -190,7 +211,14 @@
     const queue=next.work?.queued;
     const text = [activity,
       queue?"本机等待 "+queue:""].filter(Boolean).join(" · ");
-    if (label.textContent !== text) label.textContent = text;
+    stopStartupClock?.();
+    stopStartupClock=undefined;
+    if(next.phase==="starting" && next.startedAt){
+      stopStartupClock=elapsedClock(next.startedAt,seconds=>{
+        const line=text+" · "+seconds+" 秒";
+        if(label.textContent!==line)label.textContent=line;
+      });
+    }else if (label.textContent !== text) label.textContent = text;
     dot.style.background = next.phase === "running" ? "#24a269"
       : ["starting","stopping"].includes(next.phase) ? "#c68821" : "#8c939e";
     const canStart = next.phase === "stopped";
@@ -200,9 +228,20 @@
     action.hidden = action.disabled || !!next.drawing;
     const caption = canStop ? "停止 Qwen" : "启动 Qwen";
     if (action.textContent !== caption) action.textContent = caption;
-    const error = next.failure || "";
-    if (detail.textContent !== error) detail.textContent = error;
-    detail.hidden = !error;
+    stopMangaClock?.();
+    stopMangaClock=undefined;
+    if (next.manga && Number.isFinite(next.mangaStartedAt) && next.failure===next.manga) {
+      detail.hidden=false;
+      stopMangaClock=elapsedClock(next.mangaStartedAt,seconds=>{
+        if(!control.isConnected)return false;
+        const line=next.manga+" · 已用 "+seconds+" 秒";
+        if(detail.textContent!==line)detail.textContent=line;
+      });
+    } else {
+      const error=next.failure||"";
+      if(detail.textContent!==error)detail.textContent=error;
+      detail.hidden=!error;
+    }
   }
 
   async function readWork(){
@@ -266,15 +305,7 @@
   mountModelControl();
   setInterval(refreshModel,2000);
 
-  const documentTypes = new Set("__JAN_DOCUMENT_TYPES__");
-  window.__janCanDropDocument = file => documentTypes.has(file.name.toLowerCase().split(".").pop());
-  window.__janDropDocument = async file => {
-    const result = await call("/import?name=" + encodeURIComponent(file.name), {
-      method:"POST", headers:{"Content-Type":"application/octet-stream"}, body:file,
-    });
-    return result.path;
-  };
-
+  /*INTAKE*/
   const wait = () => new Promise(resolve => setTimeout(resolve, 650));
   const clean = text => text.replace(/\u0000/g, "")
     .split(/\r?\n/).map(line => line.replace(/[^\S\r\n]{3,}/g, "  ").trimEnd()).join("\n")

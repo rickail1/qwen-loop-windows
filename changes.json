@@ -2,6 +2,7 @@
   "impact": "feature",
   "components": [
     "jan",
-    "strata"
+    "strata",
+    "manga"
   ]
 }

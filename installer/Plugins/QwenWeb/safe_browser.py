@@ -48,10 +48,21 @@ def browser_raw(name,args):
    hub.close()
   hub=McpHub({'pw':{'command':str(ROOT/'runtime/node.exe'),'args':[str(ROOT/'node_modules/@playwright/mcp/cli.js'),'--cdp-endpoint',endpoint,'--isolated','--no-webmcp','--image-responses','omit','--codegen','none','--timeout-navigation','25000'],'cwd':str(ROOT)}},{'timeout_s':45,'image_results':False,'max_result_chars':6000000})
   hub.start(wait=True)
+  hub.qwen_page_opened=False
   hub_endpoint=endpoint
+ # A fresh MCP connection can initially point at a different chat's tab.
+ if name in ('browser_snapshot','browser_evaluate') and not hub.qwen_page_opened:
+  raise ValueError('Open a research page first. For this chat’s private tab use web_material.')
+ if name=='browser_tabs' and args.get('action')=='new':
+  hub.qwen_page_opened=False
  res=hub.call('pw__'+name,args)
- if not res['ok']: raise ValueError(res['text'])
- return res['text']
+ if name=='browser_tabs' and args.get('action')=='new' and res['ok']:
+  hub.qwen_page_opened=True
+ if not res['ok']:
+  code=re.search(r'ERR_[A-Z_]+',res['text'])
+  raise ValueError(code.group() if code else 'CloakBrowser operation failed')
+ # Never include the other open tabs, browser diagnostics or local output paths.
+ return re.sub(r'(?ms)^### (?:Open tabs|Events|Ran Playwright code|Downloads)\b.*?(?=^### |\Z)','',res['text'])
 SEARCH_ENGINES = {
  'bing': 'https://www.bing.com/search?q=',
  'google': 'https://www.google.com/search?q=',
@@ -289,7 +300,11 @@ def main():
      progress_token=rid
     progress_count=0
     try: result={'content':[{'type':'text','text':call(params['name'],params.get('arguments',{}))}]}
-    except Exception as e: result={'isError':True,'content':[{'type':'text','text':str(e)}]}
+    except Exception as e:
+     message=str(e) if isinstance(e,ValueError) else 'CloakBrowser operation unavailable'
+     if re.search(r'(?i)(127\.0\.0\.1|localhost|devtools/browser|[a-z]:\\)',message):
+      message='CloakBrowser connection unavailable'
+     result={'isError':True,'content':[{'type':'text','text':message}]}
     finally: progress_token=None
    elif method=='ping':result={}
    else: raise ValueError('Unsupported method')

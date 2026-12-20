@@ -19,7 +19,7 @@ from build_installer import read_source
 class DeliveryTests(TestCase):
     def test_sources_included(self):
         files = read_source()
-        for name in ("execution.cjs", "sandbox_python.py", "public_files.py"):
+        for name in ("execution.cjs", "sandbox_python.py", "public_files.py", "intake.cjs", "intake.py", "intake-ui.js"):
             data = files["installer/Jan/PdfBridge/" + name]
             local = ROOT.parent / "Jan/PdfBridge" / name
             if local.is_file():
@@ -35,6 +35,30 @@ class DeliveryTests(TestCase):
                     "file:///x", "https://x:y@example.org", "https://example.org:4433"):
             with self.subTest(url=url), self.assertRaises(ValueError):
                 delivery.request(url)
+
+    def test_workspace_retry_partial_and_conflict(self):
+        def source(thread, name):
+            if name == "missing.txt":
+                raise FileNotFoundError(2, "missing", "private-workspace")
+            stream = BytesIO(name.encode())
+            stream.length = len(name)
+            return stream
+
+        data = dict(folder="batch", thread="test", files=[dict(name="missing.txt")])
+        with TemporaryDirectory() as directory, patch.object(delivery, "workspace_file", source):
+            root = Path(directory)
+            result = delivery.download(data, root)
+            self.assertIsNone(result["directory"])
+            self.assertFalse((root/"batch").exists())
+            self.assertNotIn("private-workspace", str(result))
+            data["files"].extend(dict(name=n) for n in ("a.txt", "b.txt"))
+            result = delivery.download(data, root)
+            self.assertEqual(result["directory"], "batch")
+            self.assertEqual([f["name"] for f in result["saved"]], ["a.txt", "b.txt"])
+            self.assertEqual(len(result["failed"]), 1)
+            self.assertNotIn(directory, str(result))
+            self.assertFalse(delivery.download(data, root)["saved"])
+            self.assertEqual((root/"batch/a.txt").read_bytes(), b"a.txt")
 
     def test_new_only_and_verified(self):
         def response(url):

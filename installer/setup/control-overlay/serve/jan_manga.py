@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import time
 from tempfile import TemporaryDirectory
 from threading import Lock, Thread
 from queue import Queue, Empty
@@ -61,26 +62,61 @@ def reply(text):
     return text
 
 
+class _MangaFailure(RuntimeError):
+    """Safe, content-free error for the bridge."""
+
+
+class _OcrInterrupted(_MangaFailure):
+    pass
+
+
 def _stages(pipe, updates):
     # Only pass known milestones, never OCR or translated text.
     stages = {'Loading models':'正在加载漫画组件','Running text detection':'正在定位文字和气泡',
+              'Running text translation':'正在翻译文字',
+              'No pre-translation replacements made.':'正在准备译文',
               'Running ocr':'正在识别原文','Running mask refinement':'正在定位需要清除的原文',
               'Running inpainting':'正在消字并修复背景','Running rendering':'正在排版并嵌入中文'}
     with pipe:
         for line in pipe:
-            msg=line.strip().split('] ',1)[-1]
+            msg=re.sub(r'\x1b\[[0-9;]*m','',line).strip().rsplit('] ',1)[-1]
             match=re.search(r'Sending batch data with \d+ images?, (\d+) text regions',msg)
             if match:
                 updates.put(f'本地 Qwen 正在整页翻译 · {match[1]} 个文字区域')
+            elif msg.startswith("Running primary OCR with:"):
+                updates.put("正在识别原文")
             elif msg in stages:
                 updates.put(stages[msg])
 
 
 def _run(app,python,job,src,base,model,auth,cancelled,refresh):
+    try:
+        return (yield from _attempt(app,python,job,src,base,model,auth,cancelled,refresh))
+    except _OcrInterrupted as failure:
+        # Only retry a failed recognition step, never a cancelled or rendered page.
+        if cancelled():
+            return False
+        models=app/"models/ocr"
+        if (not src.is_file() or (job/"result/page.png").exists() or
+                not all((models/name).is_file() for name in ("ocr-ctc.ckpt","alphabet-all-v5.txt"))):
+            raise
+        print(f"[jan-manga] {failure} switching to local CTC",flush=True)
+        yield "首次识别中断，正在用备用识别器重试一次"
+        if cancelled():
+            return False
+        try:
+            return (yield from _attempt(app,python,job,src,base,model,auth,cancelled,refresh,backup=True))
+        except _MangaFailure as retry:
+            raise _MangaFailure(f"备用识别重试未完成。{retry}") from retry
+
+
+def _attempt(app,python,job,src,base,model,auth,cancelled,refresh,backup=False):
     folder = str(job)
     output = job / 'result'
     config = job / 'job.json'
     cfg = json.loads((app/'config/config-example.json').read_text('utf-8-sig'))
+    if backup:
+        cfg["ocr"]["ocr"]="48px_ctc"
     cfg.update(force_simple_sort=True,use_custom_api_params=False)
     cfg['translator'].update(translator='openai_hq',target_lang='CHS',enable_streaming=False,
                              high_quality_prompt_path=None)
@@ -106,7 +142,7 @@ def _run(app,python,job,src,base,model,auth,cancelled,refresh):
                OPENAI_API_BASE=base+'/v1',OPENAI_MODEL=model,
                OPENAI_API_KEY=(auth or '').removeprefix('Bearer ') or 'local',
                OMP_NUM_THREADS='4',YOLO_CONFIG_DIR=folder,MPLCONFIGDIR=folder)
-    cmd = [str(python),'-s','-B','-c',_ENTRY,'local','-i',str(src),'-o',str(output),
+    cmd = [str(python),'-s','-B','-u','-c',_ENTRY,'local','-i',str(src),'-o',str(output),
            '--config',str(config),'--format','png','--attempts','1','--disable-onnx-gpu']
     with subprocess.Popen(cmd,cwd=app,env=env,stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE,stderr=subprocess.STDOUT,encoding="utf8",errors="replace",
@@ -114,18 +150,34 @@ def _run(app,python,job,src,base,model,auth,cancelled,refresh):
         updates = Queue()
         reader = Thread(target=_stages,args=(proc.stdout,updates),daemon=True)
         reader.start()
+        stage="正在启动识别组件"
+        changed=time.monotonic()
         try:
             while proc.poll() is None or reader.is_alive() or not updates.empty():
                 refresh()
                 if cancelled():
                     return False
                 try:
-                    yield updates.get(timeout=0.5)
+                    update=updates.get(timeout=0.5)
                 except Empty:
-                    yield None
+                    update=None
+                if update and update!=stage:
+                    stage=update
+                    changed=time.monotonic()
+                if src.is_file() and stage=="正在识别原文" and time.monotonic()-changed>120:
+                    raise _OcrInterrupted("识别原文超过120秒未进入下一阶段。")
+                yield ("备用识别 · "+update if backup and update else update)
         finally:
             if proc.poll() is None:
                 proc.kill()
+    if cancelled():
+        return False
+    if proc.returncode:
+        print(f"[jan-manga] stage={stage} exit={proc.returncode} backup={backup}",flush=True)
+        if src.is_file() and stage=="正在识别原文":
+            raise _OcrInterrupted(f"识别原文时组件退出（代码 {proc.returncode}）。")
+        if src.is_file():
+            raise _MangaFailure(f"漫画处理在「{stage}」阶段中断，退出代码 {proc.returncode}。")
     return proc.returncode == 0
 
 
@@ -133,13 +185,34 @@ def _png(data):
     return data.startswith(b'\x89PNG\r\n\x1a\n') and data.endswith(b'IEND\xaeB`\x82')
 
 
+def _redirected(path):
+    # Windows junctions and other reparse points can leave the approved directory.
+    return path.is_symlink() or bool(getattr(path.lstat(), "st_file_attributes", 0) & 0x400)
+
+
+def _local_directory(folder):
+    source = Path(folder)
+    if not source.is_absolute() or source.anchor.startswith("\\\\") or not source.name or ".." in source.parts:
+        raise ValueError("请选择本机漫画文件夹")
+    if os.name == "nt":
+        import ctypes
+        if ctypes.windll.kernel32.GetDriveTypeW(source.anchor) not in (2, 3, 6):
+            raise ValueError("请使用本机磁盘")
+        if any(p.endswith((" ", ".")) or ":" in p for p in source.parts[1:]):
+            raise ValueError("无效的文件夹名称")
+    for item in (*reversed(source.parents),source):
+        if _redirected(item):
+            raise ValueError("请使用普通目录")
+    if not source.is_dir():
+        raise ValueError("请选择本机漫画文件夹")
+    return source
+
+
 def _pages(folder, images):
     if folder:
-        source = Path(folder)
-        if not source.is_absolute() or source.anchor.startswith("\\\\") or not source.name or not source.is_dir():
-            raise ValueError("请选择本机漫画文件夹")
+        source = _local_directory(folder)
         paths = [p for p in source.iterdir() if p.suffix.lower() in (".png",".webp",".jpg",".jpeg")
-                 and not p.is_symlink() and p.is_file()]
+                 and not _redirected(p) and p.is_file()]
         paths.sort(key=lambda p:([int(x) if x.isdigit() else x.casefold() for x in re.split(r"(\d+)",p.name)],p.name))
         for path in paths:
             yield path.name,path.read_bytes()
@@ -294,7 +367,7 @@ def _batch(app,python,photos,media,base,model,auth,cancelled,folder,refresh):
         elif not src.exists():
             (stage/"input").rename(src)
     destination=Path(folder).with_name(Path(folder).name+"_中文") if folder else job/"图片_中文"
-    if destination.is_symlink() or getattr(destination,"is_junction",lambda:False)():
+    if destination.is_symlink() or (destination.exists() and _redirected(destination)):
         return {"error":"请使用普通输出目录"}
     destination.mkdir(exist_ok=True)
     output=job/"result"/src.name
@@ -381,7 +454,12 @@ def translate(photos, media, base, model, auth, cancelled, *, structured=False, 
             src = job / ('page.' + photo[1].split('/')[1])
             src.write_bytes(base64.b64decode(photo[2],validate=True))
             output = job / 'result'
-            success = yield from _run(app,python,job,src,base,model,auth,cancelled,refresh)
+            try:
+                success = yield from _run(app,python,job,src,base,model,auth,cancelled,refresh)
+            except _MangaFailure as failure:
+                return str(failure)
+            if cancelled():
+                return "漫画翻译已取消。"
             result = output / 'page.png'
             if not success or not result.is_file():
                 return '未生成译图。请检查图片是否有可识别的文字，以及漫画插件和本地模型是否可用。'

@@ -70,6 +70,17 @@ def workspace_file(thread, name):
     return stream
 
 
+def failure(error):
+    # OS exceptions can contain absolute workspace and desktop paths.
+    if isinstance(error, FileExistsError):
+        return "目标已存在，未覆盖，请使用新名称"
+    if isinstance(error, FileNotFoundError):
+        return "文件或目录不存在，请核对工作区根目录中的文件名及桌面位置"
+    if isinstance(error, OSError):
+        return f"读写或连接失败（{type(error).__name__}，错误码 {error.errno}）"
+    return str(error)[:180]
+
+
 def download(data, parent, progress=None):
     files=data["files"]
     if not isinstance(files,list) or not 1<=len(files)<=100:
@@ -81,13 +92,15 @@ def download(data, parent, progress=None):
     allowed={".jpg",".jpeg",".png",".webp",".gif",".pdf",".txt",".csv",".json",".md"}
     if any(Path(n).suffix.lower() not in allowed for n in names):
         raise ValueError("支持 JPG、PNG、WebP、GIF、PDF、TXT、CSV、MD 和 JSON")
-    folder.mkdir()
-    result={"directory":str(folder),"saved":[],"failed":[]}
+    local = "thread" in data
+    # Reserve before network access. Local batches may have no usable inputs.
+    if not local:
+        folder.mkdir()
+    result={"directory":None if local else folder.name,"saved":[],"failed":[]}
     left=256*1024*1024
     seen={}
     for n,item in zip(names,files):
         try:
-            local = "thread" in data
             with (workspace_file(data["thread"], n) if local else request(item["url"])) as response:
                 size=response.length
                 if size and size>min(left,64*1024*1024):
@@ -122,6 +135,9 @@ def download(data, parent, progress=None):
             digest=hashlib.sha256(buf).digest()
             if digest in seen:
                 raise ValueError("内容重复："+seen[digest])
+            if result["directory"] is None:
+                folder.mkdir()
+                result["directory"]=folder.name
             dest=folder/n
             if folder.is_symlink() or folder.is_junction():
                 raise ValueError("目标路径已改变")
@@ -138,7 +154,7 @@ def download(data, parent, progress=None):
             seen[digest]=n
             result["saved"].append(details)
         except Exception as error:
-            result["failed"].append({"name":n,"reason":str(error)[:180]})
+            result["failed"].append({"name":n,"reason":failure(error)})
         if progress:
             progress(len(result["saved"]),len(result["failed"]),len(files))
     return result
@@ -150,6 +166,6 @@ if __name__=="__main__":
     try:
         result=download(json.loads(sys.stdin.buffer.read()),desktop(),report)
     except Exception as error:
-        result={"error":str(error)[:250]}
+        result={"error":failure(error)}
     print(json.dumps(result),flush=True)
 

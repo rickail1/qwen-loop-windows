@@ -1,7 +1,7 @@
 "use strict";
 
 // Serialized into Jan's checked transport. Capture only this chat's user message.
-// Tool arguments cannot supply URLs, files, chat identifiers or output paths.
+// Bind images to Jan messages. Typed local folders require separate approval.
 function attachmentSession(request,schema,hub) {
   const turn=request.messages.findLastIndex(m=>m.role==="user");
   const imagesIn=m=>m?.parts?.filter(p=>p.type==="file"&&p.mediaType?.startsWith("image/")).map(f=>f.url)||[];
@@ -15,9 +15,9 @@ function attachmentSession(request,schema,hub) {
     }
     if(message.role!=="assistant")continue;
     for(const part of message.parts||[]){
-      if(part.type!=="tool-jan_manga_batch"||!part.output?.total)continue;
+      if(!["tool-jan_translate_manga","tool-jan_manga_batch"].includes(part.type)||!part.output?.total)continue;
       const source=part.input?.source;
-      if(source==="folder"){batch=[];continue;}
+      if(["folder","directory","picker"].includes(source)){batch=[];continue;}
       if(source!=="images"&&source!=="append")continue;
       const pages=source==="append"?batch.concat(latest):latest;
       batch=pages.length===part.output.total?pages:[];
@@ -36,15 +36,17 @@ function attachmentSession(request,schema,hub) {
         method:"POST",body:JSON.stringify(body),signal,cache:"no-store"});
       const result=await r.json();
       if(!r.ok||result.error)return {error:result.error||"处理失败"};
+      if(body.tool==="manga"&&body.image&&!/^[a-f0-9]{32}\.png$/.test(result.asset))
+        return {error:"没有收到可显示的译图，无法确认本页已完成。"};
       if(result.asset)pending.set(toolCallId,result.asset);
       return result;
     }catch(error){
       if(signal?.aborted)throw error;
-      return {error:"未收到本机处理结果，批量任务可用相同来源续译"};
+      return {error:"未收到本机处理结果，无法确认是否完成。"};
     }
   }
-  const sources={};
-  if(valid(images)&&images.length>1)sources.images=images;
+  const sources=Object.create(null);
+  if(valid(images))sources.images=images;
   let overlap=false;
   if(valid(batch)){
     if(images===used&&batch!==images)sources.resume=batch;
@@ -53,50 +55,108 @@ function attachmentSession(request,schema,hub) {
       sources.append=batch.concat(images);
     }
   }
-  tools.jan_manga_batch={
-    description:"将多页漫画作为一批按顺序嵌字汉化（日英转简中）。一次调用共享前页语境和术语，逐页保存到同一输出目录，可续译。folder 仅在用户选择目录方式后打开系统选择器，用户自行点选。聊天里的路径无法授权或用作输入，无需索取。不支持压缩包。"+
-      (sources.images?"images 单独处理"+origin+"的 "+images.length+" 张图。":"")+
-      (sources.append?"append 仅在用户要接着上批 "+batch.length+" 页时使用，追加"+origin+"的 "+images.length+" 张图。":"")+
-      (overlap?"注意：图片与上批有重复，append 会按原顺序保留重复页。未明确要重复时先核对。":"")+
-      (sources.resume?"resume 续译上批全部 "+batch.length+" 页。":"")+
-      (!Object.keys(sources).length?"用户也可直接发多张图片。":""),
-    inputSchema:schema({type:"object",properties:{source:{type:"string",enum:[...Object.keys(sources),"folder"]}},required:["source"],additionalProperties:false}),
-    execute:async({source},options)=>{
+  // The model can propose only a path present in the current user's text.
+  // Display the exact scope even if Jan remembers a general tool grant.
+  function approveDirectory(path,signal){
+    return new Promise(resolve=>{
+      if(signal?.aborted)return resolve(false);
+      const box=document.createElement("dialog");
+      box.className="m-auto max-w-lg rounded-xl border bg-background text-foreground p-5 shadow-xl backdrop:bg-black/40";
+      const info=document.createElement("p");
+      info.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto";
+      info.textContent="翻译这个文件夹里的图片？\n\n读取："+path+"\n保存："+path+"_中文\n\n只处理本层 PNG、JPEG、WebP，保留原图。";
+      const no=document.createElement("button"),yes=document.createElement("button");
+      no.textContent="取消";yes.textContent="允许本次翻译";
+      yes.className="ml-6 mt-4 rounded bg-primary text-primary-foreground px-3 py-2";
+      const cancel=()=>finish(false);
+      function finish(ok){
+        signal?.removeEventListener("abort",cancel);
+        box.remove();
+        resolve(ok);
+      }
+      no.onclick=cancel;box.oncancel=cancel;
+      yes.onclick=event=>{if(event.isTrusted)finish(true)};
+      box.append(info,no,yes);
+      document.body.append(box);
+      signal?.addEventListener("abort",cancel,{once:true});
+      try{box.showModal()}catch{cancel()}
+    });
+  }
+  const text=request.messages[turn]?.parts?.filter(p=>p.type==="text").map(p=>p.text).join("\n")||"";
+  tools.jan_translate_manga={
+    description:"翻译日文或英文漫画并把简体中文嵌回原图。可发一张或多张图片，也可直接发本机文件夹路径或自行选文件夹。单页返回聊天预览，多页按顺序保存，可续译。"+
+      (sources.images?origin+"有 "+images.length+" 张可直接翻译。":"当前无可用聊天图片。")+
+      (sources.append?"可追加到上批 "+batch.length+" 页。":"")+
+      (overlap?"追加会保留重复页。":"")+
+      (sources.resume?"可继续上批 "+batch.length+" 页。":""),
+    inputSchema:schema({type:"object",properties:{
+      source:{type:"string",enum:["images","directory","picker","append","resume"],
+        description:"images 聊天图片，directory 用户发来的文件夹路径，picker 用户要求手选目录，append 追加图片，resume 续译上批。"},
+      page:{type:"integer",minimum:1,description:"仅在 images 中选指定一页时填写，从 1 开始；省略处理全部。"},
+      directory:{type:"string",description:"仅 directory 填写当前用户消息中的完整本机目录路径。"}
+    },required:["source"],additionalProperties:false}),
+    execute:async({source,page,directory},options)=>{
+      const signal=options.abortSignal||request.abortSignal;
+      signal?.throwIfAborted();
+      if(page!=null&&source!=="images")return {error:"指定页码仅适用于聊天图片。"};
+      if(source==="directory"){
+        if(typeof directory!=="string"||!directory||!text.includes(directory))
+          return {error:"需要用户在本条消息提供完整文件夹路径。"};
+        const path=directory.replaceAll("/","\\").replace(/\\+$/,"");
+        if(!/^[a-z]:\\/i.test(path)||path.length>1024||path.slice(3).split("\\").some(
+          part=>!part||/[. ]$|[<>:"|?*\x00-\x1f\u202a-\u202e\u2066-\u2069]/.test(part)))
+          return {error:"请提供本机盘符下的普通文件夹。"};
+        if(!await approveDirectory(path,signal))return {cancelled:true};
+        signal?.throwIfAborted();
+        return execute({tool:"manga",directory:path},options);
+      }
+      if(source==="images"&&sources.images&&(page!=null||images.length===1))
+        return singlePage({image:page??1},options);
       if(Object.hasOwn(sources,source))return execute({tool:"manga",images:sources[source]},options);
-      if(source!=="folder")return {error:"该来源不可用。仅按当前工具列出的来源选择，不代切目录，不索取本机路径。",available:Object.keys(sources)};
+      if(source!=="picker"||current.length||directory)
+        return {error:"未执行翻译。请核对来源，手选目录需单独请求。",available:Object.keys(sources)};
       try{
         const selected=await hub.dialog().open({directory:true,multiple:false,
           title:"选择漫画文件夹 · 按文件名顺序翻译，保存到同级 _中文 目录"});
-        const directory=Array.isArray(selected)?selected[0]:selected;
-        if(typeof directory!=="string"||!directory)return {cancelled:true};
-        return execute({tool:"manga",directory},options);
-      }catch{return {error:"无法打开目录选择器，可改为直接发图"}}
+        const chosen=Array.isArray(selected)?selected[0]:selected;
+        if(typeof chosen!=="string"||!chosen||signal?.aborted)return {cancelled:true};
+        return execute({tool:"manga",directory:chosen},options);
+      }catch{return {error:"无法打开目录选择器，可直接发图片或本机目录路径。"}}
     }
   };
   if(!valid(images))return {tools,deliver:stream=>stream};
   // A repeated call in the same turn must not rerun a completed image job.
   const completed=new Map();
+  const inFlight=new Map();
   const keyOf=(tool,args)=>JSON.stringify([tool,args.image,args.reference,args.labels,args.masks,args.target]);
   const index={type:"integer",minimum:1,maximum:images.length};
+  function handler(name,key){
+    return async(args,{abortSignal,toolCallId})=>{
+      if(!Number.isInteger(args.image)||!images[args.image-1])return {error:"图片序号无效"};
+      if(args.reference!=null&&(!Number.isInteger(args.reference)||!images[args.reference-1]))return {error:"参考图序号无效"};
+      const body={tool:name,image:images[args.image-1],reference:images[args.reference-1],
+                  labels:args.labels,masks:args.masks,target:args.target};
+      const id=keyOf(key,args);
+      if(completed.has(id))return completed.get(id);
+      if(inFlight.has(id))return inFlight.get(id);
+      const task=execute(body,{abortSignal,toolCallId});
+      if(name==="manga")inFlight.set(id,task);
+      try{
+        const result=await task;
+        if(result.asset)completed.set(id,result);
+        return result;
+      }finally{inFlight.delete(id)}
+    };
+  }
+  const singlePage=handler("manga","jan_translate_manga");
   function add(name,description,options={}) {
     const key="jan_image_"+name.replace("-","_");
     tools[key]={
       description:description+"。"+origin+"共"+images.length+"张图，image从1开始。",
       inputSchema:schema({type:"object",properties:{image:index,...options},required:["image"],additionalProperties:false}),
-      execute:async(args,{abortSignal,toolCallId})=>{
-        if(!Number.isInteger(args.image)||!images[args.image-1])return {error:"图片序号无效"};
-        if(args.reference!=null&&(!Number.isInteger(args.reference)||!images[args.reference-1]))return {error:"参考图序号无效"};
-        const body={tool:name,image:images[args.image-1],reference:images[args.reference-1],
-                    labels:args.labels,masks:args.masks,target:args.target};
-        const id=keyOf(key,args);
-        if(completed.has(id))return completed.get(id);
-        const result=await execute(body,{abortSignal,toolCallId});
-        if(result.asset)completed.set(id,result);
-        return result;
-      }
+      execute:handler(name,key)
     };
   }
-  add("manga","仅供单页交付或试译（日英转简中），返回聊天预览，不保留跨页语境。多页一起交付请用 jan_manga_batch");
   add("paddleocr","提取图片文字");
   add("pp-structure","提取表格和版面");
   add("dave","密集重复物体计数与标注，target描述目标，候选数量不等于确切数量",{target:{type:"string"}});
@@ -110,19 +170,25 @@ function attachmentSession(request,schema,hub) {
       if(part.type==="text"&&part.text?.includes("/jan/visual/"))pending.clear();
       if(part.type?.startsWith("tool-")&&Object.hasOwn(tools,part.type.slice(5))&&part.toolCallId&&part.output?.asset){
         pending.set(part.toolCallId,part.output.asset);
-        if(part.input)completed.set(keyOf(part.type.slice(5),part.input),part.output);
+        if(part.type==="tool-jan_translate_manga"&&part.input?.source==="images")
+          completed.set(keyOf("jan_translate_manga",{image:part.input.page??1}),part.output);
+        else if(part.input)completed.set(keyOf(part.type.slice(5),part.input),part.output);
       }
     }
   }
   function deliver(stream){
     return stream.pipeThrough(new TransformStream({transform(part,out){
-      if(part.type==="text-end"&&pending.size){
+      if(pending.size&&["text-end","finish-step","finish"].includes(part.type)){
+        const standalone=part.type!=="text-end";
+        const id=standalone?"preview-"+pending.keys().next().value:part.id;
+        if(standalone)out.enqueue({type:"text-start",id});
         for(const asset of new Set(pending.values())){
           if(!/^[a-f0-9]{32}\.(png|jpg)$/.test(asset))continue;
           const url="http://127.0.0.1:8091/jan/visual/"+asset;
           const link=asset.endsWith(".png")?"![漫画中文译图]("+url+")\n\n[打开原尺寸译图]("+url+")":"[查看标注图]("+url+")";
-          out.enqueue({type:"text-delta",id:part.id,delta:"\n\n"+link});
+          out.enqueue({type:"text-delta",id,delta:"\n\n"+link});
         }
+        if(standalone)out.enqueue({type:"text-end",id});
         pending.clear();
       }
       out.enqueue(part);

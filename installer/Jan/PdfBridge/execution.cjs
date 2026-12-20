@@ -21,7 +21,7 @@ function permissions() {
       if(!full && !grants.get(thread)?.has(scope)){
         const choice=await ask();
         signal.throwIfAborted();
-        if(choice!=="once" && choice!=="thread")throw Error("用户拒绝了本次操作");
+        if(choice!=="once" && choice!=="thread")throw Error("用户拒绝了本次操作，未执行。尊重此决定，未经用户重新授权不要重复申请或绕行。");
         if(before!==revision)continue;
         if(choice==="thread"){
           if(!grants.has(thread))grants.set(thread,new Set());
@@ -75,7 +75,7 @@ function askShell(store,id,thread,signal,tool='shell'){
 function patchThread(source,replace){
   // Only our event-bound handler can skip the ordinary plugin prompt.
   for(const [event,needle] of [["p","const ue=Ns(I)?"],["t","!Ns(t.toolName)&&!_s"]]){
-    const bound='["run_python","save_public_files","deliver_files"].includes('+event+'.toolName)&&'+event+'[Symbol.for("jan.qwen.execute")]';
+    const bound='["run_python","save_public_files","deliver_files","import_attachments","web_material"].includes('+event+'.toolName)&&'+event+'[Symbol.for("jan.qwen.execute")]';
     source=replace(source,needle,event==="p"?"const ue=("+bound+")||Ns(I)?":"!("+bound+")&&!Ns(t.toolName)&&!_s");
   }
   return replace(source,'const ae=await Sr(I,p.input,e)',
@@ -84,7 +84,7 @@ function patchThread(source,replace){
 function patchTransport(source,replace){
   source=replace(source,'if(!r)return;const a=mt.getState();o==="allow-thread"?',
     'if(!r)return;if(r.execution){e(i=>{const l={...i.pending};delete l[s];return {pending:l}});r.resolve(o==="allow-thread"?"thread":o==="allow-once"?"once":false);return}const a=mt.getState();o==="allow-thread"?');
-  source=replace(source,'children:e("tools:toolApproval.needsApproval")','children:s.execution?(s.toolName==="deliver_files"?"导出当前会话文件 · 桌面新文件夹":s.toolName==="save_public_files"?"下载公开文件 · 桌面新文件夹（整批）":"运行命令 · 当前会话临时文件夹（无网络）"):e("tools:toolApproval.needsApproval")');
+  source=replace(source,'children:e("tools:toolApproval.needsApproval")','children:s.execution?(s.toolName==="web_material"?"访问本聊天网页资料 · 下载仅到当前工作区":s.toolName==="import_attachments"?"导入所列聊天原件 · 当前会话临时文件夹":s.toolName==="deliver_files"?"导出当前会话文件 · 桌面新文件夹":s.toolName==="save_public_files"?"下载公开文件 · 桌面新文件夹（整批）":"运行命令 · 当前会话临时文件夹（无网络）"):e("tools:toolApproval.needsApproval")');
   return replace(source,'n.jsx(z,{size:"sm",autoFocus:!0,onClick:()=>o(t,"allow-always")','!s.execution&&n.jsx(z,{size:"sm",autoFocus:!0,onClick:()=>o(t,"allow-always")');
 }
 function patchPicker(source,replace){
@@ -92,9 +92,9 @@ function patchPicker(source,replace){
     '\n;window.__qwenExecution??=('+permissions.toString()+')();\n'+QwenPermissionPicker.toString()+'\n';
 }
 function deliveryHandler(){
-  return 'if(runLocal&&["run_python","save_public_files","deliver_files"].includes(I)){const signal=AbortSignal.any([K,w]);'+
-    'try{return {content:await window.__qwenExecution.run(e,I==="run_python"?"scratch":JSON.stringify([I,p.input]),signal,'+
-    '()=>('+askShell.toString()+')(We,p.toolCallId,e,signal,I),check=>{const verify=()=>{check();if(!vr.getState().shellEnabled)throw Error("命令执行已关闭")};verify();return runLocal(p.input,{abortSignal:signal,thread:e,verify,shell:Sr})})}}'+
+  return 'if(runLocal&&["run_python","save_public_files","deliver_files","import_attachments","web_material"].includes(I)){const signal=AbortSignal.any([K,w]);'+
+    'try{return {content:await window.__qwenExecution.run(e,I==="run_python"?"scratch":JSON.stringify([I,p.input,runLocal.scope?.(p.input)]),signal,'+
+    '()=>('+askShell.toString()+')(We,p.toolCallId,e,signal,I),check=>{const verify=()=>{check();if(!vr.getState().shellEnabled)throw Error("命令执行已关闭")};verify();return runLocal(p.input,{abortSignal:signal,thread:e,verify,shell:Sr,watch:stop=>vr.subscribe(state=>{if(!state.shellEnabled)stop()})})})}}'+
     'catch(err){if(err.name==="AbortError")throw err;return {error:err.message||String(err)}}}';
 }
 async function runPython({code},{abortSignal,thread,verify,shell}){

@@ -7709,6 +7709,16 @@ def make_handler(svc: Service):
     jan_items = responses_api.LocalResponsesItems()
     jan_media = Path(__file__).resolve().parents[3] / "Jan" / "VisualResults"
     jan_active = {}  # guarded by svc.status_lock; never share a request's routing state
+    manga_notice = {"until":0.0, "text":""}
+
+    def manga_detail():
+        # Called under status_lock. Do not expose paths, chat content or OCR text.
+        now=time.monotonic()
+        jobs=[p for p in jan_active.values() if hasattr(p,"manga_started")]
+        if jobs:
+            job=min(jobs,key=lambda p:p.manga_started)
+            return f"漫画翻译 · {job.stage}",job.manga_epoch_ms
+        return (manga_notice["text"] if now<manga_notice["until"] else ""),None
 
     class Handler(BaseHTTPRequestHandler):
         timeout = PEER_STALL_S
@@ -7908,6 +7918,7 @@ def make_handler(svc: Service):
                         return
                     if gone and not done.is_set():
                         self._note(outcome="disconnected")
+                        cancel._jan_peer_closed=True
                         svc.note_client_disconnect(cancel)
                         return
 
@@ -7980,6 +7991,62 @@ def make_handler(svc: Service):
             self.end_headers()
             self.wfile.write(body)
 
+        def _manga_attachment(self,pictures,payload,base,cancel,headers):
+            # HTTP/1.0 close framing. Whitespace is valid before the final JSON
+            # object, so older clients using response.json() can also read it.
+            self.close_connection=True
+            self.send_response(200)
+            self.send_header("Content-Type","application/json")
+            self.send_header("Connection","close")
+            for name,value in headers.items():
+                self.send_header(name,value)
+            self.end_headers()
+            last=0.0
+            def cancelled():
+                nonlocal last
+                now=time.monotonic()
+                if not cancel.is_set() and now-last>=3:
+                    try:
+                        self.wfile.write(b" ")
+                        self.wfile.flush()
+                        last=now
+                    except OSError:
+                        cancel._jan_peer_closed=True
+                        cancel.set()
+                return cancel.is_set()
+
+            with svc.status_lock:
+                pictures.stage="正在读取漫画"
+                pictures.manga_epoch_ms=time.time_ns()//1_000_000
+                pictures.manga_started=time.monotonic()
+            try:
+                result=pictures.execute_attachment(payload,base,self.headers.get("Authorization"),
+                                                    svc.model_for({}),cancelled)
+            except Exception as exc:
+                print(f"[jan-manga] stage={pictures.stage} exception={type(exc).__name__}",flush=True)
+                result={"error":f"漫画处理在「{pictures.stage}」阶段中断，未确认交付。"}
+            try:
+                if not cancel.is_set():
+                    self.wfile.write(json.dumps(result,ensure_ascii=False).encode())
+                    self.wfile.flush()
+            except OSError:
+                cancel._jan_peer_closed=True
+                cancel.set()
+            if cancel.is_set():
+                reason="连接已断开" if getattr(cancel,"_jan_peer_closed",False) else "任务已取消"
+                notice=f"漫画翻译 · {reason} · 最后阶段：{pictures.stage}"
+            elif result.get("error"):
+                notice="漫画翻译未完成 · "+str(result["error"])[:120]
+            elif result.get("asset"):
+                notice="漫画译图已生成，已向 Jan 返回结果"
+            else:
+                notice=f"漫画翻译结束 · 已保存 {result.get('saved',0)}/{result.get('total',0)} 页"
+            with svc.status_lock:
+                manga_notice.update(text=notice,until=time.monotonic()+30)
+            print(f"[jan-manga] elapsed={time.monotonic()-pictures.manga_started:.1f}s "
+                  f"stage={pictures.stage} cancelled={cancel.is_set()} disconnected={getattr(cancel,'_jan_peer_closed',False)} "
+                  f"error={bool(result.get('error'))}",flush=True)
+
         def _authorized(self) -> bool:
             self.key_id = None                             # #5004: which configured key this request came with (None = keyless)
             if not svc.api_key:
@@ -8018,6 +8085,7 @@ def make_handler(svc: Service):
                     return self._json(200, workload_snapshot(svc),
                         {"Access-Control-Allow-Origin":origin,"Cache-Control":"no-store","Vary":"Origin"})
                 with svc.status_lock:
+                    manga,manga_start=manga_detail()
                     multiple = len(jan_active)>1
                     stage = "正在处理多个请求" if multiple else next((r.stage for r in jan_active.values()),"")
                     state = dict(svc.status)
@@ -8028,7 +8096,7 @@ def make_handler(svc: Service):
                     stage = f"本机推理队列中有 {queued} 个请求等待"
                 busy = not multiple and not queued and state.get("busy")
                 prefill = busy and state.get("first_token") is None
-                return self._json(200, {"stage":stage,
+                return self._json(200, {"stage":stage,"manga":manga,"mangaStartedAt":manga_start,
                     "phase":("reading" if prefill else state.get("phase") if busy else "idle"),
                     "read":getattr(svc.engine,"progress",None) if prefill else None,
                     "generated":state.get("generated",0) if busy else 0},
@@ -8568,6 +8636,8 @@ def make_handler(svc: Service):
                         with svc.status_lock:
                             jan_active[cancel] = pictures
                         base = f"http://127.0.0.1:{self.server.server_address[1]}"
+                        if payload.get("tool")=="manga":
+                            return self._manga_attachment(pictures,payload,base,cancel,headers)
                         result = pictures.execute_attachment(payload,base,self.headers.get("Authorization"),
                                                              svc.model_for({}),cancel.is_set)
                     except (OSError,ValueError,KeyError,TypeError,RecursionError):

@@ -17,7 +17,7 @@ const {chromium} = require(path.join(root, "Plugins/QwenWeb/node_modules/playwri
 const python = path.join(root, "strata/control-0.2.29/python/python.exe");
 const worker = path.join(__dirname, "worker.py");
 const scratch = path.join(__dirname, "jobs");
-const imports = path.join(jan, "Data", "DroppedDocuments");
+const intake=require("./intake.cjs");
 const pickerSource = fs.readFileSync(path.join(__dirname,"assets","DropdownModelProvider-BLNp8Lyp.js"),"utf8");
 const installOptions = JSON.parse(fs.readFileSync(path.join(__dirname,"../../setup/install-options.json"),"utf8"));
 const documentTypes = JSON.parse(pickerSource.match(/name:"Documents & Code",extensions:(\[[^\]]+\])/)[1]);
@@ -78,6 +78,23 @@ const server = http.createServer(async (req,res) => {
   }
   if (req.headers["x-jan-pdf-key"] !== key) return json(res,403,{error:"本机 PDF 接口会话已失效。"});
   try {
+    if(req.method==="POST" && ["/originals","/import-originals"].includes(req.url)){
+      const {thread,ids}=JSON.parse(await body(req,65536));
+      if(req.url==="/originals"){
+        const items=(await intake.originals(thread)).map(({id,name})=>({id,name}));
+        let web=false;
+        try{
+          const config=name=>JSON.parse(fs.readFileSync(path.join(root,"Plugins",name+".json"),"utf8").replace(/^\uFEFF/,""));
+          const entry=config("tool-catalog").tools.find(t=>t.id==="cloak");
+          web=!!entry?.requiresFiles?.every(f=>fs.existsSync(path.join(root,f)))&&!config("tool-state").disabled.includes("cloak");
+        }catch{}
+        return json(res,200,{items,web});
+      }
+      const abort=new AbortController();
+      res.once("close",()=>abort.abort());
+      if(res.destroyed)return;
+      return json(res,200,await intake.importOriginals(thread,ids,abort.signal));
+    }
     if(req.url==="/prepare-python" && req.method==="POST"){
       const id=(await body(req,64)).toString();
       if(!/^[0-9a-f-]{36}$/.test(id))throw Error("无法识别当前会话");
@@ -97,10 +114,10 @@ const server = http.createServer(async (req,res) => {
       }
       return json(res,200,{ready:true});
     }
-    if(req.url==="/public-files" && req.method==="POST"){
+    if(["/public-files","/web-material"].includes(req.url) && req.method==="POST"){
       const input=await body(req,512*1024);
       if(res.destroyed)return;
-      const child=spawn(python,["-I",path.join(__dirname,"public_files.py")],
+      const child=spawn(python,["-I","-B",path.join(__dirname,req.url==="/web-material"?"web_material.py":"public_files.py")],
         {windowsHide:true,timeout:300000,stdio:["pipe","pipe","ignore"]});
       res.writeHead(200,{"Content-Type":"application/x-ndjson","Cache-Control":"no-store"});
       child.stdout.pipe(res,{end:false});
@@ -120,7 +137,10 @@ const server = http.createServer(async (req,res) => {
       return json(res,200,{image:bytes.toString("base64")});
     }
     if (req.url === "/qwen/status" && req.method === "GET") {
-      return json(res,200,{...await modelStatus(),omni:omni.enabled(),advanced:omni.advanced()&&fs.existsSync(docs),drawing:omni.busy(),web:omni.web()});
+      const status=await modelStatus();
+      // The installed Jan control has a single detail line named "failure".
+      // Preserve actual service errors and the running phase of the model.
+      return json(res,200,{...status,failure:status.failure||status.manga||"",omni:omni.enabled(),advanced:omni.advanced()&&fs.existsSync(docs),drawing:omni.busy(),web:omni.web()});
     }
     if(req.url.startsWith("/omni/")){
       if(process.argv.includes("--attach")) throw Error("请通过正常启动入口使用绘图。");
@@ -179,28 +199,8 @@ const server = http.createServer(async (req,res) => {
       });
       return json(res,202,{id,digest});
     }
-    if (req.method === "POST" && req.url.startsWith("/import?") && req.headers["content-type"] === "application/octet-stream") {
-      const name = new URL(req.url,"http://127.0.0.1").searchParams.get("name") ?? "";
-      if (!name || name.length > 200 || /[<>:"/\\|?*\x00-\x1f]/.test(name) || /[. ]$/.test(name)
-          || !documentTypes.includes(name.toLowerCase().split(".").pop())
-          || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)) {
-        return json(res,415,{error:"此文件格式无法作为 Jan 文档附件。"});
-      }
-      const data = await body(req,200 * 1024 ** 2);
-      if (!data.length) return json(res,422,{error:"文件为空。"});
-      const digest = crypto.createHash("sha256").update(data).digest("hex");
-      const dir = path.join(imports,digest);
-      const file = path.join(dir,name);
-      await fsp.mkdir(dir,{recursive:true});
-      const stage = path.join(dir,crypto.randomUUID() + ".tmp");
-      await fsp.writeFile(stage,data,{flag:"wx"});
-      try {
-        await fsp.rename(stage,file);
-      } catch(error) {
-        await fsp.unlink(stage).catch(()=>{});
-        if (!fs.existsSync(file)) throw error;
-      }
-      return json(res,201,{path:file});
+    if(req.method==="POST" && ["/inspect","/stage","/retain","/discard"].includes(req.url.split("?")[0])){
+      return json(res,200,await intake.receive(req,body,python,documentTypes));
     }
     const match = /^\/(status|release)\/([a-f0-9-]{36})$/.exec(req.url);
     if (!match || !jobs.has(match[2])) return json(res,404,{error:"PDF 处理任务不存在。"});
@@ -211,8 +211,8 @@ const server = http.createServer(async (req,res) => {
       return json(res,200,{released:true});
     }
     if (action==="status" && req.method==="GET") {
-      const {message,done,pages,total,omitted,error}=job;
-      return json(res,error?422:200,{message,done,pages,total,omitted,error});
+      const {message,done,pages,total,omitted,error,ocrEngine}=job;
+      return json(res,error?422:200,{message,done,pages,total,omitted,error,ocrEngine});
     }
     return json(res,405,{error:"请求方式不支持。"});
   } catch (error) {
@@ -279,6 +279,7 @@ function finish(error) {
     server.close();
     server.closeAllConnections();
     await Promise.allSettled([
+      intake.release(),
       ...[...jobs.keys()].map(cleanJob),
       ...(app?.pid ? [closeSession()] : []),
     ]);
@@ -329,22 +330,16 @@ async function bindWebView(endpoint, retry=true) {
       }
       if(filename===attachments) {
         source=replaceOne(source,budget,budget.replace(";if(!r)try", "||sa(e.settings?.max_context_tokens?.controller_props?.value);if(!r)try"));
-        source=replaceOne(source,"wd=async()=>{var g;try{if(!gd)", "wd=async(givenPaths)=>{var g;try{if(!gd)");
-        source=replaceOne(source,'const P=await j.dialog().open({multiple:!0,filters:[{name:"Documents & Code"',
-          'const P=Array.isArray(givenPaths)?givenPaths:await j.dialog().open({multiple:!0,filters:[{name:"Documents & Code"');
-        source=replaceOne(source,"Mt=nt||ds||fr,Pd=", "Mt=nt||ds||fr||gd,Pd=");
-        source=replaceOne(source,'Dd=g=>{if(g.preventDefault(),g.stopPropagation(),$e(!1),!Mt)', 'Dd=async g=>{if(g.preventDefault(),g.stopPropagation(),$e(!1),!Mt)');
-        source=replaceOne(source,'H=P.filter(V=>!K.includes(V)&&!N.includes(V));if(H.length>0&&nt){const V=new DataTransfer;H.forEach(B=>V.items.add(B));const G={target:{files:V.files}};hs(G)}K.length>0&&kn(K),N.length>0&&ms(N)',
-          'H=P.filter(V=>!K.includes(V)&&!N.includes(V));const docs=[],images=[],unsupported=[];for(const file of H){const ext=file.name.toLowerCase().split(".").pop();if(["jpg","jpeg","png"].includes(ext)&&nt)images.push(file);else if(gd&&window.__janCanDropDocument(file))docs.push(file);else unsupported.push(file.name)}if(images.length){const data=new DataTransfer;images.forEach(file=>data.items.add(file));hs({target:{files:data.files}})}if(K.length)kn(K);if(N.length)ms(N);if(unsupported.length)De.error("以下文件无法作为附件添加",{description:unsupported.join("、")});if(docs.length){const paths=[];for(const file of docs){if(cs>0&&file.size>cs*1024*1024){De.error("文件超过附件大小限制",{description:file.name});continue}try{paths.push(await window.__janDropDocument(file))}catch(err){De.error("无法添加文档",{description:file.name+" · "+err.message})}}if(paths.length)await wd(paths)}');
+        source=intake.patchPicker(source,replaceOne);
       } else {
         const original=parsers.get(filename);
         const type=filename==="index-1h5KubUb.js"?"t":"n";
         source=replaceOne(source,original,`return await window.__janPdfParse(e,${type},(p,m)=>${original.startsWith("return await Z")?"Z":"ce"}("plugin:rag|parse_document",{filePath:p,fileType:m}))`);
       }
       const renderer=(await fsp.readFile(path.join(__dirname,"renderer.js"),"utf8"))
+        .replace("/*INTAKE*/",()=>fs.readFileSync(path.join(__dirname,"intake-ui.js"),"utf8"))
         .replace("__JAN_PDF_ENDPOINT__",endpoint).replace("__JAN_PDF_KEY__",key)
-        .replace("__USE_PDF_BRIDGE__", String(installOptions.pdf))
-          .replace('"__JAN_DOCUMENT_TYPES__"', JSON.stringify(documentTypes));
+        .replace("__USE_PDF_BRIDGE__", String(installOptions.pdf));
       source=renderer.replace("/*OMNI_UI*/",()=>omniUi)+"\n"+source;
       await route.fulfill({body:source,contentType:"text/javascript; charset=utf-8"});
     } catch(error) {

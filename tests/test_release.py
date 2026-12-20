@@ -246,6 +246,28 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(len(samples),3)
             self.assertEqual(samples[0],{"页":1,"文字块":2,"译文摘录":"A"*48})
 
+    def test_manga_directory_scope(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        with patch.object(sys,"path",[str(ROOT/"installer/setup/control-overlay"),*sys.path]):
+            from serve import jan_manga as manga
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            book=root/"漫画 1"
+            book.mkdir()
+            (book/"10.webp").write_bytes(b"10")
+            (book/"2.png").write_bytes(b"2")
+            (book/"note.txt").write_bytes(b"not an image")
+            (book/"sub").mkdir()
+            (book/"sub"/"1.png").write_bytes(b"sub")
+            self.assertEqual(list(manga._pages(str(book),[])),[("2.png",b"2"),("10.webp",b"10")])
+            for bad in (str(book.anchor),str(book/".."),"relative",r"\\server\share\folder"):
+                with self.assertRaises(ValueError):
+                    list(manga._pages(bad,[]))
+            with patch.object(manga,"_redirected",side_effect=lambda p:p==book):
+                with self.assertRaises(ValueError):
+                    list(manga._pages(str(book),[]))
+
     def test_manga_append(self):
         from tempfile import TemporaryDirectory
         from unittest.mock import patch
@@ -393,6 +415,10 @@ class ReleaseTests(unittest.TestCase):
                 req,_,_=router.prepare({"input":[source],"tools":[{"type":"function","name":n} for n in sdk]},
                                         "",None,"local",lambda:False)
                 self.assertEqual([t["name"] for t in req["tools"]],["local_workload","unrelated"])
+                current=["jan_translate_manga","local_workload","unrelated"]
+                req,_,_=router.prepare({"input":[source],"tools":[{"type":"function","name":n} for n in current]},
+                                        "",None,"local",lambda:False)
+                self.assertEqual([t["name"] for t in req["tools"]],current[1:])
             self.assertEqual(tool_policy.attachment_status()["manga"],"未安装")
             catalog = {"tools":[{"id":"manga","toggle":True,"requiresFiles":["missing"]}]}
             (Path(folder)/"tool-catalog.json").write_text(json.dumps(catalog))

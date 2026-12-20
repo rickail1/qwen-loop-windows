@@ -11,8 +11,13 @@
   "installer/Jan/PdfBridge/bridge.cjs",
   "installer/Jan/PdfBridge/check-ui-build.cjs",
   "installer/Jan/PdfBridge/execution.cjs",
+  "installer/Jan/PdfBridge/intake-ui.js",
+  "installer/Jan/PdfBridge/intake.cjs",
+  "installer/Jan/PdfBridge/intake.py",
   "installer/Jan/PdfBridge/jan-ui-build.json",
+
   "installer/Jan/PdfBridge/public_files.py",
+  "installer/Jan/PdfBridge/web_material.py",
   "installer/Jan/PdfBridge/qwen-provider.cjs",
   "installer/Jan/PdfBridge/renderer.js",
   "installer/Jan/PdfBridge/sandbox_python.py",

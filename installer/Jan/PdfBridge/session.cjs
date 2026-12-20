@@ -33,7 +33,7 @@ function startupStatus(){
     else if(text.includes("experts into RAM")) stage="正在将模型载入内存";
     else if(text.includes("reading the model")) stage="正在读取模型权重";
   }catch{}finally{if(fd!==undefined)fs.closeSync(fd)}
-  return stage+" · "+Math.floor((Date.now()-startedAt)/1000)+" 秒";
+  return stage;
 }
 let failure = "";
 let closing = false;
@@ -104,16 +104,33 @@ function showJan(pid) {
     .catch(error=>report(error.message));
 }
 
+// The chat stream finishes before the local tool runs. Use the existing
+// session status poll for the service's independent manga milestones.
+async function mangaDetail(){
+  try{
+    const response=await fetch(new URL("/jan/progress",healthUrl),{
+      headers:{Origin:"http://tauri.localhost"},cache:"no-store",signal:AbortSignal.timeout(900)});
+    if(response.ok){
+      const {manga,mangaStartedAt}=await response.json();
+      if(typeof manga==="string")return {manga,mangaStartedAt};
+    }
+  }catch{}
+  return {};
+}
+
 async function modelStatus() {
-  if (phase==="starting") return {phase,failure,startup:startupStatus()};
+  if (phase==="starting") return {phase,failure,startup:startupStatus(),startedAt};
   if (operation || !owner) return {phase,failure};
   const current = owner;
-  const health = await fetch(healthUrl,{signal:AbortSignal.timeout(1000)})
-    .then(response=>response.ok ? response.json() : null).catch(()=>null);
+  const [health,manga]=await Promise.all([
+    fetch(healthUrl,{signal:AbortSignal.timeout(1000)})
+      .then(response=>response.ok ? response.json() : null).catch(()=>null),
+    mangaDetail()
+  ]);
   if (operation || owner !== current) return {phase,failure};
   return {
     phase:health?.service === "strata" && health.loaded ? "running" : "unavailable",
-    failure,
+    failure,...manga,
     visionLoaded:typeof health?.vision_loaded === "boolean" ? health.vision_loaded : null,
   };
 }
