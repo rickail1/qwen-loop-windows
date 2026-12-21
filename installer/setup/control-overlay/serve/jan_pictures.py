@@ -286,6 +286,10 @@ class JanPictures:
             return (0,*match.groups())
         tool = body["tool"]
         status = attachment_status()
+        if tool=="manga_read":
+            if status.get("manga")!="可用":
+                return {"error":"漫画工具当前不可用"}
+            return jan_manga.read_batch(self.media,body.get("thread"),body.get("preview") is True,body.get("page"))
         if tool not in ("manga","paddleocr","pp-structure","dave","yoloe") or status.get(tool)!="可用":
             return {"error":"本机附件工具不可用"}
         if cancelled():
@@ -302,7 +306,7 @@ class JanPictures:
                     raise ValueError("empty selection")
                 sources = [photo(url) for url in images]
             worker = jan_manga.translate(sources,self.media,base,model,auth,cancelled,
-                                         structured=True,directory=directory)
+                                         structured=True,directory=directory,thread=body.get("thread"))
             try:
                 while True:
                     try:

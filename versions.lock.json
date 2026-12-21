@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "baseRelease": "2.1.0",
-  "baseline": "d74e09c58a5274e11d16316cc416b8d756042903",
+  "baseRelease": "2.2.0",
+  "baseline": "11f37033a7fcdc088c24871506edf256be5015d9",
   "node": {
     "file": "node-v24.24.0-win-x64.zip",
     "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip",
@@ -250,7 +250,7 @@
     }
   },
   "chromium": "159.0.8154.58.1",
-  "candidate": "2.2.0",
+  "candidate": "2.3.0",
   "baseArchive": {
     "file": "Qwen-Loop-Windows-preview.2.zip",
     "sha256": "70e81c9a5583ccb11419a0b13ab69efcfe3e0d5f6ace7737445d5df7603db9f2",

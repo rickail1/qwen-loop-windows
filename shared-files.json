@@ -5,7 +5,7 @@
   },
   "installer/Jan/PdfBridge/attachment-session.cjs": {
     "mode": "common",
-    "source": "025c327d1549318e0d7763b659c262697c1a0314560caa7a9328ff0d2a2f7346"
+    "source": "78071dbff5200a97488a26ba2a711669d2c046f1914379be99bc691f45540148"
   },
   "installer/Jan/PdfBridge/bridge.cjs": {
     "host": "03bb3b280bc95e781dc773591e368a71accb72ff8f8692d53788bfea7171f0d2",
@@ -37,9 +37,9 @@
     "source": "b5c4b0a133434ec5d0d501b503fbee450721d44b29e2acdbe65ca5fba720af3f"
   },
   "installer/Jan/PdfBridge/qwen-provider.cjs": {
-    "host": "4c5675bfde98d89c8f34a35c2cfb894504d468219b6fa19e02283c3653d3ecf2",
+    "host": "3119a77e69c66644852251dad2f005199504732998a54381ed448c9e4a758d1b",
     "mode": "adapter",
-    "source": "2b2eab283af73f5a24ff0b1d117ed9ec66329f3fd77200b706401149b33f0928"
+    "source": "922f3ad83c7a4587f5bc1ea512cde8ec8ae5ee271e3a27e53594cd0354fee158"
   },
   "installer/Jan/PdfBridge/renderer.js": {
     "host": "c3052f3122c14ec9e5f061fe1c49c17f90a6c71769e8be7d53873ba12f1472fe",
@@ -175,11 +175,11 @@
   },
   "installer/setup/control-overlay/serve/jan_manga.py": {
     "mode": "common",
-    "source": "0b6bc3efbb8ff6c93aa31dc0dbfd339549524f0d1dfdea585c9f238cefbf1c35"
+    "source": "403d08a49dfb8dffdff8f65b8564207e29acf270f77e9e17c490d175ae0419db"
   },
   "installer/setup/control-overlay/serve/jan_pictures.py": {
     "mode": "common",
-    "source": "51a1eea7f6f6836d8f04418cb1dafe0b84622177db2fc0f73e9e7aee9d4a5111"
+    "source": "26ffe67250e55eaffd2faeae243ab7ee41c055358a098505faf12681f9c05e74"
   },
   "installer/setup/control-overlay/serve/responses.py": {
     "mode": "common",

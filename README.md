@@ -2,7 +2,7 @@
 
 **在 Windows 上用自己的显卡运行 Qwen4-35B-A3B。** 你选模型和需要的功能，安装器负责下载文件、配置推理引擎，再打开 Jan 聊天窗口。装好后，断网也能聊天、读 PDF、看图片。
 
-[下载 Windows x64 安装包](https://github.com/rickail1/qwen-loop-windows/releases/download/v2.2.0/Qwen-Loop-Windows-v2.2.0-windows-x64.zip) · [v2.2.0 更新说明](RELEASE-v2.2.0.md) · [English](README.en.md)
+[下载 Windows x64 安装包](https://github.com/rickail1/qwen-loop-windows/releases/download/v2.3.0/Qwen-Loop-Windows-v2.3.0-windows-x64.zip) · [v2.3.0 更新说明](RELEASE-v2.3.0.md) · [English](README.en.md)
 
 - **电脑配置**　需要 Windows x64、NVIDIA 显卡、支持 CUDA 13 的驱动和 WebView2。
 

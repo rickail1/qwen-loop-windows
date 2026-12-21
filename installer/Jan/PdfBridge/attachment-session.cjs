@@ -1,13 +1,13 @@
 "use strict";
 
-// Serialized into Jan's checked transport. Capture only this chat's user message.
+// Serialized into Jan's checked transport. Use only this chat's user messages for paths.
 // Bind images to Jan messages. Typed local folders require separate approval.
-function attachmentSession(request,schema,hub) {
+function attachmentSession(request,schema,hub,thread) {
   const turn=request.messages.findLastIndex(m=>m.role==="user");
   const imagesIn=m=>m?.parts?.filter(p=>p.type==="file"&&p.mediaType?.startsWith("image/")).map(f=>f.url)||[];
   const current=imagesIn(request.messages[turn]);
   // Reconstruct only actual direct batches. Keep the page bytes in Jan history.
-  let latest=[],batch=[],used;
+  let latest=[],batch=[],used,folderSource;
   for(const message of request.messages.slice(0,turn)){
     if(message.role==="user"){
       const files=imagesIn(message);
@@ -15,12 +15,17 @@ function attachmentSession(request,schema,hub) {
     }
     if(message.role!=="assistant")continue;
     for(const part of message.parts||[]){
-      if(!["tool-jan_translate_manga","tool-jan_manga_batch"].includes(part.type)||!part.output?.total)continue;
+      if(!["tool-jan_translate_manga","tool-jan_manga_batch"].includes(part.type)||part.output?.cancelled||part.output?.error)continue;
       const source=part.input?.source;
-      if(["folder","directory","picker"].includes(source)){batch=[];continue;}
+      if(["folder","directory","picker"].includes(source)){
+        batch=[];folderSource=source;continue;
+      }
       if(source!=="images"&&source!=="append")continue;
+      if(part.input?.page!=null||!latest.length)continue;
       const pages=source==="append"?batch.concat(latest):latest;
-      batch=pages.length===part.output.total?pages:[];
+      if(pages.length<2)continue;
+      folderSource=undefined;
+      batch=(!part.output?.total||pages.length===part.output.total)?pages:[];
       used=latest;
     }
   }
@@ -32,6 +37,7 @@ function attachmentSession(request,schema,hub) {
   async function execute(body,{abortSignal,toolCallId}){
     const signal=abortSignal||request.abortSignal;
     try{
+      if(body.tool==="manga_read"||body.directory||body.images)body.thread=thread;
       const r=await fetch("http://127.0.0.1:8091/jan/attachment",{
         method:"POST",body:JSON.stringify(body),signal,cache:"no-store"});
       const result=await r.json();
@@ -49,13 +55,13 @@ function attachmentSession(request,schema,hub) {
   if(valid(images))sources.images=images;
   let overlap=false;
   if(valid(batch)){
-    if(images===used&&batch!==images)sources.resume=batch;
+    if(images===used)sources.resume=batch;
     else if(images!==used&&valid(images)){
       overlap=images.some(url=>batch.includes(url));
       sources.append=batch.concat(images);
     }
   }
-  // The model can propose only a path present in the current user's text.
+  // A folder mentioned earlier in this chat still requires approval on each use.
   // Display the exact scope even if Jan remembers a general tool grant.
   function approveDirectory(path,signal){
     return new Promise(resolve=>{
@@ -82,30 +88,46 @@ function attachmentSession(request,schema,hub) {
       try{box.showModal()}catch{cancel()}
     });
   }
-  const text=request.messages[turn]?.parts?.filter(p=>p.type==="text").map(p=>p.text).join("\n")||"";
+  const userProvidedPath=path=>request.messages.some(message=>
+    message.role==="user"&&message.parts?.some(part=>{
+      if(part.type!=="text"||typeof part.text!=="string")return false;
+      const text=part.text.replaceAll("/","\\").toLowerCase(),needle=path.toLowerCase();
+      for(let i=text.indexOf(needle);i>=0;i=text.indexOf(needle,i+1)){
+        const tail=text.slice(i+needle.length).replace(/^\\+/,"");
+        if(!tail||/^[\r\n"“”'‘’\x60，。；！？、）】]/.test(tail)||!tail.trim())return true;
+      }
+      return false;
+    }));
   tools.jan_translate_manga={
-    description:"翻译日文或英文漫画并把简体中文嵌回原图。可发一张或多张图片，也可直接发本机文件夹路径或自行选文件夹。单页返回聊天预览，多页按顺序保存，可续译。"+
+    description:"翻译日文或英文漫画并把简体中文嵌回原图。可发一张或多张图片，也可直接发本机文件夹路径或自行选文件夹。单页返回聊天预览，多页按顺序保存，可续译。status 查本聊天最近一批保存记录，preview 直接展示已保存译图，中断后也可用；两者均不翻译。译图不在 Shell 工作区。"+
+      (folderSource==="directory"?"上批为目录，续译用 directory 沿用用户原路径。":folderSource?"续译手选目录需重新选择。":"")+
       (sources.images?origin+"有 "+images.length+" 张可直接翻译。":"当前无可用聊天图片。")+
       (sources.append?"可追加到上批 "+batch.length+" 页。":"")+
       (overlap?"追加会保留重复页。":"")+
       (sources.resume?"可继续上批 "+batch.length+" 页。":""),
     inputSchema:schema({type:"object",properties:{
-      source:{type:"string",enum:["images","directory","picker","append","resume"],
-        description:"images 聊天图片，directory 用户发来的文件夹路径，picker 用户要求手选目录，append 追加图片，resume 续译上批。"},
-      page:{type:"integer",minimum:1,description:"仅在 images 中选指定一页时填写，从 1 开始；省略处理全部。"},
-      directory:{type:"string",description:"仅 directory 填写当前用户消息中的完整本机目录路径。"}
+      source:{type:"string",enum:["images","directory","picker","append","resume","status","preview"],
+        description:"images 聊天图片，directory 翻译或续译用户提供的目录，picker 用户要求手选目录，append 追加图片，resume 续译聊天图片批次，status 只查批次，preview 只展示已译页。"},
+      page:{type:"integer",minimum:1,description:"从 1 开始。preview 可选已保存页，默认展示首个已保存页；images 省略则翻译全部。"},
+      directory:{type:"string",description:"仅 directory 填写本聊天中用户提供的完整本机目录路径，续译可沿用之前的路径。"}
     },required:["source"],additionalProperties:false}),
     execute:async({source,page,directory},options)=>{
       const signal=options.abortSignal||request.abortSignal;
       signal?.throwIfAborted();
-      if(page!=null&&source!=="images")return {error:"指定页码仅适用于聊天图片。"};
+      if(source==="preview"||source==="status"){
+        if(!thread||directory)return {error:"回看只能使用本聊天的批次记录，无需目录。"};
+        return execute({tool:"manga_read",preview:source==="preview",page},options);
+      }
+      if(page!=null&&source!=="images")return {error:"指定页码仅适用于 images 或 preview。"};
+      if(source==="resume"&&folderSource)return {error:folderSource==="directory"?
+        "目录续译请用 directory 和用户之前发来的完整路径。":"请重新选择原目录。"};
       if(source==="directory"){
-        if(typeof directory!=="string"||!directory||!text.includes(directory))
-          return {error:"需要用户在本条消息提供完整文件夹路径。"};
+        if(typeof directory!=="string"||!directory)return {error:"需要完整目录路径。"};
         const path=directory.replaceAll("/","\\").replace(/\\+$/,"");
         if(!/^[a-z]:\\/i.test(path)||path.length>1024||path.slice(3).split("\\").some(
           part=>!part||/[. ]$|[<>:"|?*\x00-\x1f\u202a-\u202e\u2066-\u2069]/.test(part)))
           return {error:"请提供本机盘符下的普通文件夹。"};
+        if(!userProvidedPath(path))return {error:"当前聊天中未找到用户提供的完整目录，请确认路径。"};
         if(!await approveDirectory(path,signal))return {cancelled:true};
         signal?.throwIfAborted();
         return execute({tool:"manga",directory:path},options);
@@ -124,7 +146,6 @@ function attachmentSession(request,schema,hub) {
       }catch{return {error:"无法打开目录选择器，可直接发图片或本机目录路径。"}}
     }
   };
-  if(!valid(images))return {tools,deliver:stream=>stream};
   // A repeated call in the same turn must not rerun a completed image job.
   const completed=new Map();
   const inFlight=new Map();
@@ -157,22 +178,26 @@ function attachmentSession(request,schema,hub) {
       execute:handler(name,key)
     };
   }
-  add("paddleocr","提取图片文字");
-  add("pp-structure","提取表格和版面");
-  add("dave","密集重复物体计数与标注，target描述目标，候选数量不等于确切数量",{target:{type:"string"}});
-  add("yoloe","检测、计数并标注物体，labels用简短英文类别，masks为轮廓，reference为参考图序号",{
-    labels:{type:"array",items:{type:"string"},maxItems:8},masks:{type:"boolean"},
-    ...(images.length>1?{reference:index}:{})});
+  if(valid(images)){
+    add("paddleocr","提取图片文字");
+    add("pp-structure","提取表格和版面");
+    add("dave","密集重复物体计数与标注，target描述目标，候选数量不等于确切数量",{target:{type:"string"}});
+    add("yoloe","检测、计数并标注物体，labels用简短英文类别，masks为轮廓，reference为参考图序号",{
+      labels:{type:"array",items:{type:"string"},maxItems:8},masks:{type:"boolean"},
+      ...(images.length>1?{reference:index}:{})});
+  }
   // Jan re-enters sendMessages on tool replay. Only collect results after this user turn.
   for(const message of request.messages.slice(turn+1)){
     if(message.role!=="assistant")continue;
     for(const part of message.parts||[]){
-      if(part.type==="text"&&part.text?.includes("/jan/visual/"))pending.clear();
+      if(part.type==="text"&&part.text?.includes("/jan/visual/")){
+        for(const [id,name] of pending)if(part.text.includes("/jan/visual/"+name))pending.delete(id);
+      }
       if(part.type?.startsWith("tool-")&&Object.hasOwn(tools,part.type.slice(5))&&part.toolCallId&&part.output?.asset){
         pending.set(part.toolCallId,part.output.asset);
         if(part.type==="tool-jan_translate_manga"&&part.input?.source==="images")
           completed.set(keyOf("jan_translate_manga",{image:part.input.page??1}),part.output);
-        else if(part.input)completed.set(keyOf(part.type.slice(5),part.input),part.output);
+        else if(part.input&&part.type!=="tool-jan_translate_manga")completed.set(keyOf(part.type.slice(5),part.input),part.output);
       }
     }
   }

@@ -123,7 +123,7 @@ function patchProvider(source,filename,replaceOne) {
       `tools:te?localTools:void 0,toolChoice:`);
     source = replaceOne(source,'L=Object.keys(this.tools).length>0,',
       `managedLocal=a===${quote(provider)}&&i===${quote(model)}&&u.base_url===${quote(endpoint)},
-        attachment=managedLocal?(${attachmentSession.toString()})(t,be,this.serviceHub):undefined,
+        attachment=managedLocal?(${attachmentSession.toString()})(t,be,this.serviceHub,s):undefined,
         drawing=managedLocal?await window.__omniTools?.(t,be):undefined,
         clients=managedLocal?(${clientTools.toString()})(this.tools,
         {...drawing,...attachment.tools,...(Be.getState().shellEnabled?{

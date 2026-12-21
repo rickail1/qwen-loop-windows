@@ -2,7 +2,7 @@
 
 **Run Qwen4-35B-A3B on your own GPU in Windows.** Choose a model and the tools you want. The installer downloads the files, sets up the inference engine, and opens Jan so you can start chatting. Once setup is complete, you can chat offline and use the optional tools to read PDFs and ask questions about images.
 
-[Download for Windows x64](https://github.com/rickail1/qwen-loop-windows/releases/download/v2.2.0/Qwen-Loop-Windows-v2.2.0-windows-x64.zip) · [What’s new in v2.2.0](RELEASE-v2.2.0.en.md) · [简体中文](README.md)
+[Download for Windows x64](https://github.com/rickail1/qwen-loop-windows/releases/download/v2.3.0/Qwen-Loop-Windows-v2.3.0-windows-x64.zip) · [What’s new in v2.3.0](RELEASE-v2.3.0.en.md) · [简体中文](README.md)
 
 **System requirements** — 64-bit Windows (x64), an NVIDIA GPU with a driver that supports CUDA 13, and WebView2.
 
@@ -33,7 +33,7 @@ Select manga translation to enable vision as well. Try one English or Japanese p
 
 Uploaded batches go under `Jan/Data/Manga` in a per-job `图片_中文` folder. To append pages, send the new images in the same chat and ask to continue the batch. Use the latest output path. Folder jobs read top-level PNG, JPEG and WebP files in natural filename order and save to a sibling folder ending in `_中文`. Originals are preserved. Check any conflicts before renaming files.
 
-To resume, keep the same input and order or select the same folder again. Jan keeps local snapshots and translation records for this purpose. Chat requests can queue during translation. Batch lettering uses local Chinese word segmentation when available and falls back to standard wrapping. Check names, titles, small print and layout against the originals. The glossary check only covers recorded terms.
+After stopping, ask to preview a saved page from the latest batch in that chat. To resume, keep the same inputs in order. Qwen can reuse a folder path still in the chat context after you approve it. If you used the folder picker, select the folder again. Jan keeps local snapshots and translation records for this purpose. Chat requests can queue during translation. Batch lettering uses local Chinese word segmentation when available and falls back to standard wrapping. Check names, titles, small print and layout against the originals. The glossary check only covers recorded terms.
 
 ### 3. Start chatting
 

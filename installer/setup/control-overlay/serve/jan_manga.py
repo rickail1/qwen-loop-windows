@@ -333,7 +333,70 @@ def _seed_prefix(previous, stage, count, cancelled, refresh):
         (stage/glossary.name).write_bytes(data)
 
 
-def _batch(app,python,photos,media,base,model,auth,cancelled,folder,refresh):
+def _receipt(media, thread):
+    # The transport supplies Jan's thread, never a path from a tool argument.
+    if not isinstance(thread,str) or not re.fullmatch(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}",thread):
+        raise ValueError("invalid thread")
+    return _local_directory(media.parent/"Data"/"threads"/thread)/"manga-latest.json"
+
+
+def _record(media, thread, record):
+    if thread is None:
+        return
+    target=_receipt(media,thread)
+    tmp=target.with_suffix("."+uuid4().hex+".tmp")
+    try:
+        with tmp.open("x",encoding="utf8") as f:
+            json.dump(record,f,separators=(",",":"))
+        tmp.replace(target)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def read_batch(media, thread, preview, page=None):
+    """Read the last saved snapshot. Never reopen the source or invoke MTU."""
+    try:
+        receipt=_receipt(media,thread)
+        if not receipt.is_file() or _redirected(receipt):
+            return {"error":"本聊天没有可回看的批次记录。旧版任务可到原输出目录查看。"}
+        record=json.loads(receipt.read_bytes())
+        if record.get("state")=="preparing":
+            return {"error":"最近一批尚未建立页表，无法确认已保存页。"}
+        key=record["job"]
+        if not re.fullmatch("[a-f0-9]{24}",key):
+            raise ValueError()
+        hashes=record["pages"]
+        pages=sorted(int(i) for i in hashes)
+        state=record["state"]
+        if state=="running" and not _LOCK.locked():
+            state="incomplete"
+        result={"status":state,"saved":len(pages),"total":record["total"],
+                "saved_pages":pages,"conflicts":record["conflicts"],"read_only":True,
+                "source":"保存时的译图缓存，未重新翻译，未检查外部文件后续改动"}
+        if not preview or not pages:
+            return result
+        number=pages[0] if page is None else page
+        if type(number) is not int or number not in pages:
+            return dict(result,preview_error="此页没有已保存的译图，请按 saved_pages 选页。")
+        folder=_local_directory(media.parent/"Data"/"Manga"/key/"result"/"input")
+        path=folder/f"{number:06d}.png"
+        if _redirected(path) or not path.is_file():
+            raise ValueError()
+        data=path.read_bytes()
+        digest=hashlib.sha256(data).hexdigest()
+        if not _png(data) or digest!=hashes[str(number)]:
+            raise ValueError()
+        media.mkdir(parents=True,exist_ok=True)
+        name=digest[:32]+".png"
+        if _redirected(media) or not _publish(media/name,data):
+            raise ValueError()
+        return dict(result,page=number,asset=name,delivery="Jan 自动附上该页预览，文件不在 Shell 工作区。")
+    except (OSError,ValueError,KeyError,TypeError,AttributeError):
+        return {"error":"本聊天的批次记录或译图缓存已不可用，未重新翻译。请查看原输出目录。"}
+
+
+def _batch(app,python,photos,media,base,model,auth,cancelled,folder,refresh,thread=None):
+    _record(media,thread,{"state":"preparing"})
     root=media.parent/"Data"/"Manga"
     root.mkdir(parents=True,exist_ok=True)
     # Snapshot privately so MTU can keep its own resume JSON without touching originals.
@@ -375,7 +438,13 @@ def _batch(app,python,photos,media,base,model,auth,cancelled,folder,refresh):
     conflicts=set()
     preserved=set()
     total=len(names)
+    hashes={}
+    def snapshot(state):
+        _record(media,thread,{"job":job.name,"state":state,"total":total,
+                              "pages":hashes,"conflicts":sorted(conflicts)})
+    snapshot("running")
     def collect(recover=False):
+        before=len(delivered)+len(conflicts)
         for result in output.glob("*.png"):
             if result.is_symlink() or not result.stem.isdecimal():
                 continue
@@ -402,10 +471,13 @@ def _batch(app,python,photos,media,base,model,auth,cancelled,folder,refresh):
             existing=target.exists()
             if _publish(target,data):
                 delivered.add(i)
+                hashes[i]=hashlib.sha256(data).hexdigest()
                 if existing:
                     preserved.add(i)
             else:
                 conflicts.add(i)
+        if before!=len(delivered)+len(conflicts):
+            snapshot("running")
         refresh(len(delivered),total)
     collect(recover=True)
     reused=len(delivered)
@@ -422,7 +494,9 @@ def _batch(app,python,photos,media,base,model,auth,cancelled,folder,refresh):
         finally:
             worker.close()
             collect()
-    return {"review":_review(src,delivered),"saved":len(delivered),"total":total,
+    state="completed" if len(delivered)==total else ("interrupted" if cancelled() else "incomplete")
+    snapshot(state)
+    return {"status":state,"review":_review(src,delivered),"saved":len(delivered),"total":total,
             "reused_pages":reused,"rendered_this_run":len(delivered)-reused,
             "verified_unchanged":len(preserved),"newly_saved":len(delivered-preserved),
             "conflicts":sorted(conflicts),
@@ -430,7 +504,7 @@ def _batch(app,python,photos,media,base,model,auth,cancelled,folder,refresh):
             "destination":"所选文件夹旁的同名_中文目录" if folder else "Jan/Data/Manga/"+job.name+"/图片_中文"}
 
 
-def translate(photos, media, base, model, auth, cancelled, *, structured=False, directory=None):
+def translate(photos, media, base, model, auth, cancelled, *, structured=False, directory=None, thread=None):
     status = attachment_status()["manga"]
     if status != "可用":
         return f"漫画翻译{status}，无法生成译图。可以改为仅译文或双语对照。"
@@ -444,7 +518,7 @@ def translate(photos, media, base, model, auth, cancelled, *, structured=False, 
         yield "正在启动漫画翻译插件"
         if directory or len(photos)>1:
             with tool_activity("manga",inference="逐页翻译，聊天与翻译会互相排队") as refresh:
-                result = yield from _batch(app,python,photos,media,base,model,auth,cancelled,directory,refresh)
+                result = yield from _batch(app,python,photos,media,base,model,auth,cancelled,directory,refresh,thread)
                 if structured:
                     return result
                 return result.get("error") or f"已保存 {result['saved']}/{result['total']} 页，目录：{result['destination']}"
@@ -471,7 +545,8 @@ def translate(photos, media, base, model, auth, cancelled, *, structured=False, 
             url = f'{base}/jan/visual/{name}'
             (media/name).write_bytes(data)
             if structured:
-                return {"asset":name}
+                return {"asset":name,"status":"completed","saved":1,"total_pages":1,
+                        "delivery":"译图已生成并保存，Jan 自动附上预览。文件不在 Shell 工作区。"}
             return f'![漫画中文译图]({url})\n\n[打开原尺寸译图]({url})'
     except (OSError,ValueError,KeyError,TypeError):
         return '本机漫画任务未能完成，请检查插件文件和可用磁盘空间。'
