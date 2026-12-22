@@ -74,6 +74,10 @@ def validate_lock():
     )
     for k in get("changes.json")["components"]:
         require(k in rules, k)
+    notes = {f"RELEASE-v{LOCK['candidate']}{ext}" for ext in (".md", ".en.md")}
+    listed = {n for n in get("maintainer-files.json") if n.startswith("RELEASE-v")}
+    require({p.name for p in ROOT.glob("RELEASE-v*.md")} == notes == listed,
+            "请在主目录和 maintainer-files.json 中仅保留本版中英文更新说明")
     source = read_source()
     for n, b in source.items():
         if n.endswith(".py"):
