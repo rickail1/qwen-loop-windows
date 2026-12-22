@@ -1,8 +1,6 @@
 {
-  "impact": "feature",
+  "impact": "fix",
   "components": [
-    "jan",
-    "strata",
-    "manga"
+    "strata"
   ]
 }

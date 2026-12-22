@@ -60,7 +60,8 @@ class ReleaseTests(unittest.TestCase):
         ])
         args = []
         apply_reserves({"args": args}, "SC117", plan)
-        self.assertEqual(args, ["--vram-reserve", "1536", "--ram-reserve-mib", "3328"])
+        self.assertEqual(args, ["--vram-reserve-mib", "1536", "--ram-keep-gib", "3.25",
+                                "--conversation-cache-min-free-mib", "3328"])
         engine = {"args": ["--vram-reserve-mib", "512"]}
         apply_reserves(engine, "DealignAI", dict(plan, vramMiB=512))
         self.assertEqual(engine["user_args"], engine["args"])
@@ -105,7 +106,12 @@ class ReleaseTests(unittest.TestCase):
                     cfg.write_json(root/"setup/install-options.json",dict(
                         vision=vision,loop=True,cloak=False,manga=enabled,ocr=enabled,pdf=enabled,
                         yolo=enabled,dave=enabled,omni=enabled,vramMiB=512,ramMiB=1024))
-                    cfg.apply(cfg.DEFAULTS)
+                    def fake_conversion(root, engine, spec, tier, context, kv, vision, loop):
+                        engine["args"] = ["--vision"] if vision else []
+                        if vision:
+                            engine["vision"] = {"mmproj": str(root / "models/test.gguf")}
+                    with patch("sc117_vision.configure_strata", side_effect=fake_conversion):
+                        cfg.apply(cfg.DEFAULTS)
                     self.assertEqual("--vision" in cfg.read_json(root/"Plugins/QwenWeb/sc117.json")["args"],vision)
                     tools = {x["id"] for x in cfg.read_json(root/"Plugins/tool-catalog.json")["tools"]}
                     for name in ("manga","paddleocr","pp-structure","dave","yoloe","omni"):
@@ -464,7 +470,7 @@ class ReleaseTests(unittest.TestCase):
 
     def test_families(self):
         self.assertEqual(set(LOCK["profiles"]), {"DealignAI", "SC117"})
-        self.assertNotEqual(
+        self.assertEqual(
             LOCK["profiles"]["DealignAI"]["engine"]["sha256"],
             LOCK["profiles"]["SC117"]["engine"]["sha256"],
         )

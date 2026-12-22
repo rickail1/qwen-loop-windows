@@ -47,8 +47,6 @@ def validate_lock():
     for group, profile in LOCK["profiles"].items():
         require(profile["engine"]["file"].startswith("strata-q4-lite-"), group)
         required = {"strata.exe", "strata-vision.exe"}
-        if group == "SC117":
-            required.add("strata-q4-lite.exe")
         require(required <= {f["path"] for f in profile["engine"]["files"]}, group)
 
     def visit(x):

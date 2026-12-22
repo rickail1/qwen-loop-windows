@@ -44,9 +44,7 @@ def apply_reserves(engine, author, plan):
     vram, ram = plan.get("vramMiB"), plan.get("ramMiB")
     if any(type(v) is not int or not 0 <= v <= 2147483647 for v in (vram, ram)):
         raise ValueError("请重新运行 Install.cmd，选择预留显存和系统内存。")
-    if author == "SC117":
-        flags = {"--vram-reserve": vram, "--ram-reserve-mib": ram}
-    elif author == "DealignAI":
+    if author in ("SC117", "DealignAI"):
         flags = {"--vram-reserve-mib": vram, "--ram-keep-gib": ram / 1024,
                  "--conversation-cache-min-free-mib": ram}
     else:
@@ -67,30 +65,13 @@ def apply(selection):
     author = spec["author"]
     template = (ROOT / "setup/qwen-config.json").read_text(encoding="utf-8-sig")
     engine = portable(json.loads(template.replace("@TIER@", tier).replace("@tier@", tier.lower())))
-    from sc117_vision import prepare_picture_requests
-    if author == "SC117":
-        prepare_picture_requests(ROOT)
     plan = read_json(ROOT / "setup/install-options.json")
     if author == "DealignAI":
         from dealign_gguf import configure_gguf
         configure_gguf(ROOT, engine, spec, tier, context, kv, plan["vision"])
     else:
-        # The native Strata server expects its converted vocabulary, merges and token types.
-        control = ROOT / "strata/control-0.2.29"
-        prepared = ROOT / "strata/sc117-prepared"
-        tokenizer = prepared / "tokenizer"
-        if not tokenizer.exists():
-            import sys
-            import tempfile
-            sys.path.insert(0, str(control / "tools"))
-            sys.path.insert(0, str(control))
-            import strata_tokenizer
-            from strata_control import qwen4_family
-            prepared.mkdir(parents=True, exist_ok=True)
-            with tempfile.TemporaryDirectory(dir=prepared) as stage:
-                strata_tokenizer.extract_hf(ROOT / "models/tokenizer", stage, pre=qwen4_family.TOKENIZER_PRE)
-                (Path(stage) / "tokenizer").rename(tokenizer)
-        engine["tokenizer"] = str(tokenizer)
+        from sc117_vision import configure_strata
+        configure_strata(ROOT, engine, spec, tier, context, kv, plan["vision"], plan["loop"])
     # Register the verified engine where Strata discovers native-pack capabilities.
     import shutil
     import tempfile
@@ -111,13 +92,6 @@ def apply(selection):
     apply_reserves(engine, author, plan)
     if not plan["loop"]:
         engine.pop("qwen4_loop", None)
-    if author == "SC117" and not plan["vision"]:
-        index = args.index("--vision")
-        del args[index:index+2]
-
-    if author == "SC117":
-        args[args.index("--max-ctx") + 1] = str(context)
-        args[args.index("--kv") + 1] = kv
     profile = portable(read_json(ROOT / "setup/strata-profile.json"))
     settings_path = ROOT / "Jan/Data/settings.json"
     settings = read_json(settings_path)
@@ -171,12 +145,12 @@ def apply(selection):
     catalog["installation"]["modelId"] = engine["model_name"]
     catalog["tools"] = [tool for tool in catalog["tools"]
                         if not tool.get("feature") or plan.get(tool["feature"], False)]
-    if author == "DealignAI":
+    if plan["vision"]:
         for tool in catalog["tools"]:
             if tool["id"] == "vision":
-                tool["caller"] = "DealignAI 的独立视觉编码器会在发图时加载，可从此处释放。"
+                tool["caller"] = "独立视觉编码器会在发图时加载，可从此处释放。"
                 tool["requiresFiles"] = ["Plugins/QwenWeb/sc117.json", "strata/engine-0.1.77/strata-vision.exe",
-                                         "models/mmproj-Qwen4-35B-A3B-BF16.gguf"]
+                                         Path(engine["vision"]["mmproj"]).relative_to(ROOT).as_posix()]
     write_json(ROOT / "Plugins/tool-catalog.json",catalog)
     write_json(Path(profile["source_config"]), engine)
     write_json(ROOT / "strata/profiles/jan-qwen-loop.json", profile)

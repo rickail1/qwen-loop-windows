@@ -6,7 +6,7 @@
 
 | 组件 | 许可和来源 |
 | --- | --- |
-| Strata 控制层的适配文件 | Strata 原项目采用 MIT。[SC117 适配基线](https://github.com/Niko1221/Strata/releases/tag/v0.2.29) · [DealignAI 适配基线](https://github.com/Niko1221/Strata/releases/tag/v0.2.34) · [MIT 许可](https://github.com/Niko1221/Strata/blob/v0.2.29/LICENSE)；本包保留版权和许可并附上可读的适配源码。 |
+| Strata 控制层的适配文件 | Strata 原项目采用 MIT。[SC117 适配基线](https://github.com/Niko1221/Strata/releases/tag/v0.2.37) · [DealignAI 适配基线](https://github.com/Niko1221/Strata/releases/tag/v0.2.37) · [MIT 许可](https://github.com/Niko1221/Strata/blob/v0.2.37/LICENSE)；本包保留版权和许可并附上可读的适配源码。 |
 | Jan 的本地运行适配 | Jan 由 Menlo Research 开发，采用 Apache-2.0。原版 Jan 安装器在首次安装时从官方下载，适配代码独立存放。[Jan v0.8.8 许可](https://github.com/janhq/jan/blob/v0.8.8/LICENSE) |
 | DAVE 源码 | Jer Pelhan，MIT。保留在 `Plugins/DAVE/upstream/LICENSE`。本包的 Windows 运行适配与上游代码分开存放。[DAVE](https://github.com/jerpelhan/DAVE) |
 | 7-Zip 的便携解包组件 | 本包用到 7-Zip 的部分组件，按组件文件内的 GNU LGPL 及附带说明分发。[7-Zip 主页及源码](https://www.7-zip.org/) · [用于解包的 25.01 版](https://github.com/ip7z/7zip/releases/tag/25.01) |

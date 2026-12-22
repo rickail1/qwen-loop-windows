@@ -8,7 +8,7 @@
     "source": "78071dbff5200a97488a26ba2a711669d2c046f1914379be99bc691f45540148"
   },
   "installer/Jan/PdfBridge/bridge.cjs": {
-    "host": "03bb3b280bc95e781dc773591e368a71accb72ff8f8692d53788bfea7171f0d2",
+    "host": "293f6e92c681efa3a34886d4e4a458e8251cb243e2bec79742dfb8d6793c1fc8",
     "mode": "adapter",
     "source": "b324c6c1d0d8b4c16ef607f3da581d36fae11de891af6a66aee3152f5e9459e6"
   },
@@ -51,7 +51,7 @@
     "source": "9d23fab564fbcf9933cf5ccba5ecdaa572833456245a61d18b8d5e1579230777"
   },
   "installer/Jan/PdfBridge/session.cjs": {
-    "host": "9a96c0d2f2a4271abad828310bd59f069ba0347903d2db36daa9573fb431034e",
+    "host": "0ae5f8756a56b2c5513576978b65433b033710d375f45f69d3915b18a0d3e9f9",
     "mode": "adapter",
     "source": "d0659169518e8dd6c8b03ce897d632f476120222553261eda878026837e34ba3"
   },
@@ -60,7 +60,7 @@
     "source": "c8d866e0d22305cff842302af1daeab1320aad6864c85d3d1b8ec0a3906039cd"
   },
   "installer/Jan/PdfBridge/tool-inventory.cjs": {
-    "host": "94bb58b13ef63bdb17f6069be42af50bbbe98b4fe486509528da4b85e4755cc0",
+    "host": "4a4397d06bac41d3338404b2fd00e19c3c2562383704c328307912c8cab562ee",
     "mode": "adapter",
     "source": "80fc52fb7d535b74fd0f53e99e1df4c7b6549ede79244dc2bc607d0314d622fb"
   },
@@ -69,7 +69,7 @@
     "source": "316f933dea08ccaee054a2aeb70d00e0b584651b6b738b335283bc2352e03e63"
   },
   "installer/Jan/PdfBridge/worker.py": {
-    "host": "38240938ab25e0594555a3eee315cd49f4658ee7dd38d282292ad2537063cdc5",
+    "host": "00d11e82ed721b8ff2ed94437146fff74902fd438b9b966d4f2b3928867f5fde",
     "mode": "adapter",
     "source": "72df85935262a143cbdd55ad79702fa080535690e7467704ff453cda5fd647f9"
   },
@@ -105,7 +105,7 @@
     "source": "b2163f8f11d851d82903d8b680d82340f4df7af9e0dde522ddbdb488f7c6c793"
   },
   "installer/Plugins/Manager/Plugin-Operations.ps1": {
-    "host": "d6987e55fb6d8ee224c904adb96d972b24d7dd3392da0a9acc5a4ba7bec1397b",
+    "host": "a4d3c7c1756ae3bf3a39ba6792dc2bbae1b138b004cd9f8aba9cc7db2aa5e61e",
     "mode": "adapter",
     "source": "f3cf43f892f024ad508d2f91f9ab1f02714de43cb28c3db28865eb632ec8ba43"
   },
@@ -151,7 +151,7 @@
     "source": "ccda93514862abefdedcf543c5f4151bac65b695e23ac56c75e63daeb10e4fe1"
   },
   "installer/Plugins/QwenWeb/safe_browser.py": {
-    "host": "90232505ffb592b78a06b362086eb0ee953e3aec42dfb1d6d3261afcd0f87fba",
+    "host": "63abf5b5cd061c5697f775738473f71f2cc15468a72ced632e877fc1d1e5bcd2",
     "mode": "adapter",
     "source": "cf1ac944092fecec8e665f17cfbb47d27067149f65795f15a7a28ada3c549ee2"
   },
@@ -169,7 +169,7 @@
     "source": "6b6de8edc384b1fa97263f5849a00f902a62a07080d80af0cea1b7f1d6510432"
   },
   "installer/models/Start-Strata-Loop.cmd": {
-    "host": "f27423297689949a4475553dc667ceb4b3dbd20c5857ff36cd6477f4ab3f0f39",
+    "host": "180e9053d77a2a6fb3fd936d3045af656a13a5caebe746658ffe1cfa5c526ff6",
     "mode": "adapter",
     "source": "5201dec732352775c817f05725a5be67c25e56f5c38e1cae164ee1109bc39e6e"
   },
@@ -183,7 +183,7 @@
   },
   "installer/setup/control-overlay/serve/responses.py": {
     "mode": "common",
-    "source": "1c328fb5c224763b4aad1a66e9f7ac3f2e6efb98ad0c27abab2bcf2f1673fb96"
+    "source": "583adc3f441758d3c2158f87812d2201715a62144f0d1c268d893a54d6330050"
   },
   "installer/setup/control-overlay/serve/server_parts/local_pdf.py": {
     "mode": "common",
@@ -207,10 +207,10 @@
   },
   "overlays/DealignAI/serve/server.py": {
     "mode": "common",
-    "source": "dd72fa2b6a4415c62633a8f5278ed7eeb8f2bd0157176657b7756c15612708ca"
+    "source": "efff6fd7b8ea668daa6c2104068d7d14005a0409bdfa3486128e5938604be81e"
   },
   "overlays/DealignAI/serve/web/app.js": {
     "mode": "common",
-    "source": "67fe2fd17eb66f8a3bd5a722c79576294397256b1ab724c03939acdcca0e98f7"
+    "source": "ac0957dc2b5fa96e41db713de06f4a222645cc9d0abf6365fb94e759538c0894"
   }
 }

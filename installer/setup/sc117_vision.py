@@ -1,26 +1,28 @@
-import os
-from pathlib import Path
-from tempfile import NamedTemporaryFile
+"""Prepare the existing SC117 weights for the unified CUDA engine."""
+import sys
 
 
-def prepare_picture_requests(root):
-    """Choose the supported single-pass mode for image turns on the pinned engine."""
-    server = root / "strata/control-0.2.29/serve/server.py"
-    original = server.read_text(encoding="utf-8")
-    anchor = "        if self.loop_direct_t1 and not thinking and not req_explicit_loop_passes:"
-    branch = (
-        '        if self.q4s and getattr(self.embeddings, "hy4", None) and '
-        'int((self.engine.info or {}).get("loop_passes") or 0) >= 2:\n'
-        '            sampling = {**(sampling or {}), "loop_passes": 1}\n'
-    )
-    if branch in original:
-        return
-    if original.count(anchor) != 1:
-        raise ValueError("Cannot identify the picture request path in Strata 0.2.29")
-    with NamedTemporaryFile(dir=server.parent, delete=False) as staged:
-        path = Path(staged.name)
-    try:
-        path.write_text(original.replace(anchor, branch + anchor), encoding="utf-8")
-        os.replace(path, server)
-    finally:
-        path.unlink(missing_ok=True)
+def configure_strata(root, engine, spec, tier, context, kv, vision, loop):
+    control = root / "strata/control-0.2.29"
+    sys.path.insert(0, str(control))
+    from strata_control import qwen4_family as family
+    from setup import qwen4_main_prepare
+
+    models = root / "models"
+    source = models / spec["file"]
+    ple = models / "Qwen4-35B-A3B-PLE-Q4.gguf"
+    picture = models / "Qwen4-35B-A3B-Vision.strata" if vision else None
+    paths = family.main_paths(root / "strata/sc117-prepared", tier)
+    tokens = {name: models / "tokenizer" / name for name in family.HF_DIR_LAYOUT}
+    result = qwen4_main_prepare(paths, source, ple, tokens, vision_strata=picture, build=tier)
+    if not result["ok"] or (vision and not result["vision_ok"]):
+        raise RuntimeError(result.get("message") or "SC117 conversion failed")
+    runtime = root / "strata/engine-0.1.77"
+    args = family.main_engine_args(paths, ple, ctx=context, kv=kv, vision=vision,
+                                   loop=engine["qwen4_loop"] if loop else None,
+                                   build=tier, backend="cuda")
+    engine.update(exe=str(runtime / "strata.exe"), args=args,
+                  tokenizer=str(paths["pack"] / "tokenizer"), env=dict(family.MAIN_ENV))
+    if vision:
+        engine["vision"] = family.main_vision_section(
+            runtime / "strata-vision.exe", paths, 1024, gpu=False)

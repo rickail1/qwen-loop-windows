@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "baseRelease": "2.2.0",
-  "baseline": "11f37033a7fcdc088c24871506edf256be5015d9",
+  "baseRelease": "2.3.0",
+  "baseline": "600bd6777a8f0692168daeff123cf2e68e72f7f5",
   "node": {
     "file": "node-v24.24.0-win-x64.zip",
     "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip",
@@ -17,100 +17,23 @@
   },
   "profiles": {
     "SC117": {
-      "release": "0.2.29",
+      "release": "0.2.37",
       "control": {
-        "file": "strata-control-0.1.78-windows-x86_64.zip",
-        "bytes": 63667055,
-        "sha256": "012ab7bbba0b38a5f1fec7d7a5bf902e6d3828bca35d6c20148a8f5cfc59ec0d",
-        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.29/strata-control-0.1.78-windows-x86_64.zip"
+        "file": "strata-control-0.1.89-windows-x86_64.zip",
+        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.37/strata-control-0.1.89-windows-x86_64.zip",
+        "bytes": 64031496,
+        "sha256": "602ee382f29b16cde739b5c5712222337a727c2994481b2fdb2a993a894f128a"
       },
       "engine": {
-        "file": "strata-q4-lite-0.1.77-windows-x86_64-cuda-cuda13.tar.gz",
-        "bytes": 694765674,
-        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.29/strata-q4-lite-0.1.77-windows-x86_64-cuda-cuda13.tar.gz",
-        "sha256": "01fadbf3d2e33d00c9a1be936c80a99563525a59e82b1d6fd6141341fc52b808",
-        "files": [
-          {
-            "path": "strata.exe",
-            "sha256": "b0d4e9bca17a823753905d8aa49218fdb7f7fcad15318150362c542c8d4816f3",
-            "bytes": 243638272
-          },
-          {
-            "path": "BUILD.json",
-            "sha256": "f5a2a3a9a2759daca606c2ac61ffb55fe2db9ae7e667b70e1f5ffbec337b9d79",
-            "bytes": 262
-          },
-          {
-            "path": "strata-q4-lite.exe",
-            "sha256": "7016d4bb7d0a38fd2f7f5debaf2d1a35c41adf48a1e8034bbea2d0531115d63c",
-            "bytes": 387279872
-          },
-          {
-            "path": "strata-vision.exe",
-            "sha256": "d268ba43633c6f8c9708e567f55c85fcc70caa32d7424d91bcee701b030be27d",
-            "bytes": 1271808
-          },
-          {
-            "path": "cublas64_13.dll",
-            "sha256": "b5846446f2a151ca24b74b8113d4ca32c52105ad89d4c2f1bc56a4ccffa9ea61",
-            "bytes": 51776624
-          },
-          {
-            "path": "cublasLt64_13.dll",
-            "sha256": "680561bdc5d8a8c921e9ae974e6b60a6608c9d9fca8c0fd125e9da08c5c33ff1",
-            "bytes": 478140016
-          },
-          {
-            "path": "MSVCP140.dll",
-            "sha256": "20076bc0e3fcb1842cab77dfe8ef816bc099b887c25329847a83e71c98765639",
-            "bytes": 557496
-          },
-          {
-            "path": "VCRUNTIME140.dll",
-            "sha256": "b23a5c9ee132fbb72d970165de052f332209992eb4568616b7802052edc4f398",
-            "bytes": 124272
-          },
-          {
-            "path": "VCRUNTIME140_1.dll",
-            "sha256": "c3feb5700b1cbe6ace93e64e286b6394970e52d36b3b643d8243a1771077d210",
-            "bytes": 49592
-          },
-          {
-            "path": "licenses/microsoft-vc-runtime.txt",
-            "sha256": "e02e451759799a067911e6212514f734ed00f4a9b42d6808614f6b836b732725",
-            "bytes": 1270
-          },
-          {
-            "path": "licenses/nvidia-cuda-runtime.txt",
-            "sha256": "119821dbcfec261b8874373d9110615e93c0409aab5526fecdda0b0078289d9e",
-            "bytes": 137241
-          },
-          {
-            "path": "licenses/strata-static-components.txt",
-            "sha256": "f97bbda06aaa8aac6160b93afbbf02f92b7982e02f837d5dcea71d8481e88107",
-            "bytes": 4867
-          }
-        ]
-      }
-    },
-    "DealignAI": {
-      "release": "0.2.34",
-      "control": {
-        "file": "strata-control-0.1.84-windows-x86_64.zip",
-        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.34/strata-control-0.1.84-windows-x86_64.zip",
-        "bytes": 63855273,
-        "sha256": "f3e80c9286b5d9af1a75a136d7ce0e29d2d913447e06875acd6c6c782b18e826"
-      },
-      "engine": {
-        "file": "strata-q4-lite-0.1.84-windows-x86_64-cuda-cuda13.tar.gz",
-        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.34/strata-q4-lite-0.1.84-windows-x86_64-cuda-cuda13.tar.gz",
-        "bytes": 539093894,
-        "sha256": "6c7802119c9f179e1c1a39e6c15e55c02df3763a0066ac831d59217e5281b795",
+        "file": "strata-q4-lite-0.1.89-windows-x86_64-cuda-cuda13.tar.gz",
+        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.37/strata-q4-lite-0.1.89-windows-x86_64-cuda-cuda13.tar.gz",
+        "bytes": 561983608,
+        "sha256": "2999584688b54ecb7e81c8f01ee14d7dff57bb29b8242387721cb6ae6c0976cf",
         "files": [
           {
             "path": "BUILD.json",
-            "bytes": 262,
-            "sha256": "83fc7f3b14df34f8795a901df73c102b06312c04fd54b15b2f722d13effc85d9"
+            "bytes": 301,
+            "sha256": "9d42dce22c15dfb86730ec176f3b4fd5cff4e68b0a21b3073bc7b5754d27afd7"
           },
           {
             "path": "cublas64_13.dll",
@@ -125,7 +48,7 @@
           {
             "path": "engine-component.json",
             "bytes": 1759,
-            "sha256": "aa481142b493b1bf2520549edece54b110320acb5c0e7d70b2d6c89339355671"
+            "sha256": "9e9fd81f7c05dd07db0e977556e0d2d2d3ffc7e45a80fddaae7b6ad357ec802c"
           },
           {
             "path": "licenses/nvidia-cuda-runtime.txt",
@@ -140,12 +63,69 @@
           {
             "path": "strata-vision.exe",
             "bytes": 1271808,
-            "sha256": "197c0adc49b9b53135fd0287ada7d00457d807a699abfa727fbe6eabf76077a8"
+            "sha256": "19872119322425f61f7b3043c106212de71debed233ac41634c82f872a2c3f09"
           },
           {
             "path": "strata.exe",
-            "bytes": 281276416,
-            "sha256": "b6fbe2e44c80c2b28be9595b6bfc3db6f8c1b83df78c30d022189690604d4a03"
+            "bytes": 329548800,
+            "sha256": "550129391014c53d14b43a15e3ba86286d2f1995c4a2b5a6b391b44e9f124755"
+          }
+        ]
+      }
+    },
+    "DealignAI": {
+      "release": "0.2.37",
+      "control": {
+        "file": "strata-control-0.1.89-windows-x86_64.zip",
+        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.37/strata-control-0.1.89-windows-x86_64.zip",
+        "bytes": 64031496,
+        "sha256": "602ee382f29b16cde739b5c5712222337a727c2994481b2fdb2a993a894f128a"
+      },
+      "engine": {
+        "file": "strata-q4-lite-0.1.89-windows-x86_64-cuda-cuda13.tar.gz",
+        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.37/strata-q4-lite-0.1.89-windows-x86_64-cuda-cuda13.tar.gz",
+        "bytes": 561983608,
+        "sha256": "2999584688b54ecb7e81c8f01ee14d7dff57bb29b8242387721cb6ae6c0976cf",
+        "files": [
+          {
+            "path": "BUILD.json",
+            "bytes": 301,
+            "sha256": "9d42dce22c15dfb86730ec176f3b4fd5cff4e68b0a21b3073bc7b5754d27afd7"
+          },
+          {
+            "path": "cublas64_13.dll",
+            "bytes": 51776624,
+            "sha256": "b5846446f2a151ca24b74b8113d4ca32c52105ad89d4c2f1bc56a4ccffa9ea61"
+          },
+          {
+            "path": "cublasLt64_13.dll",
+            "bytes": 478140016,
+            "sha256": "680561bdc5d8a8c921e9ae974e6b60a6608c9d9fca8c0fd125e9da08c5c33ff1"
+          },
+          {
+            "path": "engine-component.json",
+            "bytes": 1759,
+            "sha256": "9e9fd81f7c05dd07db0e977556e0d2d2d3ffc7e45a80fddaae7b6ad357ec802c"
+          },
+          {
+            "path": "licenses/nvidia-cuda-runtime.txt",
+            "bytes": 137241,
+            "sha256": "119821dbcfec261b8874373d9110615e93c0409aab5526fecdda0b0078289d9e"
+          },
+          {
+            "path": "licenses/strata-static-components.txt",
+            "bytes": 4867,
+            "sha256": "f97bbda06aaa8aac6160b93afbbf02f92b7982e02f837d5dcea71d8481e88107"
+          },
+          {
+            "path": "strata-vision.exe",
+            "bytes": 1271808,
+            "sha256": "19872119322425f61f7b3043c106212de71debed233ac41634c82f872a2c3f09"
+          },
+          {
+            "path": "strata.exe",
+            "bytes": 329548800,
+            "sha256": "550129391014c53d14b43a15e3ba86286d2f1995c4a2b5a6b391b44e9f124755"
           }
         ]
       }
@@ -250,7 +230,7 @@
     }
   },
   "chromium": "159.0.8154.58.1",
-  "candidate": "2.3.0",
+  "candidate": "2.3.1",
   "baseArchive": {
     "file": "Qwen-Loop-Windows-preview.2.zip",
     "sha256": "70e81c9a5583ccb11419a0b13ab69efcfe3e0d5f6ace7737445d5df7603db9f2",

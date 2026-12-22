@@ -2,7 +2,7 @@
 
 **Run Qwen4-35B-A3B on your own GPU in Windows.** Choose a model and the tools you want. The installer downloads the files, sets up the inference engine, and opens Jan so you can start chatting. Once setup is complete, you can chat offline and use the optional tools to read PDFs and ask questions about images.
 
-[Download for Windows x64](https://github.com/rickail1/qwen-loop-windows/releases/download/v2.3.0/Qwen-Loop-Windows-v2.3.0-windows-x64.zip) · [What’s new in v2.3.0](RELEASE-v2.3.0.en.md) · [简体中文](README.md)
+[Download for Windows x64](https://github.com/rickail1/qwen-loop-windows/releases/download/v2.3.1/Qwen-Loop-Windows-v2.3.1-windows-x64.zip) · [What’s new in v2.3.1](RELEASE-v2.3.1.en.md) · [简体中文](README.md)
 
 **System requirements** — 64-bit Windows (x64), an NVIDIA GPU with a driver that supports CUDA 13, and WebView2.
 

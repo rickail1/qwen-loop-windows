@@ -216,8 +216,7 @@ def render(cache):
             out = data.replace(b"0.2.29", spec["release"].encode()).replace(
                 b"0.1.77", ver.encode()
             )
-            if family == "DealignAI":
-                out = out.replace(b"strata-q4-lite.exe", b"strata.exe")
+            out = out.replace(b"strata-q4-lite.exe", b"strata.exe")
             if path in ("setup/all-tools.json", "Plugins/tool-catalog.json"):
                 data_catalog = json.loads(out)
                 for tool in data_catalog["tools"]:

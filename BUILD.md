@@ -31,7 +31,7 @@
 - 插件在 `installer/setup/all-tools.json` 登记 ID、功能说明、相对路径、feature、依赖、验收方法和必需文件。feature 指向安装选项，常驻项填 null。复用已有选项时无需修改配置过滤器。需要新的独立选项时，一并修改 Wizard.xaml、Wizard.ps1、Setup.ps1，按需修改 MCP 注册、运行与卸载逻辑。
 - 在 `components.json` 登记测试组。新能力应加入实际样例和断言，不能只做导入测试。新源文件加入 `source-files.json`，共用代码还需明确同步方式。可选归档分组见 `build_installer.py` 的 component 函数。
 - 上游下载锁见 `versions.lock.json`。原安装器未变更的依赖保留在 downloads.json、public-dependencies.json 和各组的 wheels 文件中。构建器按锁定的变更替换 URL、SHA-256 和字节数。检查新增的传递依赖，勿让安装器临时选择最新版。
-- SC117 与 DealignAI 使用独立控制层和引擎组合。共同覆盖位于 `installer/setup/control-overlay`，按系列差异位于 `overlays`。变更上游时应将新旧官方文件与适配文件做三方比较，再更新覆盖文件。不要把仅适用一种模型的二进制文件名换到另一种模型上。
+- SC117 与 DealignAI 分别锁定版本，当前均使用 Strata 0.2.37 主引擎。共同覆盖位于 `installer/setup/control-overlay`，按系列差异位于 `overlays`。变更上游时应将新旧官方文件与适配文件做三方比较，再更新覆盖文件。不要把仅适用一种模型的二进制文件名换到另一种模型上。
 
 ## 构建与核验
 
