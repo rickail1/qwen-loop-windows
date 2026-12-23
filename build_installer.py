@@ -201,7 +201,7 @@ def render(cache):
         )
     entries = {}
     for family, spec in profiles.items():
-        ver = spec["engine"]["file"].split("-")[3]
+        ver = spec["engine"]["file"].split("-")[2]
         entries[family] = {**spec, "engineVersion": ver}
         prefix = "setup/variants/" + family + "/"
         for path, data in list(files.items()):
