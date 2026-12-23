@@ -12,13 +12,6 @@
 
 ### 第一步　选择模型
 
-| 模型来源 | 可选档位与文件大小 | 首次安装还要准备什么 |
-| --- | --- | --- |
-| [SC117](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata) | Compact 11.49 GB · Balanced 22.64 GB · Ultra 28.08 GB | 另下载 11.52 GB 查找表，三个档位共用 |
-| [DealignAI](https://huggingface.co/dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF) | IQ2_XXS 22.41 GB · Q4_K_M 37.45 GB · Q6_K 51.28 GB · Q8_0 59.42 GB | 文件已含查找表，本地转换还需要额外磁盘空间 |
-
-已有上表中的 DealignAI 原始 GGUF 文件，可以先放进安装目录的 `models` 文件夹，校验通过后就能复用。
-
 ![模型设置页](setup-model-v2.0.0.png)
 
 ### 第二步　选择附加功能
