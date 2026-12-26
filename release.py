@@ -45,7 +45,12 @@ def validate_lock():
         "变更类型与候选版本冲突",
     )
     for group, profile in LOCK["profiles"].items():
-        require(profile["engine"]["file"].startswith("strata-engine-"), group)
+        engine = profile["engine"]
+        require(
+            re.fullmatch(r"strata-q4-lite-[0-9]+[.][0-9]+[.][0-9]+-windows-x86_64-cuda-cuda13[.]tar[.]gz", engine["file"])
+            and engine["url"].endswith("/" + engine["file"]),
+            f"{group} requires the Qwen4 strata-q4-lite CUDA engine for Loop",
+        )
         required = {"strata.exe", "strata-vision.exe"}
         require(required <= {f["path"] for f in profile["engine"]["files"]}, group)
 
@@ -195,7 +200,7 @@ def compare(local):
         f = (
             local
             / "strata"
-            / ("engine-" + profile["engine"]["file"].split("-")[2])
+            / ("engine-" + profile["engine"]["file"].split("-")[3])
             / row["path"]
         )
         require(digest(f) == row["sha256"], row["path"])

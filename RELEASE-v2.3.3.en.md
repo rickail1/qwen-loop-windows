@@ -1,0 +1,1 @@
+Fixes a startup failure with Loop enabled in v2.3.2. SC117 and DealignAI now use the dedicated Qwen4 engine (strata-q4-lite 0.1.94) with the existing Strata 0.2.40 control layer. Install v2.3.3 in a new folder and keep your old folder for chat migration.

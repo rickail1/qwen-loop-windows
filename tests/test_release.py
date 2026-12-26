@@ -10,6 +10,13 @@ from release import validate_lock, version
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_loop_rejects_generic_engine(self):
+        from unittest.mock import patch
+        for profile in LOCK["profiles"].values():
+            with patch.dict(profile["engine"], file="strata-engine-0.1.91-windows-x86_64-cuda-cuda13.tar.gz"):
+                with self.assertRaisesRegex(ValueError, "strata-q4-lite"):
+                    validate_lock()
+
     def test_version(self):
         for impact, want in {
             "internal": "1.3.7",
