@@ -1,5 +1,5 @@
 {
-  "1":{"class_type":"UNETLoader","inputs":{"unet_name":"qwen-image-2.1-step90000-FP8-comfy.safetensors","weight_dtype":"default"}},
+  "1":{"class_type":"UNETLoader","inputs":{"unet_name":"qwen-image-2.1-omni-v0.2-FP8-comfy.safetensors","weight_dtype":"default"}},
   "2":{"class_type":"CLIPLoader","inputs":{"clip_name":"qwen3vl_8b_int8_convrot.safetensors","type":"qwen_image","device":"default"}},
   "3":{"class_type":"VAELoader","inputs":{"vae_name":"qwen_image_2.1_vae_bf16.safetensors"}},
   "4":{"class_type":"TextEncodeQwenImage21","inputs":{"clip":["2",0],"prompt":"清晨窗边，木桌上有一只蓝色茶壶，产品摄影","negative_prompt":" ","resolution":1024}},

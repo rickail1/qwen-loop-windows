@@ -431,11 +431,11 @@
         "Plugins/Omni/ready",
         "Plugins/Omni/draw.py",
         "Plugins/Omni/env/Scripts/python.exe",
-        "Plugins/Omni/ComfyUI-0.39.0/models/diffusion_models/qwen-image-2.1-step90000-FP8-comfy.safetensors",
+        "Plugins/Omni/ComfyUI-0.39.0/models/diffusion_models/qwen-image-2.1-omni-v0.2-FP8-comfy.safetensors",
         "Plugins/Omni/ComfyUI-0.39.0/models/text_encoders/qwen3vl_8b_int8_convrot.safetensors",
         "Plugins/Omni/ComfyUI-0.39.0/models/vae/qwen_image_2.1_vae_bf16.safetensors"
       ],
-      "installedVersion": "ChatR Labs Omni FP8 · ComfyUI 0.39.0",
+      "installedVersion": "ChatR Labs Omni v0.2 FP8 · ComfyUI 0.39.0",
       "verify": "在聊天中画一只蓝色茶壶，再要求改成红色。",
       "update": "使用安装器固定的模型、编码器和 VAE。",
       "troubleshooting": "查看 Plugins/Omni/draw.log 和 advanced.log。",

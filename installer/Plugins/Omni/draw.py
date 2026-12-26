@@ -44,7 +44,7 @@ def render(job):
     del clip
     release()
     print("sample", flush=True)
-    model, = nodes.UNETLoader().load_unet("qwen-image-2.1-step90000-FP8-comfy.safetensors","default")
+    model, = nodes.UNETLoader().load_unet("qwen-image-2.1-omni-v0.2-FP8-comfy.safetensors","default")
     model, = QwenImage21Cache.execute(model,"auto","default").result
     samples, = nodes.common_ksampler(model, secrets.randbits(63), 35, 5.0, "er_sde", "simple", pos, neg, latent)
     del model, pos, neg

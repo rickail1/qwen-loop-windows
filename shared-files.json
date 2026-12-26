@@ -123,7 +123,7 @@
   },
   "installer/Plugins/Omni/draw.py": {
     "mode": "common",
-    "source": "f8377780252c0c34c49d2c8414a678bb392764d45da61865271dc85410d5993c"
+    "source": "aa64f808905bfeee0600c50074bdf6c4fa53edb9106133151227b7ec6e2b6cd0"
   },
   "installer/Plugins/Omni/install.py": {
     "mode": "common",
