@@ -1,0 +1,1 @@
+Updated to Strata 0.2.44 with Control 0.1.96. This release improves streaming and XML handling in tool arguments and fixes a case where replies were classified as reasoning. SC117 and DealignAI retain the dedicated strata-q4-lite 0.1.94 engine and existing Loop settings.
